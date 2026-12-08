@@ -1,0 +1,489 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stonk Wars</title>
+<meta name="claude:search" content="Stonk Wars is a one-on-one market card battler played in the browser against a bot. You pick five parody tickers, then each round a shared market die swings both portfolios while you play events, whales and face-down orders to pump your names and liquidate the rival's. Dark arcade trading-floor look with price cards, sparklines, a phase track and a big market die. Similar to a deckbuilding duel or a stock market board game.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>/* VOICE: StonkFun's trading terminal, calm and dark, with the game's swagger carried by the cards.
+   IDEA: a market dashboard whose tiles are collectible cards; the die is the price print for the round.
+   PICTURE: the live board: two rows of illustrated ticker cards facing off across the market band.
+   COLOUR and TYPE: teal-black panels, white type, white pill buttons, green gains, red losses, rarity gems; Plus Jakarta Sans throughout with tabular numbers.
+   LAYOUT: rival on top, market band in the middle, you and your hand below, market tape on the right (below on narrow). */
+:root{color-scheme:dark;--bg:#0b1213;--panel:#121b1d;--panel2:#182326;--line:#243336;--ink:#f1f6f6;--mute:#8da2a4;--up:#3dd68c;--dn:#f2555a;--ph:#6aa9ff;--rC:#8da2a4;--rU:#3dd68c;--rR:#5aa8ff;--rL:#f5c542}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 20px;font-weight:700}
+button:focus-visible,.tk:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn{background:#f4f7f7;color:#0b1213}.btn.alt{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}.btn.red{background:var(--dn);color:#fff}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.mono{font-variant-numeric:tabular-nums}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.01em}.mark{width:32px;height:32px}
+.brand.big{font-size:clamp(40px,7vw,72px);line-height:1.05;gap:14px}.brand.big .mark{width:1em;height:1em}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 12px;border-radius:999px;background:#1d3a36;color:#9fe3c6}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;max-width:1340px;margin:0 auto;padding:14px max(2vw,10px)}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}.topbar .sp{flex:1}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px}
+.bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:14px;padding:4px 4px 10px}.bar b{color:var(--ink)}.who{font-size:17px}
+.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.tk,.card,.wh,.rC{--rc:var(--rC)}.rU{--rc:var(--rU)}.rR{--rc:var(--rR)}.rL{--rc:var(--rL)}
+.tk{position:relative;background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--rc);border-radius:16px;padding:8px;transition:transform .15s,box-shadow .15s}
+.rL.tk,.rL.card{box-shadow:inset 0 0 0 1px #f5c54255,0 0 22px -8px #f5c542}
+.art{height:64px;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 35%,hsl(var(--h) 65% 40% / .7),transparent 65%),linear-gradient(160deg,hsl(var(--h) 35% 17%),#0c1416)}
+.art svg{width:100%;height:100%;display:block}
+.gem{position:absolute;top:13px;right:13px;width:11px;height:11px;transform:rotate(45deg);background:var(--rc);border:2px solid #0b1213;border-radius:2px}
+.nm{margin-top:6px;display:flex;flex-direction:column;line-height:1.2}.nm b{font-size:15px}.nm span{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px}
+.price{font:800 clamp(22px,2.6vw,30px)/1.1 "Plus Jakarta Sans"}
+.beta{font-weight:800;font-size:14px;background:#24383b;color:#dff3f1;border-radius:999px;padding:2px 9px;white-space:nowrap}.beta small{font-weight:600;font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.spark{width:100%;height:20px;display:block;margin-top:2px}
+.ab{font-size:12px;line-height:1.35;color:#b9c9ca;margin-top:4px}.ab i{font-style:normal;font-weight:700;color:#fff}
+.rar{font-size:10px;font-weight:700;color:var(--rc);text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+.tk.dl{opacity:.55;filter:grayscale(1)}.tk.dl .stamp{display:block}
+.stamp{display:none;position:absolute;left:8px;right:8px;top:30%;transform:rotate(-10deg);border:2px solid var(--dn);color:var(--dn);font-weight:800;text-align:center;border-radius:8px;background:#0b1213dd;text-transform:uppercase;letter-spacing:.06em}
+.tgt{cursor:pointer;box-shadow:0 0 0 3px #fff,0 0 22px #ffffff88!important;transform:translateY(-3px)}
+.mini{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;min-height:4px}
+.wh{position:relative;display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:start;background:#1a2a44;border:1px solid #33507a;border-top:3px solid var(--rc);border-radius:14px;padding:8px;font-size:12px;max-width:330px}
+.wh .art{height:56px}.whh{display:flex;gap:8px;align-items:baseline}.whh b{flex:1;font-size:14px}.wh .bk{font-weight:800;font-size:20px}.wh small{color:var(--mute)}.wh p{margin:2px 0 0;color:#c9d8e8}
+.or{background:#13262a;border:1px dashed #3d6e6a;border-radius:14px;padding:8px 10px;font-size:12px;max-width:230px}.or.fd{width:86px;text-align:center;color:#8fc7bf;font-weight:700}.or small{font-weight:400;color:var(--mute)}
+.market{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin:12px 0;padding:16px;border-radius:20px;background:linear-gradient(90deg,var(--panel),color-mix(in srgb,var(--ph) 14%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,var(--ph) 45%,var(--line))}
+@media(max-width:700px){.market{grid-template-columns:auto 1fr}.market .ctl{grid-column:1/-1}}
+.track{display:grid;gap:5px}.chip{font-size:13px;padding:5px 12px;border-radius:999px;background:var(--panel2);color:var(--mute);border:1px solid var(--line)}.chip.on{background:var(--c);color:#0b1213;font-weight:800;border-color:var(--c)}
+.dicebox{text-align:center}
+.die{width:96px;height:96px;border-radius:24px;background:var(--panel2);border:3px solid var(--ph);color:#fff;display:grid;place-items:center;font-weight:800;font-size:36px;box-shadow:0 0 30px -6px var(--ph);margin:auto}
+.die.roll{animation:wob .12s infinite}@keyframes wob{50%{transform:rotate(8deg) scale(1.05)}}
+.faces{font-size:12px;word-spacing:5px;color:var(--mute);margin-top:8px}
+.ctl{display:flex;flex-direction:column;gap:10px;align-items:flex-end;text-align:right}.ctl .msg{font-weight:600}.ctl .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.rule{font-size:13px;color:var(--mute)}
+.pips{display:flex;gap:4px}.pip{width:12px;height:12px;border-radius:50%;background:#ffffff18}.pip.on{background:var(--up)}
+.hand{display:flex;gap:10px;overflow-x:auto;padding:12px 4px 8px;scroll-snap-type:x proximity}
+.card{position:relative;flex:none;width:168px;text-align:left;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--rc);border-radius:16px;padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px;font-weight:400;scroll-snap-align:start;transition:transform .15s}
+.card:hover{transform:translateY(-4px)}.card.on{box-shadow:0 0 0 3px #fff,0 0 20px #ffffff88;transform:translateY(-8px)}
+.card.dim{opacity:.45}.card b{font-size:15px;line-height:1.2;margin-top:2px}.card p{margin:0;font-size:13px;line-height:1.35;color:#c4d3d4}.card .bkl{font-weight:700;color:#fff}
+.card .art{height:72px}.card .gem{top:16px;right:16px}
+.card .cost{position:absolute;top:14px;left:14px;z-index:1;font-weight:800;font-size:14px;background:#f4f7f7;color:#0b1213;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center}
+.card .ty{font-size:11px;color:var(--tc);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.card.event{--tc:#ffa25c}.card.whale{--tc:#8fb6ff}.card.order{--tc:#5fd6c9}
+.qty{position:absolute;top:14px;right:34px;z-index:1;font-weight:800;font-size:13px;background:#0b1213cc;border-radius:999px;padding:2px 8px}
+.deckgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-top:10px}.deckgrid .card{width:auto}
+.log{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;max-height:calc(100vh - 40px);overflow:auto;position:sticky;top:14px;font-size:13px}
+@media(max-width:1000px){.log{position:static;max-height:300px}}
+.log h3{margin:0 0 8px;font-size:16px}.log ol{list-style:none;margin:0;padding:0}.log li{padding:5px 0;border-bottom:1px solid var(--line)}
+.log .you{color:#8ee6bb}.log .bot{color:#ffa3a7}.log .mkt{color:#dfe8e8}
+.fl{position:absolute;right:10px;top:70px;font-weight:800;font-size:22px;pointer-events:none;animation:fl 1.3s forwards;text-shadow:0 2px 6px #000}
+.fl.up{color:var(--up)}.fl.dn{color:var(--dn)}.wh .fl{top:8px}
+@keyframes fl{0%{opacity:0;transform:translateY(8px)}15%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#f4f7f7;color:#0b1213;font-weight:600;padding:10px 18px;border-radius:999px;z-index:9;transition:opacity .3s;opacity:0;pointer-events:none}.toast.on{opacity:1}
+.ov{position:fixed;inset:0;background:#05090ae6;display:grid;place-items:center;z-index:8;padding:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:26px;max-width:680px;width:100%;max-height:90vh;overflow:auto}.box h2{font-size:34px;line-height:1.1;margin:0 0 10px}
+.draft{max-width:1140px;margin:0 auto;padding:28px max(3vw,12px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:20px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero p{font-size:17px;max-width:60ch;color:#c9d6d7}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.dgrid .tk{cursor:pointer}.dgrid .tk .art{height:84px}.dgrid .tk.pick{box-shadow:0 0 0 3px var(--up),0 0 24px -6px var(--up);transform:translateY(-3px)}
+.meter{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.cap{flex:1;min-width:200px;height:10px;background:var(--panel2);border-radius:999px;overflow:hidden}.cap div{height:100%;background:var(--up);transition:width .2s}.cap.over div{background:var(--dn)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:14px 0}summary{cursor:pointer;font-weight:700}
+.phtab{width:100%;border-collapse:collapse;font-size:14px}.phtab td,.phtab th{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0 12px}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;transform:rotate(45deg);border-radius:2px;background:var(--rc)}
+.tmr{display:flex;align-items:center;gap:8px;font-weight:800}.tmr span{width:120px;height:8px;border-radius:999px;background:var(--panel2);overflow:hidden}.tmr i{display:block;height:100%;background:var(--up);transition:width .25s linear}.tmr.low b{color:var(--dn)}.tmr.low i{background:var(--dn)}
+.setp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:8px 0 18px}
+.setp label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute);font-weight:600}.setp select,.setp output{font:inherit;font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 14px}.setp output{display:flex;align-items:center}
+.sec{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:26px 0 8px}.sec h2{margin:0;font-size:24px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tabs button{min-height:36px;background:var(--panel2);color:var(--mute);border:1px solid var(--line)}.tabs button.on{background:#f4f7f7;color:#0b1213}
+.cnt{font-weight:700;padding:4px 12px;border-radius:999px;background:var(--panel2);font-size:13px}.cnt.ok{color:var(--up)}.cnt.bad{color:var(--dn)}
+.qbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}.qbar button{min-height:36px;min-width:44px;padding:0;background:var(--panel);color:var(--ink);border:1px solid var(--line)}.qbar b{font-size:16px}
+.deckgrid .card.has{border-color:#3dd68c88}
+.modes{display:grid;gap:12px}.mode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border-radius:20px;padding:18px 22px;background:var(--panel);color:var(--ink);border:1px solid var(--line);font-weight:400;min-height:76px}.mode b{font-size:19px;display:flex;gap:10px;align-items:center}.mode span{color:var(--mute);font-size:14px}.mode:hover:not([disabled]){border-color:#fff}.mode.primary{background:#f4f7f7;color:#0b1213}.mode.primary span{color:#3b4a4c}.mode[disabled]{opacity:.6;cursor:not-allowed}
+.brand.big+.pill{margin-top:10px}.soon{font-size:11px!important;font-weight:700;color:#9fe3c6!important;background:#1d3a36;border-radius:999px;padding:2px 9px}
+.menu .hero{min-height:70vh}.btn.big{min-height:54px;padding:0 34px;font-size:17px}.draft .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.draft .topbar{gap:14px}
+@media(max-width:640px){.tk .ab,.tk .rar,.nm span{display:none}.tk{padding:5px;border-radius:12px}.tk .art{height:36px;border-radius:8px}.gem{top:8px;right:8px;width:8px;height:8px}.nm b{font-size:12px}.st{flex-direction:column;align-items:flex-start;gap:2px}.price{font-size:20px}.beta{font-size:11px;padding:1px 6px}.beta small{display:none}.card{width:150px}.row{gap:5px}.brand{font-size:18px}.wh{grid-template-columns:minmax(0,1fr)}.wh .art{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app"><div class="draft"><p>Loading Stonk Wars…</p></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const ART={
+ diamond:'<path d="M8 18 17 7h14l9 11-16 25z" fill="currentColor"/><path d="M8 18h32M17 7l5 11 2 25M31 7l-5 11-2 25" stroke="#fff" stroke-opacity=".7" fill="none" stroke-width="1.6"/><path d="M33 4l2 4 4 1-4 2-2 4-1-4-4-2 4-1z" fill="#fff"/>',
+ halfcoin:'<path d="M21 8a16 16 0 0 0 0 32z" fill="currentColor"/><path d="M27 10a16 16 0 0 1 0 32z" fill="currentColor" opacity=".85"/><path d="M15 16v16M33 18v16" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/><path d="M24 4v42" stroke="#fff" stroke-dasharray="3 3" stroke-width="1.4"/>',
+ stack:'<g fill="currentColor" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"><ellipse cx="24" cy="38" rx="16" ry="5"/><path d="M8 32v6a16 5 0 0 0 32 0v-6"/><ellipse cx="24" cy="31" rx="16" ry="5"/><path d="M8 25v6a16 5 0 0 0 32 0v-6"/><ellipse cx="24" cy="24" rx="16" ry="5"/><path d="M8 18v6a16 5 0 0 0 32 0v-6"/><ellipse cx="24" cy="17" rx="16" ry="5"/></g><path d="M30 10l8-8M38 2h-6M38 2v6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+ dog:'<path d="M9 20 7 5l12 8zM39 20l2-15-12 8z" fill="currentColor"/><circle cx="24" cy="26" r="16" fill="currentColor"/><ellipse cx="24" cy="33" rx="9" ry="7" fill="#fff" opacity=".85"/><circle cx="18" cy="23" r="2.4" fill="#111"/><circle cx="30" cy="23" r="2.4" fill="#111"/><ellipse cx="24" cy="30" rx="3" ry="2.2" fill="#111"/><path d="M21 35q3 3 6 0" stroke="#111" fill="none" stroke-width="1.5"/>',
+ popcorn:'<g fill="#fff"><circle cx="14" cy="14" r="6"/><circle cx="22" cy="10" r="7"/><circle cx="31" cy="12" r="6"/><circle cx="36" cy="18" r="5"/><circle cx="11" cy="20" r="5"/></g><path d="M9 20h30l-4 25H13z" fill="currentColor"/><path d="M17 20l1 25M24 20v25M31 20l-1 25" stroke="#fff" stroke-width="3"/>',
+ anchor:'<circle cx="24" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M24 14v30M14 22h20M8 30q2 14 16 14t16-14" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M4 30l4-5 4 5M36 30l4-5 4 5" stroke="currentColor" stroke-width="3" fill="none"/>',
+ bolt:'<path d="M28 3 9 27h12l-4 19 21-26H26z" fill="currentColor" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-linejoin="round"/>',
+ flame:'<path d="M24 3c3 9 14 13 14 26a14 14 0 0 1-28 0c0-7 4-10 6-15 1 5 3 7 5 7 0-7 0-12 3-18z" fill="currentColor"/><path d="M24 23c2 5 7 7 7 13a7 7 0 0 1-14 0c0-5 5-7 7-13z" fill="#fff" opacity=".8"/>',
+ feather:'<path d="M40 4C20 6 9 20 8 40l6-6c10 0 22-8 26-30z" fill="currentColor"/><path d="M6 44 34 12M16 30h9M21 24h8M26 18h7" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" fill="none"/>',
+ hourglass:'<path d="M10 4h28M10 44h28" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M13 6h22c0 10-8 13-8 18s8 8 8 18H13c0-10 8-13 8-18s-8-8-8-18z" fill="currentColor" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/><path d="M17 40h14l-7-7zM19 12h10l-5 5z" fill="#fff" opacity=".85"/>',
+ vault:'<rect x="5" y="6" width="38" height="36" rx="6" fill="currentColor"/><circle cx="24" cy="24" r="10" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M24 14v20M14 24h20M17 17l14 14M31 17 17 31" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/><rect x="9" y="42" width="6" height="4" fill="currentColor"/><rect x="33" y="42" width="6" height="4" fill="currentColor"/>',
+ down:'<path d="M17 4h14v20h9L24 45 8 24h9z" fill="currentColor" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-linejoin="round"/>',
+ chip:'<g stroke="currentColor" stroke-width="2.5"><path d="M14 4v6M24 4v6M34 4v6M14 38v6M24 38v6M34 38v6M4 14h6M4 24h6M4 34h6M38 14h6M38 24h6M38 34h6"/></g><rect x="10" y="10" width="28" height="28" rx="4" fill="currentColor"/><rect x="17" y="17" width="14" height="14" rx="2" fill="#fff" opacity=".85"/>',
+ shield:'<path d="M24 3 41 9v13c0 11-7 19-17 23C14 41 7 33 7 22V9z" fill="currentColor"/><path d="M16 23l6 6 11-12" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
+ pie:'<circle cx="22" cy="26" r="17" fill="currentColor"/><path d="M26 4a18 18 0 0 1 18 18H26z" fill="#fff" opacity=".85"/><path d="M22 26V9M22 26l13 10" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>',
+ rocket:'<path d="M24 2c9 7 11 18 8 30H16C13 20 15 9 24 2z" fill="#fff"/><circle cx="24" cy="17" r="4.5" fill="currentColor"/><path d="M16 26l-7 9 7-1zM32 26l7 9-7-1z" fill="currentColor"/><path d="M18 33h12l-6 13z" fill="#ffb347"/>',
+ megaphone:'<path d="M6 19h8l22-12v34L14 29H6z" fill="currentColor"/><path d="M14 29l4 13h6l-3-13" fill="currentColor" opacity=".8"/><path d="M40 16q5 8 0 16M44 11q8 13 0 26" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+ rug:'<path d="M6 12l30-6 6 30-30 6z" fill="currentColor"/><path d="M10 16l24-5 4 20-24 5z" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/><path d="M12 42l-3 4M16 41l-2 5M20 40l-2 5M24 39l-1 5" stroke="#fff" stroke-width="1.6"/><path d="M40 6l6-4M42 10l6-1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+ vise:'<rect x="4" y="8" width="8" height="32" rx="2" fill="#fff" opacity=".85"/><rect x="36" y="8" width="8" height="32" rx="2" fill="#fff" opacity=".85"/><path d="M14 30l10-18 10 18z" fill="currentColor"/><path d="M24 12v-9M20 6l4-4 4 4" stroke="currentColor" stroke-width="2.6" fill="none"/>',
+ siren:'<path d="M12 38V24a12 12 0 0 1 24 0v14z" fill="currentColor"/><rect x="8" y="38" width="32" height="7" rx="2" fill="#fff" opacity=".85"/><path d="M24 4v5M8 12l4 3M40 12l-4 3M3 26h5M45 26h-5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M19 30v-6a5 5 0 0 1 5-5" stroke="#fff" stroke-width="2" fill="none"/>',
+ eye:'<path d="M3 24Q24 2 45 24 24 46 3 24z" fill="currentColor"/><circle cx="24" cy="24" r="9" fill="#fff"/><circle cx="24" cy="24" r="4.5" fill="#111"/><circle cx="27" cy="21" r="1.6" fill="#fff"/>',
+ parachute:'<path d="M4 20a20 16 0 0 1 40 0q-5-4-10 0-5-4-10 0-5-4-10 0-5-4-10 0z" fill="currentColor"/><path d="M4 20l14 18M44 20 30 38M24 20v18" stroke="#fff" stroke-opacity=".7" stroke-width="1.4"/><rect x="16" y="36" width="16" height="11" rx="2" fill="#fff" opacity=".9"/>',
+ burst:'<path d="M24 2l5 12 13-4-7 12 11 7-13 2 2 13-11-8-11 8 2-13-13-2 11-7-7-12 13 4z" fill="currentColor"/><circle cx="24" cy="25" r="7" fill="#fff" opacity=".85"/>',
+ swirl:'<path d="M38 18A15 15 0 0 0 10 16" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M4 12l6 8 7-7z" fill="currentColor"/><path d="M10 30a15 15 0 0 0 28 2" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/><path d="M44 36l-6-8-7 7z" fill="#fff" opacity=".85"/>',
+ power:'<rect x="9" y="4" width="30" height="40" rx="8" fill="currentColor"/><rect x="16" y="10" width="16" height="28" rx="4" fill="#111" opacity=".45"/><rect x="16" y="10" width="16" height="13" rx="4" fill="#fff"/>',
+ boom:'<path d="M24 1l4 11 10-6-3 12 11 2-10 6 8 9-12-1 1 12-9-8-8 9v-12l-12 2 8-9-10-6 11-3-4-11 11 5z" fill="currentColor"/><path d="M24 12l3 8 7-2-4 7 6 4-8 1 1 8-5-6-5 6v-8l-8 1 6-5-4-6 7 1z" fill="#fff" opacity=".85"/>',
+ ring:'<circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="10"/><path d="M24 5v8M24 35v8M5 24h8M35 24h8" stroke="#fff" stroke-width="5"/>',
+ cat:'<path d="M10 20 8 4l11 9zM38 20l2-16-11 9z" fill="currentColor"/><ellipse cx="24" cy="28" rx="16" ry="15" fill="currentColor"/><path d="M15 25l5 3M15 28l5-3M28 25l5 3M28 28l5-3" stroke="#fff" stroke-width="2"/><path d="M20 36q4-3 8 0M4 30h8M36 30h8" stroke="#fff" stroke-width="1.5" fill="none"/>',
+ virus:'<g stroke="currentColor" stroke-width="3"><path d="M24 2v8M24 38v8M2 24h8M38 24h8M8 8l6 6M34 34l6 6M40 8l-6 6M14 34l-6 6"/></g><circle cx="24" cy="24" r="13" fill="currentColor"/><circle cx="20" cy="20" r="3" fill="#fff"/><circle cx="29" cy="26" r="2.4" fill="#fff"/><circle cx="21" cy="30" r="2" fill="#fff"/>',
+ gavel:'<rect x="14" y="5" width="24" height="12" rx="3" transform="rotate(35 26 11)" fill="currentColor"/><path d="M22 18 8 38" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="24" y="38" width="20" height="6" rx="2" fill="#fff" opacity=".85"/>',
+ whale:'<path d="M4 26c0-10 10-15 22-13 9 1 14 8 14 13l7-8-1 13 1 12-8-8c-3 7-11 9-19 9C9 44 4 36 4 26z" fill="currentColor"/><path d="M8 32c6 6 18 7 28 2" stroke="#fff" stroke-opacity=".55" stroke-width="2" fill="none"/><circle cx="14" cy="25" r="2.2" fill="#fff"/><path d="M20 12q-2-6 1-10M20 12q-5-3-8-2M20 12q4-4 8-3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>',
+ tophat:'<rect x="13" y="0" width="14" height="10" rx="1" fill="#111"/><rect x="9" y="9" width="22" height="3" rx="1" fill="#111"/>',
+ crown:'<path d="M10 11 12 1l5 6 4-7 4 7 5-6 2 10z" fill="#f5c542"/>',
+ fin:'<path d="M6 40C14 26 20 10 32 4c-2 12 0 26 10 36z" fill="currentColor"/><path d="M2 42q11-6 22 0t22 0" stroke="#fff" stroke-width="3" fill="none"/><path d="M2 47q11-6 22 0t22 0" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/>',
+ bear:'<circle cx="11" cy="11" r="7" fill="currentColor"/><circle cx="37" cy="11" r="7" fill="currentColor"/><circle cx="24" cy="26" r="18" fill="currentColor"/><ellipse cx="24" cy="32" rx="9" ry="7" fill="#fff" opacity=".85"/><path d="M15 20l5 2M33 20l-5 2" stroke="#111" stroke-width="2.4"/><ellipse cx="24" cy="29" rx="3.4" ry="2.4" fill="#111"/><path d="M20 36q4-2 8 0" stroke="#111" stroke-width="1.6" fill="none"/>',
+ target:'<circle cx="24" cy="24" r="19" fill="currentColor"/><circle cx="24" cy="24" r="12" fill="#fff" opacity=".85"/><circle cx="24" cy="24" r="6" fill="currentColor"/><path d="M24 0v12M24 36v12M0 24h12M36 24h12" stroke="#fff" stroke-width="2"/>',
+ spear:'<path d="M4 44 36 12" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M33 6l11-2-2 11-9 1z" fill="currentColor"/><path d="M34 16l-6-1 1-6" stroke="currentColor" stroke-width="3" fill="none"/><path d="M4 44q-2-8 6-10" stroke="currentColor" stroke-width="2" fill="none"/>',
+ trap:'<path d="M4 30a20 20 0 0 1 40 0z" fill="none" stroke="currentColor" stroke-width="4"/><path d="M8 30l3-7 3 7 3-8 3 8 4-9 4 9 3-8 3 8 3-7 3 7" stroke="#fff" stroke-width="2" fill="none"/><rect x="2" y="30" width="44" height="7" rx="2" fill="currentColor"/><circle cx="24" cy="42" r="4" fill="#fff" opacity=".8"/>',
+ planet:'<circle cx="24" cy="24" r="13" fill="currentColor"/><ellipse cx="24" cy="26" rx="22" ry="6" fill="none" stroke="#fff" stroke-width="2.4" transform="rotate(-18 24 26)"/><path d="M36 6l4-4M38 10l7-3" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="20" r="3" fill="#fff" opacity=".35"/>',
+ mask:'<path d="M4 16c8-4 32-4 40 0 0 14-6 22-20 22S4 30 4 16z" fill="currentColor"/><path d="M10 20q5-4 10 0-5 4-10 0zM28 20q5-4 10 0-5 4-10 0z" fill="#111"/><path d="M17 28h14L17 36h14" stroke="#fff" stroke-width="2.6" fill="none" stroke-linejoin="round"/>',
+ goldbar:'<path d="M4 40l6-12h28l6 12z" fill="currentColor"/><path d="M12 26l5-10h14l5 10z" fill="currentColor" opacity=".85"/><path d="M10 28h28M17 16h14" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/><path d="M38 4l2 4 4 1-4 2-2 4-2-4-4-2 4-1z" fill="#fff"/>',
+ dial:'<path d="M4 34a20 20 0 0 1 40 0z" fill="currentColor"/><path d="M8 34a16 16 0 0 1 32 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 4"/><path d="M24 34 35 18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="34" r="4" fill="#fff"/><rect x="6" y="38" width="36" height="6" rx="2" fill="#fff" opacity=".85"/>',
+ bell:'<path d="M24 4a3 3 0 0 1 3 3c8 2 11 9 11 18v8l4 5H6l4-5v-8c0-9 3-16 11-18a3 3 0 0 1 3-3z" fill="currentColor"/><circle cx="24" cy="42" r="4" fill="#fff"/><path d="M2 12q3-6 8-8M46 12q-3-6-8-8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+};
+function seedLine(str){let h=0;for(const ch of str)h=(h*31+ch.charCodeAt(0))>>>0;const pts=[];let y=40;for(let x=0;x<=120;x+=10){h=(h*1103515245+12345)>>>0;y=Math.max(10,Math.min(58,y+((h>>>16)%17)-8));pts.push(x+','+y)}return pts.join(' ')}
+function artSVG(m,hue,key,extra=''){return`<div class="art" style="--h:${hue}"><svg viewBox="0 0 120 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><polyline points="${seedLine(key)}" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2"/><ellipse cx="60" cy="58" rx="22" ry="3.5" fill="#000" opacity=".35"/><g transform="translate(36,7)" style="color:hsl(${hue} 80% 62%)">${ART[m]||''}${extra}</g></svg></div>`}
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sg=n=>n>0?'+'+n:''+n;
+
+const PH=[
+ {n:'Accumulation',d:[-2,-1,0,0,1,2],avg:0,c:'#6fa8ff',rule:'Orders cost 1 less.'},
+ {n:'Bull Run',d:[-1,0,1,2,2,3],avg:1.2,c:'#22d47e',rule:'Halving Tickers double their gains.'},
+ {n:'Euphoria',d:['POP',1,2,3,4,5],avg:2.5,c:'#ffd23f',rule:'POP crashes straight to Capitulation and rerolls.'},
+ {n:'Capitulation',d:[-5,-4,-3,-2,-1,2],avg:-2.2,c:'#ff4d5e',rule:'Short Sell does Dump 4.'},
+ {n:'Bear Market',d:[-3,-2,-1,-1,0,1],avg:-1,c:'#c98a5a',rule:'Every Pump is 1 smaller.'}];
+
+const TK=[
+ {id:'HODL',s:'GME',nm:'GameStop',p:22,b:1,h:0,art:'diamond',r:'R',kw:'Diamond Hands',a:'First time it would be Liquidated, it stays at 1.',dh:1},
+ {id:'SATS',s:'BTC',nm:'Bitcoin',p:24,b:1,h:35,art:'halfcoin',r:'L',kw:'Halving',a:'Gains doubled during Bull Run.',halv:1},
+ {id:'MOON',s:'MSTR',nm:'MicroStrategy',p:10,b:3,h:20,art:'stack',r:'R',kw:'Halving',a:'Gains doubled during Bull Run.',halv:1},
+ {id:'WOOF',s:'DOGE',nm:'Dogecoin',p:14,b:2,h:45,art:'dog',r:'U',a:'When the Market Roll is +3 or more, Pump 2.'},
+ {id:'APE',s:'AMC',nm:'AMC Entertainment',p:18,b:2,h:350,art:'popcorn',r:'U',a:'Your Whales cost 1 less.'},
+ {id:'PEG',s:'USDC',nm:'USD Coin',p:12,b:1,h:210,art:'anchor',r:'C',kw:'Pegged',a:'Immune to Pump and Dump. Only the market moves it.',peg:1},
+ {id:'RUG',s:'TSLA',nm:'Tesla',p:16,b:2,h:355,art:'bolt',r:'R',a:"End of your turn: Dump 1 the enemy's highest Ticker."},
+ {id:'GAS',s:'ETH',nm:'Ethereum',p:18,b:1,h:250,art:'flame',r:'R',a:'Your Orders cost 1 less.'},
+ {id:'YOLO',s:'HOOD',nm:'Robinhood',p:8,b:3,h:140,art:'feather',r:'U',a:"When Liquidated: Dump 4 the enemy's highest Ticker."},
+ {id:'BAG',s:'UVXY',nm:'Volatility ETF',p:20,b:-2,h:290,art:'hourglass',r:'C',kw:'Decay 1',a:'Dump 1 at the end of each round.',decay:1},
+ {id:'DEFI',s:'COIN',nm:'Coinbase',p:20,b:2,h:220,art:'vault',r:'U',a:'In Bull Run or Euphoria: +1 Capital on your turn.'},
+ {id:'FUD',s:'SQQQ',nm:'Inverse Nasdaq ETF',p:16,b:-1,h:5,art:'down',r:'C',a:'Your Short Sell does +1.'},
+ {id:'PUMP',s:'NVDA',nm:'Nvidia',p:15,b:2,h:95,art:'chip',r:'R',a:'Start of your turn: Pump 1 your lowest other Ticker.'},
+ {id:'BOND',s:'TLT',nm:'20+ Year Treasury ETF',p:24,b:.5,h:180,art:'shield',r:'C',a:'End of round in Capitulation: Pump 1.'},
+ {id:'SPY',s:'SPY',nm:'S&P 500 ETF',p:26,b:1,h:200,art:'pie',r:'C',a:"Market Rolls can't lower it by more than 3."},
+ {id:'SPCX',s:'SPCX',nm:'SpaceX',p:12,b:3,h:265,art:'planet',r:'R',a:'Gains doubled during Euphoria.'},
+ {id:'ZEC',s:'ZEC',nm:'Zcash',p:14,b:2,h:48,art:'mask',r:'R',kw:'Shielded',a:"Enemy cards and Short Sells can't target it."},
+ {id:'GLD',s:'GLD',nm:'Gold ETF',p:22,b:-.5,h:45,art:'goldbar',r:'U',kw:'Safe Haven',a:'When the phase becomes Capitulation, Pump 3.'},
+ {id:'STONK',s:'STONK',nm:'StonkFun',p:10,b:3,h:195,art:'rocket',r:'L',a:'Start of your turn in Euphoria: Pump 2.'}];
+
+const CD={
+ pump:{n:'Pump It',t:'event',c:1,tg:'own',x:'Pump 3 your Ticker.',fx:(p,t)=>pump(t,3),ai:p=>aiPump(p,3)},
+ fudc:{n:'FUD Campaign',t:'event',c:1,tg:'enemy',x:'Dump 3 an enemy Ticker or Whale.',fx:(p,t)=>dump(t,3),ai:p=>aiDump(p,3,1)},
+ rug:{n:'Rug Pull',t:'event',c:3,tg:'enemy',x:'Dump 6 an enemy Ticker or Whale.',fx:(p,t)=>dump(t,6),ai:p=>aiDump(p,6,1)},
+ squeeze:{n:'Short Squeeze',t:'event',c:2,flash:1,tg:'own',x:'Pump 4 your Ticker.',fx:(p,t)=>pump(t,4),ai:p=>aiPump(p,4)},
+ panic:{n:'Panic Sell',t:'event',c:2,flash:1,x:"Dump 2 the enemy's two highest Tickers.",fx:p=>top(opp(p),2).forEach(t=>dump(t,2)),ai:p=>({s:top(opp(p),2).length*1.8})},
+ tip:{n:'Insider Tip',t:'event',c:1,x:'Draw 2 cards.',fx:p=>{draw(p);draw(p)},ai:p=>({s:p.hand.length<4?5:2})},
+ air:{n:'Airdrop',t:'event',c:2,x:'Pump 1 each of your Tickers.',fx:p=>dumpable(p).forEach(t=>pump(t,1)),ai:p=>({s:dumpable(p).length*.9})},
+ hype:{n:'Hype Cycle',t:'event',c:2,x:'Advance the phase one step now.',fx:p=>setPhase((g.ph+1)%PH.length,'Hype Cycle'),ai:p=>aiPhase(p,(g.ph+1)%PH.length)},
+ pivot:{n:'Policy Pivot',t:'event',c:2,x:'Reverse the phase one step now.',fx:p=>setPhase((g.ph+PH.length-1)%PH.length,'Policy Pivot'),ai:p=>aiPhase(p,(g.ph+PH.length-1)%PH.length)},
+ breaker:{n:'Circuit Breaker',t:'event',c:1,flash:1,x:'Freeze the phase: the next phase check is skipped.',fx:p=>{g.frozen=1;log('The phase is frozen until after the next check.','mkt')},ai:p=>({s:g.frozen?0:(adv(p,g.ph)-adv(p,(g.ph+1)%PH.length))*2})},
+ implode:{n:'Exchange Implosion',t:'event',c:4,x:'Dump 3 every Ticker on both sides.',fx:()=>g.P.forEach(q=>dumpable(q).forEach(t=>dump(t,3))),ai:p=>({s:hurt(opp(p),3)-hurt(p,3)})},
+ bail:{n:'Bailout',t:'event',c:3,tg:'dead',x:'Relist your Liquidated Ticker at Price 8.',fx:(p,t)=>relist(t,8),ai:p=>aiDead(p)},
+ dcb:{n:'Dead Cat Bounce',t:'event',c:2,swan:1,tg:'dead',x:'Relist your Liquidated Ticker at Price 4.',fx:(p,t)=>relist(t,4),ai:p=>aiDead(p)},
+ contagion:{n:'Contagion',t:'event',c:3,swan:1,x:'Dump 2 every enemy Ticker.',fx:p=>dumpable(opp(p)).forEach(t=>dump(t,2)),ai:p=>({s:hurt(opp(p),2)})},
+ crackdown:{n:'Regulator Crackdown',t:'event',c:4,x:'Discard an enemy Whale. If they have two, discard both.',fx:p=>{const e=opp(p);if(!e.wh.length)return;log(`Regulator Crackdown discards ${e.wh.map(w=>w.d.n).join(' and ')}.`,who(p));e.wh.forEach(w=>{e.disc.push(w.d.id);fx(w.k,-w.v)});e.wh=[]},ai:p=>({s:opp(p).wh.reduce((s,w)=>s+4+w.v*.6,0)})},
+ rate:{n:'Rate Decision',t:'event',c:3,tg:'phase',x:'Choose any phase. The market moves there now.',fx:(p,t)=>setPhase(t.ph,'Rate Decision'),ai:p=>{let b={s:0};PHT.forEach(x=>{if(x.ph===g.ph)return;const s=(adv(p,x.ph)-adv(p,g.ph))*1.5;if(s>b.s)b={t:x,s}});return b}},
+ bagholder:{n:'Bag Holder',t:'whale',c:1,bank:3,x:'Enemy Short Sells against you must target one of your Whales.'},
+ indexf:{n:'Index Fund',t:'whale',c:2,bank:3,x:'Start of your turn: +1 Capital.'},
+ copyt:{n:'Copy Trader',t:'whale',c:2,bank:2,x:'Start of your turn: draw 1 card.'},
+ dipbuy:{n:'Dip Buyer',t:'whale',c:2,bank:3,x:'Start of your turn: Pump 1 on each of your Tickers below 6.'},
+ paper:{n:'Paper Hands Fund',t:'whale',c:3,bank:4,x:"Start of your turn: Dump 1 on the enemy's highest Ticker."},
+ mm:{n:'Market Maker',t:'whale',c:3,bank:4,x:'Your Short Sell does +1.'},
+ accum:{n:'The Accumulator',t:'whale',c:4,bank:6,x:'Start of your turn: Pump 2 your lowest Ticker.'},
+ shark:{n:'Shark Fund',t:'whale',c:4,bank:5,x:"Start of your turn: Dump 2 the enemy's lowest Ticker."},
+ duke:{n:'Diamond Duke',t:'whale',c:5,bank:7,x:"Market Rolls can't lower your Tickers by more than 2."},
+ infl:{n:'Hype Influencer',t:'whale',c:3,bank:4,x:'On play: advance the phase. Start of your turn: Pump 1 each of your Beta 2+ Tickers.'},
+ baron:{n:'Bear Baron',t:'whale',c:6,bank:8,x:'Start of your turn: Dump 1 every enemy Ticker (Dump 2 in Capitulation).'},
+ stop:{n:'Stop Loss',t:'order',c:1,trig:'roll',x:'When a Market Roll would drop your Tickers by 3 or more, each loses only 1.'},
+ limit:{n:'Limit Buy',t:'order',c:1,trig:'after',x:'When the Market Roll is negative, Pump 3 your lowest Ticker.'},
+ harpoon:{n:'Harpoon',t:'order',c:2,trig:'whale',x:'When the enemy plays a Whale, Dump 5 it.'},
+ beartrap:{n:'Bear Trap',t:'order',c:2,trig:'short',x:'When the enemy Short Sells you, cancel it and Dump 2 their highest Ticker.'},
+ margin:{n:'Margin Call',t:'order',c:3,trig:'phase',x:'When the phase becomes Capitulation, Dump 3 every enemy Ticker.'}};
+const RAR={pump:'C',fudc:'C',tip:'C',air:'C',stop:'C',limit:'C',rug:'U',squeeze:'U',panic:'U',hype:'U',pivot:'U',harpoon:'U',beartrap:'U',breaker:'R',bail:'R',dcb:'R',crackdown:'R',rate:'U',bagholder:'C',indexf:'C',copyt:'C',dipbuy:'U',paper:'U',mm:'U',accum:'R',shark:'R',infl:'R',margin:'R',implode:'L',contagion:'L',duke:'L',baron:'L'};
+const ARTC={pump:['rocket',140],fudc:['megaphone',0],rug:['rug',15],squeeze:['vise',140],panic:['siren',355],tip:['eye',190],air:['parachute',170],hype:['burst',45],pivot:['swirl',210],breaker:['power',40],implode:['boom',10],bail:['ring',5],dcb:['cat',30],contagion:['virus',100],crackdown:['gavel',35],rate:['dial',265],bagholder:['whale',330],indexf:['whale',90,'tophat'],copyt:['whale',60],dipbuy:['whale',165],paper:['whale',45],mm:['whale',125,'tophat'],accum:['whale',205,'tophat'],shark:['fin',195],duke:['whale',260,'crown'],infl:['whale',300],baron:['bear',25],stop:['shield',140],limit:['target',150],harpoon:['spear',190],beartrap:['trap',20],margin:['bell',0]};
+const RN={C:'Common',U:'Uncommon',R:'Rare',L:'Legendary'};
+for(const k in CD){CD[k].id=k;CD[k].r=RAR[k]||'C'}
+const cardArt=id=>{const a=ARTC[id]||['burst',200];return artSVG(a[0],a[1],id,a[2]?ART[a[2]]:'')};
+const DECK={pump:1,fudc:1,rug:1,squeeze:1,panic:1,tip:1,crackdown:2,rate:1,air:1,hype:1,pivot:1,breaker:1,implode:1,bail:1,dcb:1,contagion:1,dipbuy:1,paper:1,mm:1,accum:1,shark:1,duke:1,infl:1,baron:1,stop:1,limit:1,harpoon:1,beartrap:1,margin:1};
+const buildDeck=()=>Object.entries(DECK).flatMap(([k,n])=>Array(n).fill(k));
+
+let g=null,view='draft',pick=new Set(),S={rounds:12,timer:60,tk:5,wh:6,or:6},D={},tab='all',dtab='tickers';
+const DECKSIZE=30,maxCopies=id=>CD[id].t==='whale'?1:3,quota=t=>t==='whale'?S.wh:t==='order'?S.or:DECKSIZE-S.wh-S.or;
+const TYPES=['event','whale','order'],TN={event:'Events',whale:'Whales',order:'Orders'};
+const capOf=()=>S.tk*20;
+const dcount=(d,t)=>Object.entries(d).reduce((s,[k,n])=>s+(CD[k].t===t?n:0),0);
+function autoFill(d){for(const t of TYPES){const pool=Object.keys(CD).filter(k=>CD[k].t===t);let c=dcount(d,t),guard=0;while(c<quota(t)&&guard++<500){const ok=pool.filter(k=>(d[k]||0)<maxCopies(k));if(!ok.length)break;const k=rnd(ok);d[k]=(d[k]||0)+1;c++}}return d}
+const deckOK=()=>quota('event')>=0&&TYPES.every(t=>dcount(D,t)===quota(t));
+const expand=d=>Object.entries(d).flatMap(([k,n])=>Array(n).fill(k));
+function save(){try{localStorage.setItem('stonkwars.v1',JSON.stringify({S,D,pick:[...pick]}))}catch(e){}}
+try{const o=JSON.parse(localStorage.getItem('stonkwars.v1')||'null');if(o){S.rounds=o.S?.rounds??S.rounds;S.timer=o.S?.timer??S.timer;D=Object.fromEntries(Object.entries(o.D||{}).filter(([k])=>CD[k]));pick=new Set((o.pick||[]).filter(i=>TK[i]))}}catch(e){}
+if(!Object.keys(D).length||!TYPES.every(t=>dcount(D,t)<=quota(t))){D={};for(const[k,n]of Object.entries(DECK)){const t=CD[k].t;const add=Math.min(n,quota(t)-dcount(D,t));if(add>0)D[k]=add}autoFill(D)}
+const ok=G=>G===g&&!g.over;
+const opp=p=>g.P[1-p.i];
+const live=p=>p.tk.filter(t=>!t.dl);
+const dumpable=p=>live(p).filter(t=>!t.d.peg);
+const top=(p,n)=>dumpable(p).sort((a,b)=>b.v-a.v).slice(0,n);
+const low=p=>dumpable(p).sort((a,b)=>a.v-b.v)[0];
+const has=(p,s)=>live(p).some(t=>t.d.id===s);
+const value=p=>live(p).reduce((s,t)=>s+t.v,0);
+const label=t=>t.ph!=null?PH[t.ph].n:t.w?t.d.n:'$'+t.d.s;
+const kills=(t,n)=>!t.w&&t.v<=n&&!(t.d.dh&&!t.dhu);
+const who=p=>p.ai?'bot':'you';
+function log(m,c){g.log.unshift({m,c});g.log.length=Math.min(g.log.length,80)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
+function fx(k,n){if(n)g.fx.push([k,n])}
+function cost(p,id){const c=CD[id];let v=c.c;if(c.t==='order'){if(g.ph===0)v--;if(has(p,'GAS'))v--}if(c.t==='whale'&&has(p,'APE'))v--;return Math.max(0,v)}
+function draw(p){if(!p.deck.length){p.deck=shuffle(p.disc);p.disc=[]}if(!p.deck.length)return;const c=p.deck.pop();if(p.hand.length>=10)p.disc.push(c);else p.hand.push(c)}
+
+function pump(t,n){if(!t||t.dl||t.d.peg||g.over)return;if(g.ph===4)n=Math.max(0,n-1);if(!n)return;t.v+=n;fx(t.k,n)}
+function dump(t,n){if(!t||g.over)return;
+ if(t.w){const q=g.P[t.o];if(!q.wh.includes(t))return;t.v-=n;fx(t.k,-n);if(t.v<=0){q.wh=q.wh.filter(x=>x!==t);q.disc.push(t.d.id);log(`${t.d.n} runs out of Bankroll and leaves.`,who(q))}return}
+ if(t.dl||t.d.peg)return;setV(t,t.v-n,-n)}
+function setV(t,v,d){t.v=v;fx(t.k,d);if(t.v<=0)delist(t)}
+function relist(t,v){if(!t||!t.dl)return;t.dl=0;t.v=v;fx(t.k,v);log(`$${t.d.s} is Relisted at ${v}.`,who(g.P[t.o]))}
+function delist(t){const p=g.P[t.o];
+ if(t.d.dh&&!t.dhu){t.dhu=1;t.v=1;log(`$${t.d.s} shows Diamond Hands and holds at 1.`,who(p));return}
+ t.dl=1;t.v=0;log(`$${t.d.s} is LIQUIDATED.`,who(p));
+ if(t.d.id==='YOLO'){const e=top(opp(p),1)[0];if(e){log(`$${t.d.s} goes down swinging: Dump 4 on ${label(e)}.`,who(p));dump(e,4)}}
+ const hi=p.hand.findIndex(c=>c==='dcb')>=0?p.hand.indexOf('dcb'):p.hand.indexOf('contagion');
+ if(hi>=0&&!g.over){log(`Black Swan! ${p.name} plays ${CD[p.hand[hi]].n} for free.`,who(p));playCard(p,hi,p.hand[hi]==='dcb'?t:null,1)}
+ checkWin()}
+function checkWin(){if(g.over)return;const a=!live(g.P[0]).length,b=!live(g.P[1]).length;if(a||b){g.over={w:a&&b?-1:a?1:0,why:'Liquidation'};log(a&&b?'Both portfolios are liquidated.':`${g.P[a?0:1].name==='You'?'You are':'Rival is'} liquidated!`,'mkt')}}
+function setPhase(n,src){if(n===g.ph||g.over)return;g.ph=n;log(`${src} moves the market into ${PH[n].n}.`,'mkt');if(n===3){g.P.forEach(p=>live(p).filter(t=>t.d.id==='GLD').forEach(t=>{log(`$${t.d.s} is a Safe Haven: Pump 3.`,who(p));pump(t,3)}));g.P.forEach(p=>fireOrder(p,'phase'))}}
+function fireOrder(p,trig,ctx){const i=p.or.findIndex(o=>CD[o].trig===trig);if(i<0||g.over)return false;const id=p.or.splice(i,1)[0];p.disc.push(id);log(`${p.name==='You'?'Your':"Rival's"} Order triggers: ${CD[id].n}.`,who(p));
+ if(id==='limit')pump(low(p),3);if(id==='harpoon')dump(ctx,5);if(id==='beartrap')dump(top(opp(p),1)[0],2);if(id==='margin')dumpable(opp(p)).forEach(t=>dump(t,3));checkWin();return true}
+
+function playCard(p,hi,t,free){const id=p.hand[hi],c=CD[id];if(!free)p.cap-=cost(p,id);p.hand.splice(hi,1);
+ if(c.t==='order'){p.or.push(id);log(p.ai?'Rival sets a face-down Order.':`You set ${c.n}.`,who(p));return}
+ if(!free)log(`${p.name==='You'?'You play':'Rival plays'} ${c.n}${t?' on '+label(t):''}.`,who(p));
+ if(c.t==='event'){c.fx(p,t);p.disc.push(id)}
+ else{const w={d:c,v:c.bank,o:p.i,k:'w'+(++g.uid),w:1};p.wh.push(w);if(id==='infl')setPhase((g.ph+1)%PH.length,c.n);fireOrder(opp(p),'whale',w)}
+ checkWin()}
+function ssDmg(p){return(g.ph===3?4:2)+(has(p,'FUD')?1:0)+p.wh.filter(w=>w.d.id==='mm').length}
+function shortSell(p,t){p.ss=1;const n=ssDmg(p);log(`${p.name==='You'?'You Short Sell':'Rival Short Sells'} ${label(t)} (Dump ${n}).`,who(p));if(fireOrder(opp(p),'short')){log('The Short Sell is cancelled.','mkt');return}dump(t,n);checkWin()}
+const hittable=e=>dumpable(e).filter(t=>t.d.id!=='ZEC');
+const taunt=e=>e.wh.some(w=>w.d.id==='bagholder');
+function targets(p,sel){const e=opp(p);if(sel.short)return taunt(e)?[...e.wh]:[...hittable(e),...e.wh];const c=CD[p.hand[sel.hi]];
+ return c.tg==='phase'?PHT.filter(x=>x.ph!==g.ph):c.tg==='own'?dumpable(p):c.tg==='enemy'?[...hittable(e),...e.wh]:c.tg==='dead'?p.tk.filter(t=>t.dl):[]}
+
+function applyRoll(f){
+ for(const p of g.P){if(g.over)return;const duke=p.wh.some(w=>w.d.id==='duke'),L=live(p);
+  let ch=L.map(t=>{let c=Math.trunc(f*t.d.b);if(g.ph===1&&t.d.halv&&c>0)c*=2;if(duke&&c<-2)c=-2;if(t.d.id==='SPY'&&c<-3)c=-3;if(t.d.id==='SPCX'&&g.ph===2&&c>0)c*=2;return c});
+  if(ch.some(c=>c<=-3)&&fireOrder(p,'roll'))ch=ch.map(c=>c<=-3?-1:c);
+  L.forEach((t,i)=>{if(!t.dl&&ch[i]&&!g.over)setV(t,t.v+ch[i],ch[i])});
+  if(f>=3)L.forEach(t=>{if(!t.dl&&t.d.id==='WOOF'){pump(t,2);log(`$${t.d.s} catches the hype: Pump 2.`,who(p))}})}
+ if(f<0)g.P.forEach(p=>fireOrder(p,'after'))}
+function beginTurn(p){p.turns++;p.cap=Math.min(8,p.turns)+(has(p,'DEFI')&&(g.ph===1||g.ph===2)?1:0);draw(p);p.ss=0;
+ for(const w of[...p.wh]){if(g.over)break;const id=w.d.id,n=w.d.n,W=who(p);
+  if(id==='accum'){const t=low(p);if(t){log(`${n} buys the dip: Pump 2 on ${label(t)}.`,W);pump(t,2)}}
+  if(id==='shark'){const t=low(opp(p));if(t){log(`${n} bites: Dump 2 on ${label(t)}.`,W);dump(t,2)}}
+  if(id==='infl'){const L=dumpable(p).filter(t=>t.d.b>=2);if(L.length){log(`${n} shills: Pump 1 on ${L.map(label).join(', ')}.`,W);L.forEach(t=>pump(t,1))}}
+  if(id==='indexf'){p.cap++;log(`${n} pays a dividend: +1 Capital.`,W)}
+  if(id==='copyt'){draw(p);log(`${n} copies a trade: draw 1.`,W)}
+  if(id==='dipbuy'){const L=dumpable(p).filter(t=>t.v<6);if(L.length){log(`${n} scoops ${L.map(label).join(', ')}: Pump 1.`,W);L.forEach(t=>pump(t,1))}}
+  if(id==='paper'){const t=top(opp(p),1)[0];if(t){log(`${n} panic-sells ${label(t)}: Dump 1.`,W);dump(t,1)}}
+  if(id==='baron'){const d=g.ph===3?2:1;log(`${n} slams the bid: Dump ${d} on every enemy Ticker.`,W);dumpable(opp(p)).forEach(t=>dump(t,d))}}
+ if(g.ph===2)live(p).filter(t=>t.d.id==='STONK').forEach(t=>{log(`$${t.d.s} rides the Euphoria: Pump 2.`,who(p));pump(t,2)});
+ const pt=live(p).find(t=>t.d.id==='PUMP');if(pt)pump(dumpable(p).filter(t=>t!==pt).sort((a,b)=>a.v-b.v)[0],1);checkWin()}
+function endTurn(p){if(has(p,'RUG'))dump(top(opp(p),1)[0],1);checkWin()}
+function endRound(){
+ for(const p of g.P){live(p).filter(t=>t.d.decay).forEach(t=>dump(t,1));[...p.wh].forEach(w=>dump(w,1));if(g.ph===3)live(p).filter(t=>t.d.id==='BOND').forEach(t=>pump(t,1))}
+ g.P.forEach(p=>p.tk.forEach(t=>t.h.push(Math.max(0,t.v))));checkWin();
+ if(g.round%2===0&&!g.over){if(g.frozen){g.frozen=0;log('Circuit Breaker holds the phase.','mkt')}else setPhase((g.ph+1)%PH.length,'The phase check')}}
+
+// ---- bot brain ----
+function adv(p,ph){const e=q=>live(q).reduce((s,t)=>s+t.d.b*(t.d.halv&&ph===1?2:1),0);let v=PH[ph].avg*(e(p)-e(opp(p)));
+ if(ph===3){const fr=q=>live(q).filter(t=>t.v<=3*t.d.b).length;v+=(fr(opp(p))-fr(p))*3}return v}
+const aiPhase=(p,n)=>({s:(adv(p,n)-adv(p,g.ph))*1.5});
+function hurt(p,n){return dumpable(p).reduce((s,t)=>s+Math.min(n,t.v)+(kills(t,n)?6:0),0)}
+const PHT=PH.map((_,ph)=>({ph,k:'ph'+ph}));
+function aiDump(p,n,w){const e=opp(p);let b={s:0};const add=(t,s)=>{if(s>b.s)b={t,s}};
+ hittable(e).forEach(t=>add(t,kills(t,n)?10+t.d.p/4:n*.8+(t.v<=n+3?2:0)+t.d.b*.3));if(w)e.wh.forEach(x=>add(x,x.v<=n?9:n*.6));return b}
+function aiPump(p,n){const t=low(p);return t?{t,s:t.v<=4?n*1.5:n*.7}:{s:0}}
+function aiDead(p){const t=p.tk.find(x=>x.dl);return t?{t,s:8}:{s:0}}
+function aiEval(p,id){const c=CD[id];if(c.ai)return c.ai(p);
+ if(c.t==='whale')return{s:p.wh.length>=2?0:id==='infl'?3+aiPhase(p,(g.ph+1)%PH.length).s:5+c.c*.5};
+ if(p.or.length>=3)return{s:0};
+ return{s:{stop:g.ph>=2?4:2,limit:2.5,harpoon:opp(p).hand.length>=3?3:1.5,beartrap:3,margin:g.ph===1||g.ph===2?4+hurt(opp(p),3)/4:1}[id]}}
+function aiBest(p,flashOnly){let b=null;p.hand.forEach((id,hi)=>{const c=CD[id];if(flashOnly&&!c.flash)return;if(cost(p,id)>p.cap)return;
+ const r=aiEval(p,id);if(!r||r.s<=.5||(c.tg&&!r.t))return;const s=r.s-cost(p,id)*.3;if(!b||s>b.s)b={hi,t:r.t,s}});return b}
+async function aiTurn(G,p){for(let k=0;k<12;k++){const b=aiBest(p);if(!b)break;playCard(p,b.hi,b.t);render();await sleep(850);if(!ok(G))return}
+ const r=taunt(opp(p))?{t:opp(p).wh.slice().sort((a,b)=>a.v-b.v)[0]}:aiDump(p,ssDmg(p),1);if(r.t){shortSell(p,r.t);render();await sleep(700)}}
+
+// ---- flow ----
+async function rollMarket(G){g.stage='roll';render();const die=$('#die');die.classList.add('roll');
+ for(let i=0;i<9;i++){die.textContent=rnd(PH[g.ph].d);await sleep(70)}if(!ok(G))return;
+ let f=rnd(PH[g.ph].d);
+ if(f==='POP'){g.face='POP';log('POP! The Euphoria bubble bursts.','mkt');render();await sleep(900);if(!ok(G))return;setPhase(3,'The pop');f=rnd(PH[3].d)}
+ g.face=f;log(`Market Roll: ${sg(f)} in ${PH[g.ph].n}.`,'mkt');applyRoll(f);render()}
+function arm(sec){g.deadline=S.timer?Date.now()+sec*1000:0;g.dlen=sec}
+setInterval(()=>{if(!g||g.over||!g.deadline||view!=='game')return;const left=Math.max(0,Math.ceil((g.deadline-Date.now())/1000)),el=$('#tmr');
+ if(el){el.querySelector('b').textContent=fmtT(left);el.querySelector('i').style.width=(100*left/g.dlen)+'%';el.classList.toggle('low',left<=10)}
+ if(left<=0){g.deadline=0;g.sel=null;if(g.stage==='pre'){log('Time is up: the market rolls.','mkt');g.stage='roll';g.rollR()}else if(g.stage==='turn'){log('Time is up: your turn ends.','you');g.stage='wait';render();g.endR()}}},250);
+const fmtT=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
+async function run(G){
+ while(ok(G)&&g.round<g.maxR){g.round++;g.face=null;g.sel=null;g.stage='pre';log(`Round ${g.round} opens.`,'mkt');
+  const ai=g.P[1],fb=aiBest(ai,1);if(fb&&fb.s>=5){playCard(ai,fb.hi,fb.t);}
+  arm(Math.min(S.timer,15));render();await new Promise(r=>g.rollR=r);g.deadline=0;if(!ok(G))return;
+  await rollMarket(G);if(!ok(G))return;await sleep(700);
+  for(const i of[g.first,1-g.first]){const p=g.P[i];g.cur=i;g.sel=null;beginTurn(p);if(!ok(G))break;
+   if(p.ai){g.stage='ai';render();await sleep(800);if(!ok(G))break;await aiTurn(G,p)}
+   else{g.stage='turn';arm(S.timer);render();await new Promise(r=>g.endR=r);g.deadline=0}
+   if(!ok(G))break;endTurn(p);render();await sleep(250)}
+  if(!ok(G))break;endRound();render()}
+ if(G===g&&!g.over){const a=value(g.P[0]),b=value(g.P[1]);g.over={w:a===b?-1:a>b?0:1,why:'Market Close',a,b};log(`Market Close: you ${a}, Rival ${b}.`,'mkt')}
+ if(G===g)render()}
+function newGame(){save();const picks=[...pick].map(i=>TK[i]),cap=capOf();let bp,tries=0;do{bp=shuffle([...TK]).slice(0,S.tk);tries++}while((bp.reduce((s,d)=>s+d.p,0)>cap||bp.reduce((s,d)=>s+d.p,0)<cap*.8)&&tries<2000);
+ const mk=(i,name,defs,ai)=>({i,name,ai,tk:defs.map((d,j)=>({d,v:d.p,o:i,k:`t${i}${j}`,h:[d.p]})),hand:[],deck:shuffle(ai?expand(autoFill({})):expand(D)),disc:[],wh:[],or:[],cap:0,turns:0,ss:0});
+ g={maxR:S.rounds,round:0,ph:0,frozen:0,uid:0,fx:[],log:[],first:Math.random()<.5?0:1,stage:'pre',sel:null,face:null};
+ g.P=[mk(0,'You',picks,0),mk(1,'Rival',bp,1)];
+ g.P.forEach(p=>{const tot=p.tk.reduce((s,t)=>s+t.d.p,0),n=5+Math.max(0,Math.floor((cap-tot)/10))+(p.i!==g.first?1:0);for(let k=0;k<n;k++)draw(p)});
+ log(g.first===0?'You won the coin flip and go first. Rival draws 1 extra card.':'Rival goes first. You draw 1 extra card.','mkt');
+ view='game';run(g)}
+
+// ---- render ----
+function spark(h){if(h.length<2)return'<svg class="spark"></svg>';const m=Math.max(...h,1),pts=h.map((v,i)=>`${(i/(h.length-1)*100).toFixed(1)},${(22-v/m*20).toFixed(1)}`).join(' ');const up=h[h.length-1]>=h[0];
+ return`<svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${up?'#0b9a54':'#e02236'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+const fmtB=b=>String(b).replace('-','−');
+const MARK='<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 13 31 5l4 7-22 8z" fill="#8fd0f5"/><path d="M6 23l22-8 4 7-22 8z" fill="#c4e8fb"/><path d="M3 33l22-8 4 7-22 8z" fill="#8fd0f5" opacity=".8"/></svg>';
+const LOGO=`<div class="brand">${MARK}<span>Stonk Wars</span><span class="pill">on StonkFun</span></div>`;
+const LOGO_BIG=`<div class="brand big">${MARK}<span>Stonk Wars</span></div><span class="pill">A StonkFun community game</span>`;
+function tkHTML(t,tg,cls=''){const d=t.d,v=t.v??d.p;
+ return`<div class="tk r${d.r} ${t.dl?'dl':''} ${tg?'tgt':''} ${cls}" data-k="${t.k||''}" ${t.i!=null?`data-pick="${t.i}" tabindex="0"`:''} title="$${d.s} ${d.nm}: ${d.kw?d.kw+'. ':''}${d.a}">
+ ${artSVG(d.art,d.h,d.s)}<span class="gem" title="${RN[d.r]}"></span>
+ <div class="nm"><b>$${d.s}</b><span>${d.nm}</span></div>
+ <div class="st"><span class="price">${v}</span><span class="beta"><small>Beta</small> ×${fmtB(d.b)}</span></div>
+ ${t.h?spark([...t.h,Math.max(0,v)]):''}<div class="ab">${d.kw?`<i>${d.kw}.</i> `:''}${d.a}</div><div class="rar">${RN[d.r]}</div><div class="stamp">Liquidated</div></div>`}
+function whHTML(w,tg){return`<div class="wh r${w.d.r} ${tg?'tgt':''}" data-k="${w.k}">${cardArt(w.d.id)}<div><div class="whh"><b>${w.d.n}</b><span class="bk">${w.v}</span></div><small>Bankroll left · Decay 1</small><p>${w.d.x}</p></div></div>`}
+function cardInner(id,c){const d=CD[id];return`<span class="cost">${c}</span>${cardArt(id)}<span class="gem" title="${RN[d.r]}"></span><b>${d.n}</b><span class="ty">${d.t}${d.flash?' · Flash':''}${d.swan?' · Black Swan':''}</span><p>${d.x}</p>${d.bank?`<p class="bkl">Bankroll ${d.bank} · Decay 1</p>`:''}<span class="rar">${RN[d.r]}</span>`}
+function render(){const a=$('#app');if(view!=='game')return drawDraft(a);
+ const me=g.P[0],ai=g.P[1],ph=PH[g.ph];document.body.style.setProperty('--ph',ph.c);
+ const T=g.sel&&!g.over?new Set(targets(me,g.sel)):new Set();
+ const myTurn=g.stage==='turn'&&!g.over,pre=g.stage==='pre'&&!g.over;
+ const playable=id=>{const c=CD[id];return(myTurn||(pre&&c.flash))&&cost(me,id)<=me.cap};
+ const next=Math.ceil(Math.max(g.round,1)/2)*2;
+ let msg='',btns='';
+ if(g.over)msg='Game over.';
+ else if(pre){msg=`Round ${g.round}: play Flash cards with leftover Capital, then roll.`;btns=`<button class="btn" data-act="roll">Roll the market</button>`}
+ else if(g.stage==='roll')msg='Rolling…';
+ else if(g.stage==='ai')msg='Rival is trading…';
+ else if(myTurn){msg=g.sel?(g.sel.short?'Pick an enemy Ticker or Whale to Short Sell.':CD[me.hand[g.sel.hi]].tg==='phase'?'Pick the phase to move the market into.':'Pick a target.')+' ':'Your turn. Play cards, Short Sell, then end your turn.';
+  btns=(g.sel?`<button class="btn alt" data-act="cancel">Cancel</button>`:'')+`<button class="btn red" data-act="short" ${me.ss?'disabled':''}>Short Sell · Dump ${ssDmg(me)}</button><button class="btn" data-act="end">End turn</button>`}
+ const bar=(p)=>`<div class="bar"><b class="who">${p.ai?'Rival':'You'}</b><span>Value <b class="mono">${value(p)}</b></span><span>Capital <b class="mono">${p.cap}</b></span><span class="pips">${Array.from({length:8},(_,i)=>`<i class="pip ${i<p.cap?'on':''}"></i>`).join('')}</span><span>Hand <b>${p.hand.length}</b></span><span>Deck <b>${p.deck.length}</b></span>${g.cur===p.i&&!g.over&&(g.stage==='turn'||g.stage==='ai')?'<b style="color:var(--acc)">● Trading</b>':''}</div>`;
+ a.innerHTML=`<div class="wrap"><div>
+ <div class="topbar">${LOGO}<span class="mono">Round ${Math.max(g.round,1)}/${g.maxR}</span><span class="sp"></span><button class="btn alt" data-act="help">How to play</button><button class="btn alt" data-act="quit">New game</button></div>
+ <section class="side">${bar(ai)}<div class="row" style="grid-template-columns:repeat(${ai.tk.length},minmax(0,1fr))">${ai.tk.map(t=>tkHTML(t,T.has(t))).join('')}</div>
+  <div class="mini">${ai.wh.map(w=>whHTML(w,T.has(w))).join('')}${ai.or.map(()=>`<div class="or fd">Order<br><small>face down</small></div>`).join('')}</div></section>
+ <section class="market"><div class="track">${PH.map((p,i)=>`<span class="chip ${i===g.ph?'on':''} ${T.has(PHT[i])?'tgt':''}" data-k="ph${i}" style="--c:${p.c}">${p.n}</span>`).join('')}<span class="rule">${ph.rule}<br>${g.frozen?'Phase frozen by Circuit Breaker.':`Phase advances after round ${next}.`}</span></div>
+  <div class="dicebox"><div class="die" id="die">${g.face??'?'}</div><div class="faces">${ph.d.map(sg).join(' ')}</div></div>
+  <div class="ctl">${g.deadline&&!g.over?`<div class="tmr" id="tmr"><b>${fmtT(Math.max(0,Math.ceil((g.deadline-Date.now())/1000)))}</b><span><i style="width:${100*Math.max(0,(g.deadline-Date.now())/1000)/g.dlen}%"></i></span></div>`:''}<div class="msg">${msg}</div><div class="btns">${btns}</div></div></section>
+ <section class="side"><div class="mini">${me.wh.map(w=>whHTML(w,T.has(w))).join('')}${me.or.map(o=>`<div class="or"><b>${CD[o].n}</b><br>${CD[o].x}</div>`).join('')}</div>
+  <div class="row" style="grid-template-columns:repeat(${me.tk.length},minmax(0,1fr))">${me.tk.map(t=>tkHTML(t,T.has(t))).join('')}</div>${bar(me)}
+  <div class="hand">${me.hand.map((id,i)=>`<button class="card ${CD[id].t} r${CD[id].r} ${playable(id)?'':'dim'} ${g.sel&&g.sel.hi===i?'on':''}" data-hi="${i}">${cardInner(id,cost(me,id))}</button>`).join('')||'<p class="rule">Your hand is empty.</p>'}</div></section>
+ </div><aside class="log"><h3>Market tape</h3><ol>${g.log.map(l=>`<li class="${l.c||''}">${l.m}</li>`).join('')}</ol></aside></div>
+ ${g.over&&!g.over.hide?overHTML():''}${g.help?helpHTML():''}`;
+ const sum={};g.fx.forEach(([k,n])=>sum[k]=(sum[k]||0)+n);g.fx=[];
+ for(const k in sum){const el=a.querySelector(`[data-k="${k}"]`);if(el&&sum[k]){const s=document.createElement('span');s.className='fl '+(sum[k]>0?'up':'dn');s.textContent=sg(sum[k]);el.appendChild(s)}}}
+function overHTML(){const o=g.over,a=value(g.P[0]),b=value(g.P[1]);const t=o.w===0?'You win!':o.w===1?'Rival wins':'Draw';
+ return`<div class="ov"><div class="box"><h2>${t}</h2><p>${o.why==='Liquidation'?(o.w===0?'You liquidated every Rival Ticker.':o.w===1?'All of your Tickers were Liquidated.':'Both portfolios went to zero together.'):`Market Close after round ${g.maxR}. Your portfolio <b>${a}</b> vs Rival <b>${b}</b>.`}</p><p class="rule">Reached round ${g.round}, ended in ${PH[g.ph].n}.</p><button class="btn" data-act="quit">Play again</button> <button class="btn alt" data-act="look">Look at the board</button></div></div>`}
+const RULES=`<p><b>Goal.</b> Liquidate the Rival: send all of their Tickers to Price 0. If nobody is liquidated by the last round (12 unless you change it in settings), the higher total portfolio value wins.</p>
+<p><b>Each round.</b> One Market Roll on the current phase die hits every Ticker on both sides: change = roll × Beta, rounded toward zero. Then each player takes a turn: refill Capital (1 on your first turn, +1 each turn, max 8), draw 1, play cards, and Short Sell once for free (Dump 2 on an enemy Ticker or Whale, Dump 4 in Capitulation).</p>
+<p><b>Phases.</b> Every 2 rounds the phase advances: Accumulation → Bull Run → Euphoria → Capitulation → Bear Market → back to Accumulation. Cards can push, reverse or freeze it. A POP in Euphoria crashes straight into Capitulation and rerolls. Capitulation is the kill window, and the Bear Market grinds on after it.</p>
+<table class="phtab"><tr><th>Phase</th><th>Die</th><th>Rule</th></tr>${PH.map(p=>`<tr><td style="color:${p.c}">${p.n}</td><td class="mono">${p.d.map(sg).join(' ')}</td><td>${p.rule}</td></tr>`).join('')}</table>
+<p><b>Cards.</b> <i>Events</i> resolve once. <i>Whales</i> are temporary bosses with a Bankroll that Decays 1 each round and can be Dumped (max 2 in play). <i>Orders</i> are set face-down and fire on their trigger (max 3). <i>Flash</i> cards can also be played before the Market Roll, using Capital you left unspent last turn. <i>Black Swan</i> cards play themselves for free when one of your Tickers is Liquidated.</p>
+<p><b>Keywords.</b> Pump X raises Price, Dump X lowers it. Liquidated at 0 or below: knocked out, ability off. Pegged ignores Pump and Dump. Diamond Hands survives its first Liquidation at 1. Halving doubles gains in Bull Run. Decay X dumps X each round. Shielded can't be targeted by enemy cards or Short Sells. A negative Beta moves against the market: those Tickers rise when the roll is negative.</p>
+<p><b>Setup.</b> Pick 5 Tickers under the Portfolio Cap of 20 per Ticker. Every full 10 under the cap gives you an extra opening card. Then build a 30-card deck from the full card pool, with exactly 18 Events, 6 Whales and 6 Orders. Max 3 copies of a card and 1 of each Whale. A move timer ends your turn when it runs out.</p>`;
+function helpHTML(){return`<div class="ov" data-act="help"><div class="box"><h2>How to play</h2>${RULES}<button class="btn" data-act="help">Got it</button></div></div>`}
+function drawDraft(a){const cap=capOf(),tot=[...pick].reduce((s,i)=>s+TK[i].p,0),over=tot>cap,bonus=over?0:Math.floor((cap-tot)/10),tkOK=pick.size===S.tk&&!over,dOK=deckOK(),ready=tkOK&&dOK;
+ const sel=(k,label,opts,fmt=v=>v)=>`<label>${label}<select data-set="${k}">${opts.map(v=>`<option value="${v}" ${S[k]===v?'selected':''}>${fmt(v)}</option>`).join('')}</select></label>`;
+ const status=`<span class="cnt ${tkOK?'ok':'bad'}">Tickers ${pick.size}/${S.tk} · ${tot}/${cap}</span><span class="cnt ${dOK?'ok':'bad'}">Cards ${expand(D).length}/${DECKSIZE}</span>`;
+ const back=`<button class="btn alt" data-act="go" data-v="draft">← Menu</button>`;
+ if(view==='draft'){a.innerHTML=`<div class="draft menu"><div class="hero"><div>${LOGO_BIG}<p>A one-on-one market card battler. One shared die swings both portfolios every round. Pump your names, dump theirs, and push the market into the phase that hurts them most.</p></div>
+ <div class="modes">
+  <button class="mode primary" data-act="go" data-v="cpu"><b>Play vs CPU</b><span>Take on the Rival bot with your deck.</span></button>
+  <button class="mode" disabled aria-disabled="true"><b>Live match <span class="soon">Coming soon</span></b><span>Play another trader in real time.</span></button>
+  <button class="mode" data-act="go" data-v="deck"><b>Deck builder</b><span>${ready?'Your deck is ready. Tweak your Tickers and cards.':'Your deck needs work. Pick Tickers and cards.'}</span></button>
+  <button class="mode" data-act="go" data-v="rules"><b>How to play</b><span>Rules, phases and keywords.</span></button>
+ </div></div><p class="rule">Prototype build, test mode. Ticker symbols are used for play only; all artwork is original.</p></div>`;return}
+ if(view==='rules'){a.innerHTML=`<div class="draft"><div class="topbar">${back}${LOGO}</div><div class="box" style="max-width:none">${RULES}</div></div>`;return}
+ if(view==='cpu'){a.innerHTML=`<div class="draft"><div class="topbar">${back}${LOGO}</div><div class="sec"><h2>Play vs CPU</h2></div>
+ <div class="setp">${sel('rounds','Rounds',[6,8,10,12,14,16,20])}${sel('timer','Move timer',[0,30,45,60,90,120],v=>v?v+' seconds':'Off')}<label>Rival<output>CPU bot</output></label></div>
+ <div class="sec"><h2>Your deck</h2>${status}<button class="btn alt" data-act="go" data-v="deck">Edit deck</button></div>
+ <div class="dgrid">${[...pick].map(i=>tkHTML({d:TK[i],i:null},0)).join('')||'<p class="rule">No Tickers picked yet.</p>'}</div>
+ <p class="rule">${!tkOK?(over?'Your Tickers are over the cap.':`Pick ${S.tk-pick.size} more Ticker${S.tk-pick.size===1?'':'s'} in the deck builder.`):!dOK?'Finish your deck in the deck builder: 18 Events, 6 Whales and 6 Orders.':`Ready. You start with +${bonus} opening card${bonus===1?'':'s'} for staying under the cap.`}</p>
+ <div class="btns"><button class="btn big" data-act="start" ${ready?'':'disabled'}>Start match</button>${ready?'':'<button class="btn alt" data-act="go" data-v="deck">Finish deck</button>'}</div></div>`;return}
+ // deck builder
+ const cards=Object.keys(CD).filter(k=>tab==='all'||CD[k].t===tab);
+ a.innerHTML=`<div class="draft"><div class="topbar">${back}${LOGO}</div>
+ <div class="meter">${status}<span class="rule" style="flex:1">${!tkOK?(over?'Over the cap.':`Pick ${S.tk-pick.size} more.`):!dOK?'Fill 18 Events, 6 Whales, 6 Orders.':'Deck ready.'}</span><button class="btn" data-act="go" data-v="cpu" ${ready?'':'disabled'}>Done</button></div>
+ <div class="tabs">${[['tickers','Tickers'],['cards','Action cards']].map(([k,l])=>`<button class="${dtab===k?'on':''}" data-act="dtab" data-t="${k}">${l}</button>`).join('')}</div>
+ ${dtab==='tickers'?`<div class="sec"><h2>Pick ${S.tk} Tickers</h2><span class="rule">Prices must total ${cap} or less. Every full 10 under the cap gives an extra opening card.</span><button class="btn alt" data-act="rand">Random</button></div>
+ <div class="legend">${Object.entries(RN).map(([k,v])=>`<span class="r${k}"><i></i>${v}</span>`).join('')}<span>Rarity never changes power.</span></div>
+ <div class="dgrid">${TK.map((d,i)=>tkHTML({d,i},0,pick.has(i)?'pick':'')).join('')}</div>`
+ :`<div class="sec"><h2>Build 30 cards</h2>${TYPES.map(t=>{const c=dcount(D,t),q=quota(t);return`<span class="cnt ${c===q?'ok':'bad'}">${TN[t]} ${c}/${q}</span>`}).join('')}<button class="btn alt" data-act="fill">Auto-fill</button><button class="btn alt" data-act="clear">Clear</button></div>
+ <p class="rule">Max 3 copies of a card and 1 of each Whale.</p>
+ <div class="tabs">${['all',...TYPES].map(t=>`<button class="${tab===t?'on':''}" data-act="tab" data-t="${t}">${t==='all'?'All cards':TN[t]}</button>`).join('')}</div>
+ <div class="deckgrid">${cards.map(k=>`<div class="card ${CD[k].t} r${CD[k].r} ${D[k]?'has':''}">${cardInner(k,CD[k].c)}<div class="qbar"><button data-act="sub" data-id="${k}" aria-label="Remove ${CD[k].n}">−</button><b>${D[k]||0} / ${maxCopies(k)}</b><button data-act="add" data-id="${k}" aria-label="Add ${CD[k].n}">+</button></div></div>`).join('')}</div>`}</div>`}
+
+function clickTarget(k){const me=g.P[0],all=[...g.P.flatMap(p=>[...p.tk,...p.wh]),...PHT],t=all.find(x=>x.k===k);if(!t||!g.sel)return;
+ if(!targets(me,g.sel).includes(t))return toast('Not a valid target.');const s=g.sel;g.sel=null;
+ if(s.short)shortSell(me,t);else playCard(me,s.hi,t);render()}
+function clickCard(hi){const me=g.P[0],id=me.hand[hi],c=CD[id];if(g.over)return;
+ const myTurn=g.stage==='turn',pre=g.stage==='pre';
+ if(!(myTurn||(pre&&c.flash)))return toast(pre?'Only Flash cards before the roll.':'Wait for your turn.');
+ if(g.sel&&g.sel.hi===hi){g.sel=null;return render()}
+ if(cost(me,id)>me.cap)return toast('Not enough Capital.');
+ if(c.t==='whale'&&me.wh.length>=2)return toast('Max 2 Whales in play.');
+ if(c.t==='order'&&me.or.length>=3)return toast('Max 3 Orders set.');
+ if(id==='crackdown'&&!g.P[1].wh.length)return toast('The Rival has no Whales to discard.');
+ if(c.tg){if(!targets(me,{hi}).length)return toast('No valid target.');g.sel={hi};return render()}
+ playCard(me,hi,null);render()}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-hi],[data-k],[data-pick]');if(!el)return;
+ if(el.dataset.pick!=null&&view==='deck'){const i=+el.dataset.pick;pick.has(i)?pick.delete(i):pick.size<S.tk&&pick.add(i);save();return render()}
+ const act=el.dataset.act;
+ if(act==='rand'){let n=0;do{pick=new Set(shuffle([...TK.keys()]).slice(0,S.tk))}while([...pick].reduce((s,i)=>s+TK[i].p,0)>capOf()&&n++<2000);save();return render()}
+ if(act==='go'){view=el.dataset.v;scrollTo(0,0);return render()}
+ if(act==='dtab'){dtab=el.dataset.t;return render()}
+ if(view==='deck'){const id=el.dataset.id;
+  if(act==='add'){const c=dcount(D,CD[id].t);if((D[id]||0)>=maxCopies(id))return toast(CD[id].t==='whale'?'Only 1 copy of each Whale.':'Max 3 copies of a card.');if(c>=quota(CD[id].t))return toast(`Your deck already has ${quota(CD[id].t)} ${TN[CD[id].t]}.`);D[id]=(D[id]||0)+1;save();return render()}
+  if(act==='sub'){if(D[id]){D[id]--;if(!D[id])delete D[id]}save();return render()}
+  if(act==='fill'){autoFill(D);save();return render()}
+  if(act==='clear'){D={};save();return render()}
+  if(act==='tab'){tab=el.dataset.t;return render()}}
+ if(act==='start')return newGame();
+ if(!g||view!=='game')return;
+ if(act==='help'){if(el.classList.contains('ov')&&e.target.closest('.box')&&e.target.tagName!=='BUTTON')return;g.help=!g.help;return render()}
+ if(act==='quit'){g=null;view='draft';return render()}
+ if(act==='look'){g.over.hide=1;return render()}
+ if(act==='roll'&&g.stage==='pre'){g.stage='roll';return g.rollR()}
+ if(act==='end'&&g.stage==='turn'){g.sel=null;g.stage='wait';render();return g.endR()}
+ if(act==='cancel'){g.sel=null;return render()}
+ if(act==='short'&&g.stage==='turn'&&!g.P[0].ss){g.sel={short:1};return render()}
+ if(el.dataset.hi!=null)return clickCard(+el.dataset.hi);
+ if(el.dataset.k)return clickTarget(el.dataset.k)});
+document.addEventListener('change',e=>{const k=e.target.dataset.set;if(!k||view==='game')return;S[k]=+e.target.value;if(k==='tk')while(pick.size>S.tk)pick.delete([...pick].pop());save();render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&g){g.sel=null;g.help=0;render()}if(e.key==='Enter'&&e.target.dataset?.pick!=null)e.target.click()});
+window.__sw=()=>g;window.__CD=CD;
+render();
+}
+</script></body></html>
