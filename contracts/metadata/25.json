@@ -1,0 +1,38 @@
+{
+ "name": "$META Meta Platforms",
+ "symbol": "STONKW",
+ "description": "When you play a Whale, Pump 2 on this. Stonk Wars card #25. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/25.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "META"
+  },
+  {
+   "trait_type": "Type",
+   "value": "ticker"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Uncommon"
+  },
+  {
+   "trait_type": "Price",
+   "value": 18
+  },
+  {
+   "trait_type": "Beta",
+   "value": 2
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/25.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

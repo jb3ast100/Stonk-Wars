@@ -1,0 +1,17 @@
+[toolchain]
+anchor_version = "1.2.2"
+package_manager = "npm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+stonk_wars = "FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg"
+
+[programs.localnet]
+stonk_wars = "FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"

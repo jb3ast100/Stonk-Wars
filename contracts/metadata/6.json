@@ -1,0 +1,38 @@
+{
+ "name": "$TSLA Tesla",
+ "symbol": "STONKW",
+ "description": "End of your turn: Dump 1 the enemy's highest Ticker. Stonk Wars card #6. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/6.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "RUG"
+  },
+  {
+   "trait_type": "Type",
+   "value": "ticker"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Uncommon"
+  },
+  {
+   "trait_type": "Price",
+   "value": 16
+  },
+  {
+   "trait_type": "Beta",
+   "value": 2
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/6.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

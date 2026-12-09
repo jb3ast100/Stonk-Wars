@@ -1,0 +1,8 @@
+target/
+node_modules/
+*.so
+!programs/stonk_wars/tests/fixtures/.keep
+# Never commit keypairs
+*keypair*.json
+id.json
+.env

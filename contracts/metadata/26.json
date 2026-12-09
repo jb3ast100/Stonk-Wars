@@ -1,0 +1,38 @@
+{
+ "name": "$XRP XRP",
+ "symbol": "STONKW",
+ "description": "Ignores the first Dump each round. Stonk Wars card #26. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/26.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "XRP"
+  },
+  {
+   "trait_type": "Type",
+   "value": "ticker"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Rare"
+  },
+  {
+   "trait_type": "Price",
+   "value": 14
+  },
+  {
+   "trait_type": "Beta",
+   "value": 2
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/26.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "name": "Panic Sell",
+ "symbol": "STONKW",
+ "description": "Dump 2 the enemy's two highest Tickers. Stonk Wars card #34. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/34.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "panic"
+  },
+  {
+   "trait_type": "Type",
+   "value": "event"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Uncommon"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 2
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/34.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

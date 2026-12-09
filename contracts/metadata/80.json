@@ -1,0 +1,34 @@
+{
+ "name": "Short Cover",
+ "symbol": "STONKW",
+ "description": "When an enemy Ticker is Liquidated, draw 1 and Pump 2 on your lowest Ticker. Stonk Wars card #80. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/80.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "shortcover"
+  },
+  {
+   "trait_type": "Type",
+   "value": "order"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Uncommon"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 2
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/80.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

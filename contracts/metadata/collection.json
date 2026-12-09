@@ -1,0 +1,7 @@
+{
+ "name": "Stonk Wars Genesis",
+ "symbol": "STONKW",
+ "description": "Stonk Wars trading cards. Collectible prints of the free cards; same rules text, no pay-to-win.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/0.svg",
+ "external_url": "https://stonkwars.xyz"
+}

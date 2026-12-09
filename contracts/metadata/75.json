@@ -1,0 +1,38 @@
+{
+ "name": "Activist Investor",
+ "symbol": "STONKW",
+ "description": "Start of your turn: Dump 3 on an enemy Whale. Stonk Wars card #75. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/75.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "activist"
+  },
+  {
+   "trait_type": "Type",
+   "value": "whale"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Rare"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 5
+  },
+  {
+   "trait_type": "Bankroll",
+   "value": 6
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/75.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

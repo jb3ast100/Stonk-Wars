@@ -1,0 +1,34 @@
+{
+ "name": "Pump It",
+ "symbol": "STONKW",
+ "description": "Pump 3 your Ticker. Stonk Wars card #30. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/30.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "pump"
+  },
+  {
+   "trait_type": "Type",
+   "value": "event"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Common"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 1
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/30.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

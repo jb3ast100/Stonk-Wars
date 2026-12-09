@@ -1,0 +1,34 @@
+{
+ "name": "Stop Loss",
+ "symbol": "STONKW",
+ "description": "When a Market Roll would drop your Tickers by 3 or more, each loses only 1. Stonk Wars card #89. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/89.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "stop"
+  },
+  {
+   "trait_type": "Type",
+   "value": "order"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Common"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 1
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/89.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

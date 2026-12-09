@@ -1,0 +1,34 @@
+{
+ "name": "Margin Spiral",
+ "symbol": "STONKW",
+ "description": "Dump 4 on each enemy Ticker priced 8 or less. Stonk Wars card #67. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/67.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "spiral"
+  },
+  {
+   "trait_type": "Type",
+   "value": "event"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Rare"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 4
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/67.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

@@ -1,0 +1,123 @@
+# Builds and tests the Solana program on every push to the `contracts` branch.
+# A commit message containing [deploy-devnet] also deploys to devnet, runs setup and the
+# end-to-end smoke test, using two repository secrets:
+#   DEVNET_DEPLOYER_KEYPAIR      JSON keypair of the devnet admin/deployer wallet
+#   STONK_WARS_PROGRAM_KEYPAIR   JSON keypair for program id FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg
+# Results (test log, smoke log, IDL, deployment addresses) are pushed to the `contracts-ci` branch.
+name: contracts
+
+on:
+  push:
+    branches: [contracts]
+    paths: ["contracts/**", ".github/workflows/contracts.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: contracts
+  cancel-in-progress: false
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.97.1
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cache/solana
+            contracts/target
+          key: contracts-${{ runner.os }}-${{ hashFiles('contracts/Cargo.lock') }}
+          restore-keys: contracts-${{ runner.os }}-
+
+      - name: Install Solana CLI
+        working-directory: .
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+
+      - name: Install Anchor CLI and scripts
+        run: |
+          npm i -g @anchor-lang/cli@1.2.2
+          npm ci --no-audit --no-fund
+          solana --version; anchor --version
+
+      - name: Build (test build, admin-supplied randomness)
+        run: |
+          mkdir -p /tmp/ci
+          anchor build --no-idl -- --features test-rng 2>&1 | tee /tmp/ci/build-test.log
+
+      - name: Fetch Metaplex Core program from mainnet
+        run: solana program dump -u m CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d programs/stonk_wars/tests/fixtures/mpl_core.so
+
+      - name: Test
+        run: |
+          set -o pipefail
+          REQUIRE_SBF=1 cargo test -p stonk_wars --features test-rng 2>&1 | tee /tmp/ci/test.log
+
+      - name: Release build (ORAO VRF) and IDL
+        run: |
+          set -o pipefail
+          cp target/deploy/stonk_wars.so /tmp/ci/test-build.so
+          anchor build 2>&1 | tee /tmp/ci/build.log
+          if cmp -s target/deploy/stonk_wars.so /tmp/ci/test-build.so; then echo "release build matches test build"; exit 1; fi
+          ls -l target/deploy target/idl
+          sha256sum target/deploy/stonk_wars.so | tee /tmp/ci/sha256.txt
+
+      - name: Deploy to devnet
+        if: contains(github.event.head_commit.message, '[deploy-devnet]')
+        env:
+          DEPLOYER: ${{ secrets.DEVNET_DEPLOYER_KEYPAIR }}
+          PROGRAM_KP: ${{ secrets.STONK_WARS_PROGRAM_KEYPAIR }}
+        run: |
+          set -o pipefail
+          if [ -z "$DEPLOYER" ] || [ -z "$PROGRAM_KP" ]; then echo "deploy secrets missing" | tee /tmp/ci/deploy.log; exit 1; fi
+          umask 077
+          echo "$DEPLOYER" > /tmp/deployer.json
+          echo "$PROGRAM_KP" > /tmp/program.json
+          test "$(solana-keygen pubkey /tmp/program.json)" = "FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg"
+          solana config set -u devnet -k /tmp/deployer.json
+          echo "deployer $(solana address), balance $(solana balance)" | tee /tmp/ci/deploy.log
+          solana program deploy target/deploy/stonk_wars.so --program-id /tmp/program.json --max-sign-attempts 50 --with-compute-unit-price 10000 2>&1 | tee -a /tmp/ci/deploy.log
+          solana program show FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg 2>&1 | tee -a /tmp/ci/deploy.log
+          KEYPAIR=/tmp/deployer.json node scripts/setup-devnet.mjs 2>&1 | tee /tmp/ci/setup.log
+          KEYPAIR=/tmp/deployer.json node scripts/smoke-devnet.mjs 2>&1 | tee /tmp/ci/smoke.log
+          node scripts/read-burned.mjs 2>&1 | tee -a /tmp/ci/smoke.log
+          cp deployments/devnet.json /tmp/ci/devnet.json
+          echo "balance after $(solana balance)" | tee -a /tmp/ci/deploy.log
+
+      - name: Publish results to the contracts-ci branch
+        if: always()
+        working-directory: .
+        run: |
+          cp contracts/target/idl/stonk_wars.json /tmp/ci/ 2>/dev/null || true
+          cp contracts/target/types/stonk_wars.ts /tmp/ci/ 2>/dev/null || true
+          rm -f /tmp/ci/test-build.so
+          echo "commit ${GITHUB_SHA}  run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}  $(date -u)" > /tmp/ci/RUN.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth 1 origin contracts-ci 2>/dev/null; then
+            git worktree add /tmp/out origin/contracts-ci
+          else
+            git worktree add --detach /tmp/out && (cd /tmp/out && git checkout --orphan contracts-ci && git rm -rf . -q)
+          fi
+          mkdir -p /tmp/out/latest
+          rm -f /tmp/out/latest/*
+          cp /tmp/ci/* /tmp/out/latest/
+          if [ -f /tmp/ci/devnet.json ]; then cp /tmp/ci/devnet.json /tmp/out/devnet.json; fi
+          cd /tmp/out
+          git add -A
+          git commit -q -m "CI results for ${GITHUB_SHA}" || true
+          git push origin HEAD:contracts-ci

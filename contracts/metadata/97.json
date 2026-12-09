@@ -1,0 +1,34 @@
+{
+ "name": "Iceberg Order",
+ "symbol": "STONKW",
+ "description": "When the enemy plays an Event that targets your Ticker or Whale, cancel it. Stonk Wars card #97. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/97.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "iceberg"
+  },
+  {
+   "trait_type": "Type",
+   "value": "order"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Rare"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 2
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/97.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

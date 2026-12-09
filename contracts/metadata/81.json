@@ -1,0 +1,34 @@
+{
+ "name": "Counter Short",
+ "symbol": "STONKW",
+ "description": "When the enemy Short Sells you, Dump 3 on their lowest Ticker. Stonk Wars card #81. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/81.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "countershort"
+  },
+  {
+   "trait_type": "Type",
+   "value": "order"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Uncommon"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 2
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/81.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

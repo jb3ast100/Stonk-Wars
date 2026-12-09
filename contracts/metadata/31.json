@@ -1,0 +1,34 @@
+{
+ "name": "FUD Campaign",
+ "symbol": "STONKW",
+ "description": "Dump 3 an enemy Ticker or Whale. Stonk Wars card #31. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/31.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "fudc"
+  },
+  {
+   "trait_type": "Type",
+   "value": "event"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Common"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 1
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/31.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

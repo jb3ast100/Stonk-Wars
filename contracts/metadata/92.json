@@ -1,0 +1,34 @@
+{
+ "name": "Bear Trap",
+ "symbol": "STONKW",
+ "description": "When the enemy Short Sells you, cancel it and Dump 2 their highest Ticker. Stonk Wars card #92. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/92.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "beartrap"
+  },
+  {
+   "trait_type": "Type",
+   "value": "order"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Uncommon"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 2
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/92.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

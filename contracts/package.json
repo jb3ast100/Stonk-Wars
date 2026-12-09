@@ -1,0 +1,17 @@
+{
+  "name": "stonk-wars-contracts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "catalog": "node scripts/build-catalog.mjs",
+    "setup:devnet": "node scripts/setup-devnet.mjs",
+    "smoke:devnet": "node scripts/smoke-devnet.mjs",
+    "burned": "node scripts/read-burned.mjs"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "1.2.2",
+    "@orao-network/solana-vrf": "0.9.1",
+    "@solana/spl-token": "0.4.15",
+    "@solana/web3.js": "1.98.4"
+  }
+}

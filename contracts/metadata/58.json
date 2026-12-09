@@ -1,0 +1,34 @@
+{
+ "name": "Coupon Clip",
+ "symbol": "STONKW",
+ "description": "Pump 1 on each of your Tickers with Beta 1 or less. Stonk Wars card #58. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/58.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "coupon"
+  },
+  {
+   "trait_type": "Type",
+   "value": "event"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Common"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 1
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/58.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

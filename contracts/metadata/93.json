@@ -1,0 +1,34 @@
+{
+ "name": "Trailing Stop",
+ "symbol": "STONKW",
+ "description": "When your Ticker drops to 3 or less and survives, Pump 3 on it. Stonk Wars card #93. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/93.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "trailing"
+  },
+  {
+   "trait_type": "Type",
+   "value": "order"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Common"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 1
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/93.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

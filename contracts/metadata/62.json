@@ -1,0 +1,34 @@
+{
+ "name": "Short Report",
+ "symbol": "STONKW",
+ "description": "Dump 2 on an enemy Ticker. If it's their highest, Dump 4 instead. Stonk Wars card #62. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/62.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "report"
+  },
+  {
+   "trait_type": "Type",
+   "value": "event"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Uncommon"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 3
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/62.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

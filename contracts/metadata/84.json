@@ -1,0 +1,38 @@
+{
+ "name": "The Accumulator",
+ "symbol": "STONKW",
+ "description": "Start of your turn: Pump 2 your lowest Ticker. Stonk Wars card #84. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/84.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "accum"
+  },
+  {
+   "trait_type": "Type",
+   "value": "whale"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Rare"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 4
+  },
+  {
+   "trait_type": "Bankroll",
+   "value": 6
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/84.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

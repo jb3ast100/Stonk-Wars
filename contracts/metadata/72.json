@@ -1,0 +1,34 @@
+{
+ "name": "Meme Rally",
+ "symbol": "STONKW",
+ "description": "Pump 3 on each of your Tickers with Beta 2 or more. Stonk Wars card #72. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/72.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "rally"
+  },
+  {
+   "trait_type": "Type",
+   "value": "event"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Legendary"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 5
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/72.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

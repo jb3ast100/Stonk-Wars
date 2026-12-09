@@ -1,0 +1,57 @@
+// Shared helpers for the devnet scripts.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import anchor from "@anchor-lang/core";
+import { Connection, Keypair, PublicKey } from "@solana/web3.js";
+
+export const { BN } = anchor;
+export const here = path.dirname(fileURLToPath(import.meta.url));
+export const contractsDir = path.resolve(here, "..");
+export const DEPLOYMENT_FILE = path.join(contractsDir, "deployments/devnet.json");
+export const RPC = process.env.RPC_URL || "https://api.devnet.solana.com";
+export const CORE_PROGRAM_ID = new PublicKey("CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d");
+
+export function loadKeypair(p = process.env.KEYPAIR || path.join(os.homedir(), ".config/solana/id.json")) {
+  return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(p, "utf8"))));
+}
+
+export function loadIdl() {
+  const p = process.env.IDL || path.join(contractsDir, "target/idl/stonk_wars.json");
+  return JSON.parse(fs.readFileSync(p, "utf8"));
+}
+
+export function setup(wallet = loadKeypair()) {
+  const connection = new Connection(RPC, "confirmed");
+  const provider = new anchor.AnchorProvider(connection, new anchor.Wallet(wallet), { commitment: "confirmed" });
+  const program = new anchor.Program(loadIdl(), provider);
+  return { connection, provider, program, wallet };
+}
+
+export const pda = (programId, ...seeds) => PublicKey.findProgramAddressSync(seeds, programId)[0];
+export const u64le = (n) => new BN(n).toArrayLike(Buffer, "le", 8);
+export const u16le = (n) => new BN(n).toArrayLike(Buffer, "le", 2);
+
+export function addresses(programId) {
+  return {
+    config: pda(programId, Buffer.from("config")),
+    catalog: pda(programId, Buffer.from("catalog")),
+    pack: (owner, nonce) => pda(programId, Buffer.from("pack"), owner.toBuffer(), u64le(nonce)),
+    card: (pack, i) => pda(programId, Buffer.from("card"), pack.toBuffer(), u16le(i)),
+    listing: (asset) => pda(programId, Buffer.from("listing"), asset.toBuffer()),
+    match: (id) => pda(programId, Buffer.from("match"), u64le(id)),
+    vault: (game) => pda(programId, Buffer.from("vault"), game.toBuffer()),
+  };
+}
+
+export function readDeployment() {
+  return fs.existsSync(DEPLOYMENT_FILE) ? JSON.parse(fs.readFileSync(DEPLOYMENT_FILE, "utf8")) : {};
+}
+
+export function writeDeployment(d) {
+  fs.mkdirSync(path.dirname(DEPLOYMENT_FILE), { recursive: true });
+  fs.writeFileSync(DEPLOYMENT_FILE, JSON.stringify(d, null, 2) + "\n");
+}
+
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -1,0 +1,38 @@
+{
+ "name": "$SPY S&P 500 ETF",
+ "symbol": "STONKW",
+ "description": "Market Rolls can't lower it by more than 3. Stonk Wars card #14. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/14.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "SPY"
+  },
+  {
+   "trait_type": "Type",
+   "value": "ticker"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Common"
+  },
+  {
+   "trait_type": "Price",
+   "value": 26
+  },
+  {
+   "trait_type": "Beta",
+   "value": 1
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/14.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

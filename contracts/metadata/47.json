@@ -1,0 +1,38 @@
+{
+ "name": "Index Fund",
+ "symbol": "STONKW",
+ "description": "Start of your turn: +1 Capital. Stonk Wars card #47. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/47.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "indexf"
+  },
+  {
+   "trait_type": "Type",
+   "value": "whale"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Common"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 2
+  },
+  {
+   "trait_type": "Bankroll",
+   "value": 3
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/47.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

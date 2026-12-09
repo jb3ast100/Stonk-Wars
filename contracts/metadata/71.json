@@ -1,0 +1,34 @@
+{
+ "name": "Hostile Takeover",
+ "symbol": "STONKW",
+ "description": "Take an enemy Ticker priced 8 or less. One of your Liquidated Tickers goes to them in its place. Stonk Wars card #71. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/71.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "hostile"
+  },
+  {
+   "trait_type": "Type",
+   "value": "event"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Legendary"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 6
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/71.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

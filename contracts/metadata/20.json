@@ -1,0 +1,38 @@
+{
+ "name": "$PEPE Pepe",
+ "symbol": "STONKW",
+ "description": "No ability. The wildest swings in the game. Stonk Wars card #20. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/20.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "PEPE"
+  },
+  {
+   "trait_type": "Type",
+   "value": "ticker"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Common"
+  },
+  {
+   "trait_type": "Price",
+   "value": 6
+  },
+  {
+   "trait_type": "Beta",
+   "value": 4
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/20.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}
