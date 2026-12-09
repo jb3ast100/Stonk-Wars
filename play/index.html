@@ -282,6 +282,7 @@ const buildDeck=()=>Object.entries(DECK).flatMap(([k,n])=>Array(n).fill(k));
 
 let g=null,view='draft',pick=new Set(),S={rounds:12,timer:60,tk:5,wh:6,or:6},D={},tab='all',dtab='tickers';
 const PVP_MAX_ROUNDS=15; // cap for online PvP matches
+const PVP_ENTRY=25,PVP_PRIZE=45; // STONK: each player pays 25, winner gets 45, house keeps 5 (10% of the 50 pot)
 const DECKSIZE=30,maxCopies=id=>CD[id].t==='whale'?1:3,quota=t=>t==='whale'?S.wh:t==='order'?S.or:DECKSIZE-S.wh-S.or;
 const TYPES=['event','whale','order'],TN={event:'Events',whale:'Whales',order:'Orders'};
 const capOf=()=>S.tk*20;
@@ -507,7 +508,7 @@ function render(){const a=$('#app');if(view!=='game')return drawDraft(a);
  for(const k in sum){const el=a.querySelector(`[data-k="${k}"]`);if(el&&sum[k]){const s=document.createElement('span');s.className='fl '+(sum[k]>0?'up':'dn');s.textContent=sg(sum[k]);el.appendChild(s)}}}
 function overHTML(){const o=g.over,a=value(g.P[0]),b=value(g.P[1]);const t=o.w===0?'You win!':o.w===1?'Rival wins':'Draw';
  return`<div class="ov"><div class="box"><h2>${t}</h2><p>${o.why==='Liquidation'?(o.w===0?'You liquidated every Rival Ticker.':o.w===1?'All of your Tickers were Liquidated.':'Both portfolios went to zero together.'):`Market Close after round ${g.maxR}. Your portfolio <b>${a}</b> vs Rival <b>${b}</b>.`}</p><p class="rule">Reached round ${g.round}, ended in ${PH[g.ph].n}.</p><button class="btn" data-act="quit">Play again</button> <button class="btn alt" data-act="look">Look at the board</button></div></div>`}
-const RULES=`<p><b>Goal.</b> Liquidate the Rival: send all of their Tickers to Price 0. If nobody is liquidated by the final round, the higher total portfolio value wins. Matches against the CPU last 12 rounds unless you change it in settings. Live matches last up to 15 rounds.</p>
+const RULES=`<p><b>Goal.</b> Liquidate the Rival: send all of their Tickers to Price 0. If nobody is liquidated by the final round, the higher total portfolio value wins. Matches against the CPU last 12 rounds unless you change it in settings. Live matches last up to 15 rounds. Each player pays a 25 STONK entry fee and the winner takes 45 STONK (the house keeps 5 STONK, 10% of the pot).</p>
 <p><b>Each round.</b> One Market Roll on the current phase die hits every Ticker on both sides: change = roll × Beta, rounded toward zero. Then each player takes a turn: refill Capital (1 on your first turn, +1 each turn, max 8), draw 1, play cards, and Short Sell once for free (Dump 2 on an enemy Ticker or Whale, Dump 4 in Capitulation).</p>
 <p><b>Phases.</b> Every 2 rounds the phase advances: Accumulation → Bull Run → Euphoria → Capitulation → Bear Market → back to Accumulation. Cards can push, reverse or freeze it. A POP in Euphoria crashes straight into Capitulation and rerolls. Capitulation is the kill window, and the Bear Market grinds on after it.</p>
 <table class="phtab"><tr><th>Phase</th><th>Die</th><th>Rule</th></tr>${PH.map(p=>`<tr><td style="color:${p.c}">${p.n}</td><td class="mono">${p.d.map(sg).join(' ')}</td><td>${p.rule}</td></tr>`).join('')}</table>
@@ -522,7 +523,7 @@ function drawDraft(a){const cap=capOf(),tot=[...pick].reduce((s,i)=>s+TK[i].p,0)
  if(view==='draft'){a.innerHTML=`<div class="draft menu"><div class="hero"><div>${LOGO_BIG}<p>A one-on-one market card battler. One shared die swings both portfolios every round. Pump your names, dump theirs, and push the market into the phase that hurts them most.</p></div>
  <div class="modes">
   <button class="mode primary" data-act="go" data-v="cpu"><b>Play vs CPU</b><span>Take on the Rival bot with your deck.</span></button>
-  <button class="mode" disabled aria-disabled="true"><b>Live match <span class="soon">Coming soon</span></b><span>Play another trader in real time, up to 15 rounds.</span></button>
+  <button class="mode" disabled aria-disabled="true"><b>Live match <span class="soon">Coming soon</span></b><span>Play another trader in real time, up to 15 rounds. 25 STONK entry, winner takes 45 STONK.</span></button>
   <button class="mode" data-act="go" data-v="deck"><b>Deck builder</b><span>${ready?'Your deck is ready. Tweak your Tickers and cards.':'Your deck needs work. Pick Tickers and cards.'}</span></button>
   <button class="mode" data-act="go" data-v="rules"><b>How to play</b><span>Rules, phases and keywords.</span></button>
  <div class="audrow">${audioBtns()}</div>
