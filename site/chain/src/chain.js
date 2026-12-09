@@ -199,33 +199,41 @@ function friendly(e) {
   if (/insufficient (funds|lamports)/i.test(s + logs.join(" "))) return "Not enough devnet SOL to pay fees and rent";
   if (/Attempt to debit an account but found no record of a prior credit/i.test(s)) return "This wallet has no devnet SOL yet";
   if (/reject|denied|cancel|declined/i.test(s)) return "Cancelled in the wallet";
-  if (/blockhash/i.test(s)) return "The transaction expired before it landed. Try again";
+  if (/approval took too long/i.test(s)) return "The wallet approval took too long and the transaction expired. Try again and approve within a minute";
+  if (/expired|blockhash/i.test(s)) return "The network didn't confirm the transaction in time. Try again";
   return s.slice(0, 160) || "Transaction failed";
 }
-async function send(raw) {
-  try { return await rpc("sendTransaction", [Buffer.from(raw).toString("base64"), { encoding: "base64", preflightCommitment: "confirmed" }]); }
+// Send with skipPreflight (a lagging RPC node can't reject a fresh blockhash), rebroadcast every 2s until the
+// transaction confirms, fails, or its blockhash really expires (checked against lastValidBlockHeight).
+async function land(raw, lastValid) {
+  const b64tx = Buffer.from(raw).toString("base64"), opts = { encoding: "base64", skipPreflight: true, maxRetries: 0 };
+  let sig;
+  try { sig = await rawRpc("sendTransaction", [b64tx, opts]); }
   catch (e) { const err = new Error(e.message); err.logs = e.rpc && e.rpc.data && e.rpc.data.logs; throw err; }
-}
-async function confirm(sig, ms = 75000) {
-  const t0 = Date.now();
-  while (Date.now() - t0 < ms) {
-    const r = await rpc("getSignatureStatuses", [[sig]]);
-    const s = r.value[0];
-    if (s && s.err) { const e = new Error("Transaction failed: " + JSON.stringify(s.err)); e.txErr = s.err; const c = s.err.InstructionError && s.err.InstructionError[1] && s.err.InstructionError[1].Custom; if (c != null) e.message = "custom program error: 0x" + c.toString(16); throw e; }
+  const t0 = Date.now(); let lastSend = t0, n = 0;
+  while (Date.now() - t0 < 150000) {
+    await sleep(n++ < 5 ? 800 : 1500);
+    const s = (await rawRpc("getSignatureStatuses", [[sig]])).value[0];
+    if (s && s.err) { const e = new Error("Transaction failed: " + JSON.stringify(s.err)); e.txErr = s.err; const c = s.err.InstructionError && s.err.InstructionError[1] && s.err.InstructionError[1].Custom; if (c != null) e.message = "custom program error: 0x" + c.toString(16); if (s.err.InstructionError && s.err.InstructionError[1] === "InsufficientFundsForRent" || JSON.stringify(s.err).includes("InsufficientFunds")) e.message = "insufficient funds"; throw e; }
     if (s && (s.confirmationStatus === "confirmed" || s.confirmationStatus === "finalized")) return sig;
-    await sleep(Date.now() - t0 < 6000 ? 1200 : 2500);
+    if (Date.now() - lastSend > 2000) { lastSend = Date.now(); rawRpc("sendTransaction", [b64tx, opts]).catch(() => {}); }
+    if (lastValid && n % 3 === 0) { const h = await rawRpc("getBlockHeight", [{ commitment: "confirmed" }]).catch(() => 0); if (h > lastValid) { const s2 = (await rawRpc("getSignatureStatuses", [[sig], { searchTransactionHistory: true }])).value[0]; if (s2 && !s2.err) return sig; throw new Error("expired: block height exceeded"); } }
   }
   throw new Error("Timed out waiting for confirmation of " + sig);
 }
-async function blockhash() { return (await rpc("getLatestBlockhash", [{ commitment: "confirmed" }])).value.blockhash; }
-function tx(payer, ixs, bh) { const t = new Transaction({ feePayer: payer, recentBlockhash: bh }); ixs.forEach((i) => t.add(i)); return t; }
-// Sign a batch with one wallet prompt, then send in order, waiting for each (claims must land in order).
+async function latest() { return (await rawRpc("getLatestBlockhash", [{ commitment: "confirmed" }])).value; }
+async function blockhash() { return (await latest()).blockhash; }
+const PRIORITY = ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 20000 }); // ~0.000004 SOL per 200k CU: helps devnet transactions land
+function tx(payer, ixs, bh) { const t = new Transaction({ feePayer: payer, recentBlockhash: bh }); t.add(PRIORITY); ixs.forEach((i) => t.add(i)); return t; }
+// Sign a batch with one wallet prompt (fresh blockhash fetched right before), then land them in order.
 async function run(wallet, ixGroups, onSent) {
   const payer = pk(wallet.address), sigs = [];
   for (let i = 0; i < ixGroups.length; i += 10) {
-    const part = ixGroups.slice(i, i + 10), bh = await blockhash();
-    const signed = await signAll(wallet, part.map((g) => tx(payer, g, bh)));
-    for (const raw of signed) { const sig = await send(raw); await confirm(sig); fresh(); sigs.push(sig); onSent && onSent(sigs.length, ixGroups.length, sig); }
+    const part = ixGroups.slice(i, i + 10), L = await latest();
+    const signed = await signAll(wallet, part.map((g) => tx(payer, g, L.blockhash)));
+    const h = await rawRpc("getBlockHeight", [{ commitment: "confirmed" }]).catch(() => 0);
+    if (h && h > L.lastValidBlockHeight) throw new Error("expired while waiting for the wallet: the approval took too long");
+    for (const raw of signed) { const sig = await land(raw, L.lastValidBlockHeight); fresh(); sigs.push(sig); onSent && onSent(sigs.length, ixGroups.length, sig); }
   }
   return sigs;
 }
