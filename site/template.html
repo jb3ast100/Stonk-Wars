@@ -152,7 +152,7 @@ const CARDS=[...TK.map(t=>({id:t.id,kind:'ticker',name:'$'+t.s,full:t.nm,r:t.r,k
  ...Object.values(CD).map(c=>{const a=ARTC[c.id]||['burst',200];return{id:c.id,kind:c.t,name:c.n,r:c.r,text:c.x,cost:c.c,bank:c.bank,flash:c.flash,swan:c.swan,hue:a[1],art:a[0],extra:a[2]}})];
 const BY=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const ED={G:{n:'Genesis',m:1,s:1},F:{n:'Foil',m:2.6,s:.25},A:{n:'Alt-Art',m:6,s:.1}};
-const SUP={C:1000,U:500,R:200,L:50},BASE={C:2,U:4,R:10,L:25},RORD={L:0,R:1,U:2,C:3};
+const SUP={C:1000,U:500,R:200,L:50},BASE={C:2,U:4,R:10,L:45},RORD={L:0,R:1,U:2,C:3};
 
 // ---------- helpers ----------
 const $=s=>document.querySelector(s);
@@ -207,10 +207,10 @@ const FEE=.10,BURN=.05; // exchange fee 10%: 5% burned, 5% to the treasury
 const MINT_BURN=.5; // 50% of every mint is burned, 50% goes to the treasury
 // Rarity makeup: draft from the game design, not yet final. Change these two objects and everything else follows.
 const STARTER={tickers:{C:3,U:1,R:1},actions:{C:21,U:7,R:2}}; // 35 cards: 5 Tickers + 30 Actions
-const BOOSTER={C:4,U:1,wild:{U:.5,R:.42,L:.08},foil:.1,alt:.02}; // 6 cards of any type: 4 Common, 1 Uncommon, 1 wild
+const BOOSTER={C:4,U:1,wild:{U:.54,R:.42,L:.04},foil:.1,alt:.02}; // 6 cards of any type: 4 Common, 1 Uncommon, 1 wild
 const PACKS={
  starter:{n:'Starter Deck',price:100,cards:35,one:1,hue:150,icon:'stack',d:'A ready-to-play deck: 5 Tickers plus a 30-card Action deck, all Genesis edition.',list:['5 Tickers: 3 Common, 1 Uncommon, 1 Rare','30 Action cards: 21 Common, 7 Uncommon, 2 Rare','No Legendaries, so packs stay exciting','One per wallet']},
- booster:{n:'Booster Pack',price:20,cards:6,hue:45,icon:'burst',d:'Six random Genesis cards of any type, Tickers included, with a shot at Foil and Alt-Art pulls.',list:['4 Commons','1 Uncommon','1 wild card: Uncommon 50%, Rare 42%, Legendary 8%','About 1 Rare every 2.4 packs and 1 Legendary every 12.5']},
+ booster:{n:'Booster Pack',price:20,cards:6,hue:45,icon:'burst',d:'Six random Genesis cards of any type, Tickers included, with a shot at Foil and Alt-Art pulls.',list:['4 Commons','1 Uncommon','1 wild card: Uncommon 54%, Rare 42%, Legendary 4%','About 1 Rare every 2.4 packs and 1 Legendary every 25']},
  box:{n:'Booster Box',price:432,cards:144,packs:24,hue:265,icon:'vault',d:'24 Booster Packs in one mint, 10% cheaper than buying them one at a time.',list:['24 Booster Packs (144 cards)','Same odds as single packs','Saves 48 STONK']}};
 const MSTAT={burned:184620,mints:31420};
 const pickR=(rr,f=()=>true)=>{const L=CARDS.filter(c=>c.r===rr&&f(c));return L[Math.floor(Math.random()*L.length)]};
@@ -256,7 +256,7 @@ function mint(){const st=state.mint||(state.mint={q:1});const totB=MSTAT.burned+
  return`<section class="wrap"><div class="sh"><div><h2>Mint</h2><p>Mint Genesis cards with STONK. Every mint burns 50% of the STONK you pay, and the other 50% goes to the Stonk Wars treasury, which funds prizes and operations.</p></div>${U.w?`<span class="pill">Balance ${fmt(U.bal)} STONK</span>`:`<button class="btn alt" data-a="wallet">Connect wallet to mint</button>`}</div>
  <div class="kpis"><div class="kpi"><small>STONK burned by mints</small><b>${fmt(totB)}</b><span class="mute">gone for good</span></div><div class="kpi"><small>Sent to treasury</small><b>${fmt(totT)}</b><span class="mute">STONK</span></div><div class="kpi"><small>Mints so far</small><b>${fmt(mints)}</b><span class="mute">decks, packs and boxes</span></div><div class="kpi"><small>Every mint</small><div class="split" aria-hidden="true"><i></i><i></i></div><span><span class="dn">50% burned</span> · <span style="color:#8fd0f5">50% treasury</span></span></div></div>
  <div class="packs">${['starter','booster','box'].map(card).join('')}</div>
- <div class="box"><h3>Booster odds</h3><div style="overflow:auto"><table><thead><tr><th>Slot</th><th>Cards</th><th>Odds</th></tr></thead><tbody><tr><td>Common</td><td>4</td><td class="mute">Always</td></tr><tr><td>Uncommon</td><td>1</td><td class="mute">Always</td></tr><tr><td>Wild</td><td>1</td><td class="mute">Uncommon 50%, Rare 42%, Legendary 8%. About 1 Rare every 2.4 packs and 1 Legendary every 12.5 packs.</td></tr><tr><td>Edition, per card</td><td>6</td><td class="mute">Genesis 88%, Foil 10%, Alt-Art 2%</td></tr></tbody></table></div>
+ <div class="box"><h3>Booster odds</h3><div style="overflow:auto"><table><thead><tr><th>Slot</th><th>Cards</th><th>Odds</th></tr></thead><tbody><tr><td>Common</td><td>4</td><td class="mute">Always</td></tr><tr><td>Uncommon</td><td>1</td><td class="mute">Always</td></tr><tr><td>Wild</td><td>1</td><td class="mute">Uncommon 54%, Rare 42%, Legendary 4%. About 1 Rare every 2.4 packs and 1 Legendary every 25 packs.</td></tr><tr><td>Edition, per card</td><td>6</td><td class="mute">Genesis 88%, Foil 10%, Alt-Art 2%</td></tr></tbody></table></div>
  <p class="mute" style="font-size:13px;margin:12px 0 0">Minted cards have the same rules text as the free cards and never change ranked power. Minting moves to Solana Devnet next; until then mints use play-money STONK from the demo wallet.</p></div></section>`}
 function cards(){const f=state.cards;const L=CARDS.filter(c=>(f.kind==='all'||c.kind===f.kind)&&(f.r==='all'||c.r===f.r)&&(!f.q||(c.name+' '+(c.full||'')+' '+c.text).toLowerCase().includes(f.q.toLowerCase())));
  const tabs=(k,opts)=>`<div class="tabs">${opts.map(([v,n])=>`<button class="${f[k]===v?'on':''}" data-a="cf" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
