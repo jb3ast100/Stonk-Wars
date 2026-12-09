@@ -240,9 +240,7 @@ export type StonkWars = {
         },
         {
           "name": "player",
-          "docs": [
-            "Must exist: you need an account to buy."
-          ],
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -264,31 +262,6 @@ export type StonkWars = {
           }
         },
         {
-          "name": "pack",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  97,
-                  99,
-                  107
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "buyer"
-              },
-              {
-                "kind": "arg",
-                "path": "nonce"
-              }
-            ]
-          }
-        },
-        {
           "name": "stonkMint",
           "writable": true
         },
@@ -301,22 +274,6 @@ export type StonkWars = {
           "writable": true
         },
         {
-          "name": "vrfProgram",
-          "address": "VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y"
-        },
-        {
-          "name": "vrfNetworkState",
-          "writable": true
-        },
-        {
-          "name": "vrfTreasury",
-          "writable": true
-        },
-        {
-          "name": "vrfRequest",
-          "writable": true
-        },
-        {
           "name": "tokenProgram"
         },
         {
@@ -325,10 +282,6 @@ export type StonkWars = {
         }
       ],
       "args": [
-        {
-          "name": "nonce",
-          "type": "u64"
-        },
         {
           "name": "isBox",
           "type": "bool"
@@ -1316,10 +1269,6 @@ export type StonkWars = {
       ],
       "accounts": [
         {
-          "name": "pack",
-          "writable": true
-        },
-        {
           "name": "player",
           "writable": true,
           "pda": {
@@ -1337,8 +1286,8 @@ export type StonkWars = {
               },
               {
                 "kind": "account",
-                "path": "pack.owner",
-                "account": "pack"
+                "path": "player.owner",
+                "account": "player"
               }
             ]
           }
@@ -1382,7 +1331,7 @@ export type StonkWars = {
           }
         },
         {
-          "name": "vrfRequest"
+          "name": "slotHashes"
         }
       ],
       "args": []
@@ -1427,10 +1376,6 @@ export type StonkWars = {
           }
         },
         {
-          "name": "pack",
-          "writable": true
-        },
-        {
           "name": "player",
           "writable": true,
           "pda": {
@@ -1448,8 +1393,8 @@ export type StonkWars = {
               },
               {
                 "kind": "account",
-                "path": "pack.owner",
-                "account": "pack"
+                "path": "player.owner",
+                "account": "player"
               }
             ]
           }
@@ -2231,6 +2176,19 @@ export type StonkWars = {
       ]
     },
     {
+      "name": "revealRetargeted",
+      "discriminator": [
+        54,
+        82,
+        74,
+        85,
+        8,
+        82,
+        45,
+        53
+      ]
+    },
+    {
       "name": "revealed",
       "discriminator": [
         180,
@@ -2346,7 +2304,7 @@ export type StonkWars = {
     {
       "code": 6017,
       "name": "randomnessNotReady",
-      "msg": "The randomness for this pack has not arrived yet. Try again in a few seconds"
+      "msg": "The pack's block has not finished yet. Try again in a second"
     },
     {
       "code": 6018,
@@ -2460,6 +2418,16 @@ export type StonkWars = {
     },
     {
       "code": 6040,
+      "name": "packPending",
+      "msg": "Open your pending pack before buying another"
+    },
+    {
+      "code": 6041,
+      "name": "noPendingPack",
+      "msg": "No pack is waiting to be opened"
+    },
+    {
+      "code": 6042,
       "name": "testRngDisabled",
       "msg": "Test randomness is only available in test builds"
     }
@@ -3009,7 +2977,7 @@ export type StonkWars = {
           {
             "name": "vrfSeed",
             "docs": [
-              "Seed of the ORAO VRF request (the pack's own address)."
+              "Legacy (ORAO version): seed of the VRF request."
             ],
             "type": {
               "array": [
@@ -3168,6 +3136,22 @@ export type StonkWars = {
           },
           {
             "name": "totalBurned",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "revealRetargeted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "newTargetSlot",
             "type": "u64"
           }
         ]

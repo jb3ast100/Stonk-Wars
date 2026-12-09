@@ -234,9 +234,7 @@
         },
         {
           "name": "player",
-          "docs": [
-            "Must exist: you need an account to buy."
-          ],
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -258,31 +256,6 @@
           }
         },
         {
-          "name": "pack",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  97,
-                  99,
-                  107
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "buyer"
-              },
-              {
-                "kind": "arg",
-                "path": "nonce"
-              }
-            ]
-          }
-        },
-        {
           "name": "stonk_mint",
           "writable": true
         },
@@ -295,22 +268,6 @@
           "writable": true
         },
         {
-          "name": "vrf_program",
-          "address": "VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y"
-        },
-        {
-          "name": "vrf_network_state",
-          "writable": true
-        },
-        {
-          "name": "vrf_treasury",
-          "writable": true
-        },
-        {
-          "name": "vrf_request",
-          "writable": true
-        },
-        {
           "name": "token_program"
         },
         {
@@ -319,10 +276,6 @@
         }
       ],
       "args": [
-        {
-          "name": "nonce",
-          "type": "u64"
-        },
         {
           "name": "is_box",
           "type": "bool"
@@ -1310,10 +1263,6 @@
       ],
       "accounts": [
         {
-          "name": "pack",
-          "writable": true
-        },
-        {
           "name": "player",
           "writable": true,
           "pda": {
@@ -1331,8 +1280,8 @@
               },
               {
                 "kind": "account",
-                "path": "pack.owner",
-                "account": "Pack"
+                "path": "player.owner",
+                "account": "Player"
               }
             ]
           }
@@ -1376,7 +1325,7 @@
           }
         },
         {
-          "name": "vrf_request"
+          "name": "slot_hashes"
         }
       ],
       "args": []
@@ -1421,10 +1370,6 @@
           }
         },
         {
-          "name": "pack",
-          "writable": true
-        },
-        {
           "name": "player",
           "writable": true,
           "pda": {
@@ -1442,8 +1387,8 @@
               },
               {
                 "kind": "account",
-                "path": "pack.owner",
-                "account": "Pack"
+                "path": "player.owner",
+                "account": "Player"
               }
             ]
           }
@@ -2225,6 +2170,19 @@
       ]
     },
     {
+      "name": "RevealRetargeted",
+      "discriminator": [
+        54,
+        82,
+        74,
+        85,
+        8,
+        82,
+        45,
+        53
+      ]
+    },
+    {
       "name": "Revealed",
       "discriminator": [
         180,
@@ -2340,7 +2298,7 @@
     {
       "code": 6017,
       "name": "RandomnessNotReady",
-      "msg": "The randomness for this pack has not arrived yet. Try again in a few seconds"
+      "msg": "The pack's block has not finished yet. Try again in a second"
     },
     {
       "code": 6018,
@@ -2454,6 +2412,16 @@
     },
     {
       "code": 6040,
+      "name": "PackPending",
+      "msg": "Open your pending pack before buying another"
+    },
+    {
+      "code": 6041,
+      "name": "NoPendingPack",
+      "msg": "No pack is waiting to be opened"
+    },
+    {
+      "code": 6042,
       "name": "TestRngDisabled",
       "msg": "Test randomness is only available in test builds"
     }
@@ -3003,7 +2971,7 @@
           {
             "name": "vrf_seed",
             "docs": [
-              "Seed of the ORAO VRF request (the pack's own address)."
+              "Legacy (ORAO version): seed of the VRF request."
             ],
             "type": {
               "array": [
@@ -3162,6 +3130,22 @@
           },
           {
             "name": "total_burned",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RevealRetargeted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_target_slot",
             "type": "u64"
           }
         ]
