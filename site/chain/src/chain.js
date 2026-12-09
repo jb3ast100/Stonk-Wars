@@ -278,11 +278,19 @@ async function createPlayer(wallet, username) {
   if (await nameTaken(username)) throw new Error("That username is taken");
   return run(wallet, [[ixCreatePlayer(pk(wallet.address), username)]]);
 }
+// The wallet is the account: the program still keeps a per-wallet Player record (inventory + W-L-D), so the first
+// mint or purchase creates it in the same transaction. Its username is just the start of the wallet address.
+async function accountIxs(owner) {
+  fresh();
+  if (await player(owner.toBase58())) return [];
+  const a = owner.toBase58();
+  for (const n of [12, 16, 20]) { const name = a.slice(0, n); if (!(await nameTaken(name))) return [ixCreatePlayer(owner, name)]; }
+  throw new Error("Could not set up your account. Try again");
+}
 // Starter deck: one transaction, the 35 cards land straight in the inventory. Returns the card ids.
 async function buyStarter(wallet) {
-  const me = pk(wallet.address), before = await player(wallet.address);
-  if (!before) throw new Error("Create your account first");
-  await run(wallet, [[ixBuyStarter(me)]]);
+  const me = pk(wallet.address), pre = await accountIxs(me), before = pre.length ? { cards: Array(200).fill(0) } : await player(wallet.address);
+  await run(wallet, [[...pre, ixBuyStarter(me)]]);
   fresh(); const after = await player(wallet.address), ids = [];
   after.cards.forEach((n, id) => { for (let i = 0; i < n - before.cards[id]; i++) ids.push(id); });
   return ids;
@@ -290,8 +298,8 @@ async function buyStarter(wallet) {
 // Boosters / box: pay (one approval), then open() reveals and closes each pack.
 async function buyPacks(wallet, kind, qty = 1, onStep) {
   const buyer = pk(wallet.address), groups = [], packs = [];
-  const vt = await vrfTreasury(), n = kind === "box" ? 1 : qty, base = newNonce();
-  for (let i = 0; i < n; i++) { const b = ixBuyPacks(buyer, base + i, kind === "box", vt); groups.push([cu(300000), b.ix]); packs.push(b.pack); }
+  const vt = await vrfTreasury(), n = kind === "box" ? 1 : qty, base = newNonce(), pre = await accountIxs(buyer);
+  for (let i = 0; i < n; i++) { const b = ixBuyPacks(buyer, base + i, kind === "box", vt); groups.push([cu(300000), ...(i ? [] : pre), b.ix]); packs.push(b.pack); }
   await run(wallet, groups, (i, n) => onStep && onStep("pay", i, n));
   return packs.map(String);
 }
@@ -333,7 +341,7 @@ async function list(wallet, card, qty, priceEach) {
   return run(wallet, [[ixList(pk(wallet.address), newNonce(), card, qty, raw)]]);
 }
 async function cancel(wallet, l) { return run(wallet, [[ixCancel(pk(wallet.address), l.listing)]]); }
-async function buyListing(wallet, l, qty = 1) { return run(wallet, [[cu(300000), ixBuyListing(pk(wallet.address), l, qty)]]); }
+async function buyListing(wallet, l, qty = 1) { const me = pk(wallet.address); return run(wallet, [[cu(300000), ...(await accountIxs(me)), ixBuyListing(me, l, qty)]]); }
 
 // ---------- live PvP escrow (25 STONK each; the game server settles and updates W-L-D) ----------
 function decodeMatch(addr, d) {
