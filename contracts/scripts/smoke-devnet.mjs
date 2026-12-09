@@ -91,7 +91,12 @@ for (let i = 0; i < 30 && !boosterCards; i++) {
     const sig = await program.methods.reveal()
       .accountsPartial({ player: A.player(me), config: A.config, catalog: A.catalog, slotHashes: SYSVAR_SLOT_HASHES_PUBKEY })
       .rpc({ commitment: "confirmed" });
-    const tx = await connection.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+    let tx = null;
+    for (let j = 0; j < 20 && !tx; j++) {
+      tx = await connection.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+      if (!tx) await sleep(500); // RPC can lag just after confirmation
+    }
+    if (!tx) throw new Error("reveal transaction not found: " + sig);
     for (const ev of parser.parseLogs(tx.meta.logMessages)) {
       if (ev.name === "revealed" || ev.name === "Revealed") boosterCards = ev.data.cards;
     }
