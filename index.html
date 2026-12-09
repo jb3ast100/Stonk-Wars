@@ -45,6 +45,7 @@ nav{display:flex;gap:4px;flex:1}nav a{text-decoration:none;color:var(--mute);fon
 .fan:hover .nft:nth-child(1){transform:translateX(-128%) rotate(-12deg) translateY(24px)}.fan:hover .nft:nth-child(3){transform:translateX(18%) rotate(12deg) translateY(24px)}
 @media(max-width:560px){.fan{height:330px}.fan .nft{width:160px}.fan .nft .art{height:96px}}
 /* tape */
+.burn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 22px;align-items:center;background:linear-gradient(110deg,#3a1414,#1a1213 55%,#121b1d);border:1px solid #5a2427;border-radius:24px;padding:20px 26px;margin-bottom:34px}.burn>svg{width:54px;height:54px;color:#ff7a3d;filter:drop-shadow(0 0 14px #ff5a2a88)}.burn .bt small,.burn .bs small{display:block;color:#f2b7a8;font-weight:600;font-size:14px}.burn .bt b{font-size:clamp(36px,5vw,56px);line-height:1.05;font-weight:800;letter-spacing:-.02em}.burn .bs{display:flex;gap:26px}.burn .bs b{display:block;font-size:22px}.burn .bs span{font-size:12px}.burn .bn{grid-column:1/-1;margin:2px 0 0;font-size:12px;color:var(--mute)}@media(max-width:760px){.burn{grid-template-columns:auto minmax(0,1fr)}.burn .bs{grid-column:1/-1;gap:18px}}
 .tape{overflow:hidden;border-block:1px solid var(--line);background:var(--panel);white-space:nowrap}
 .tape div{display:inline-flex;gap:34px;padding:11px 0;animation:tape 60s linear infinite}
 .tape a{text-decoration:none;font-weight:700;font-size:14px}.tape a span{margin-left:8px}
@@ -384,6 +385,10 @@ const PACKS={
  booster:{n:'Booster Pack',price:20,cards:6,hue:45,icon:'burst',d:'Six random Genesis cards of any type, Tickers included, with a shot at Foil and Alt-Art pulls.',list:['4 Commons','1 Uncommon','1 wild card: Uncommon 54%, Rare 37%, Epic 5%, Legendary 4%','About 1 Epic every 20 packs and 1 Legendary every 25']},
  box:{n:'Booster Box',price:432,cards:144,packs:24,hue:265,icon:'vault',d:'24 Booster Packs in one mint, 10% cheaper than buying them one at a time.',list:['24 Booster Packs (144 cards)','Same odds as single packs','Saves 48 STONK']}};
 const MSTAT={burned:184620,mints:31420};
+// Simulated burn totals until the Solana contracts are live; swap BURNED() for an on-chain read then.
+const FSTAT={burned:96410};
+const PVP={entry:25,prize:45,rounds:15}; // 50 STONK pot: winner 45, house 5 (10%)
+const BURNED=()=>({mint:MSTAT.burned+(U.burned||0),fees:FSTAT.burned+(U.feeBurn||0)});
 const pickR=(rr,f=()=>true)=>{let L=CARDS.filter(c=>c.r===rr&&f(c));if(!L.length)L=CARDS.filter(c=>c.r==='R'&&f(c));return L[Math.floor(Math.random()*L.length)]};
 function rollBooster(){const out=[];for(let i=0;i<BOOSTER.C;i++)out.push(pickR('C'));for(let i=0;i<BOOSTER.U;i++)out.push(pickR('U'));{const x=Math.random(),w=BOOSTER.wild;out.push(pickR(x<w.L?'L':x<w.L+w.E?'E':x<w.L+w.E+w.R?'R':'U'))}
  return out.map(c=>{const x=Math.random();return{c,e:x<BOOSTER.alt?'A':x<BOOSTER.alt+BOOSTER.foil?'F':'G'}})}
@@ -438,6 +443,10 @@ const SND={xf:'tick',music:0,sfx:0,demo:'coin',confirmbuy:'buy',confirmmint:'min
 const state={cards:{kind:'all',r:'all',q:''},ex:{tab:'browse',kinds:new Set(),rs:new Set(),eds:new Set(['G','F','A']),min:'',max:'',sort:'trend',q:''}};
 const tape=()=>{const items=KEYS.filter(k=>k.endsWith(':G')).map(mk).sort((a,b)=>Math.abs(b.ch)-Math.abs(a.ch)).slice(0,24);const h=items.map(m=>`<a href="#/item/${m.id}/G">${esc(m.c.name)} <span class="mute">${fmt(m.floor)}</span><span class="${m.ch>=0?'up':'dn'}">${m.ch>=0?'▲':'▼'} ${pct(m.ch)}</span></a>`).join('');return`<div class="tape" aria-label="Exchange movers"><div>${h}${h}</div></div>`};
 
+function burnBand(){const b=BURNED(),t=b.mint+b.fees;
+ return`<div class="wrap"><div class="burn"><svg viewBox="0 0 48 48" aria-hidden="true">${ART.flame}</svg><div class="bt"><small>STONK burned through the dApp</small><b data-count="${Math.round(t)}">${fmt(t)}</b></div>
+ <div class="bs"><div><small>From mints</small><b>${fmt(b.mint)}</b><span class="mute">50% of every mint</span></div><div><small>From trading fees</small><b>${fmt(b.fees)}</b><span class="mute">5% of every trade</span></div></div>
+ <p class="bn">Simulated until the Solana contracts go live, then read straight from the chain.</p></div></div>`}
 function home(){const trend=KEYS.map(mk).sort((a,b)=>b.vol*(1+b.ch)-a.vol*(1+a.ch)).slice(0,6);
  return`<div class="wrap hero"><div><span class="pill">1v1 market card battler</span>
  <h1 class="brand big" style="margin:16px 0 0"><span>Liquidate Your Opponent</span></h1>
@@ -445,13 +454,15 @@ function home(){const trend=KEYS.map(mk).sort((a,b)=>b.vol*(1+b.ch)-a.vol*(1+a.c
  <div class="btns"><a class="btn big" href="${GAME_URL}">Play</a><a class="btn big alt" href="#/mint">Mint a Starter Deck</a></div>
  <p class="mute" style="font-size:14px;margin-top:16px">Mint a Starter Deck with STONK to start playing. Games run in the browser.</p></div>
  <div class="fan">${nft(BY.STONK,'F',{text:1})}${nft(BY.SATS,'G',{text:1})}${nft(BY.sovereign,'A',{text:1})}</div></div>
+ ${burnBand()}
  ${tape()}
  <section class="wrap"><div class="sh"><div><h2>How a duel works</h2><p>One market, two portfolios, a fixed number of rounds. Every card bends the same dice you're both riding.</p></div><a class="btn alt" href="#/how">Full rules</a></div>
  <div class="steps">
  <div class="tile"><span class="num">1</span><h3>Build a portfolio</h3><p>Pick 5 Tickers with starting prices that total 100 or less. Leave room under the cap for extra opening cards.</p></div>
  <div class="tile"><span class="num">2</span><h3>Roll the market</h3><p>One Market Roll per round hits both sides. Each Ticker moves by the roll times its Beta.</p></div>
  <div class="tile"><span class="num">3</span><h3>Play your hand</h3><p>Spend Capital on Events, Whales and face-down Orders, then Short Sell once a turn.</p></div>
- <div class="tile"><span class="num">4</span><h3>Liquidate</h3><p>Send all 5 rival Tickers to 0. If nobody falls by the final round, the bigger portfolio wins at Market Close.</p></div></div></section>
+ <div class="tile"><span class="num">4</span><h3>Liquidate</h3><p>Send all 5 rival Tickers to 0. If nobody falls by the final round, the bigger portfolio wins at Market Close.</p></div></div>
+ <div class="fair" style="margin-top:14px;background:linear-gradient(120deg,#13233a,#121b1d);border-color:#2b4a72"><svg viewBox="0 0 48 48" aria-hidden="true" style="color:#8fb6ff">${ART.target}</svg><div><b>Online PvP: winner takes 45 STONK</b><p>Each player pays a ${PVP.entry} STONK entry fee. The winner gets ${PVP.prize} STONK from the 50 STONK pot, and the house keeps 10% (5 STONK). Online matches last up to ${PVP.rounds} rounds.</p></div></div></section>
  <section class="wrap" style="padding-top:0"><div class="sh"><div><h2>The market has moods</h2><p>Phases change the dice. Over a cycle the market drifts up, so Capitulation is where portfolios die.</p></div></div>
  <div class="phases">${PH.map(p=>`<div class="ph" style="--c:${p.c}"><b>${p.n}</b><small>${esc(p.rule)}</small><div class="dice">${p.d.map(f=>`<span>${f==='POP'?'POP':f>0?'+'+f:fmtB(f)}</span>`).join('')}</div></div>`).join('')}</div></section>
  <section class="wrap"><div class="sh"><div><h2>Collect the Genesis set</h2><p>All 100 cards come in three collectible editions. Foil and Alt-Art change how a card looks, never how it plays.</p></div><div class="btns"><a class="btn" href="#/mint">Mint packs</a><a class="btn alt" href="#/exchange">Browse the exchange</a></div></div>
@@ -531,6 +542,7 @@ function how(){const kws=[['Pump X','Raise a Price or Bankroll by X.'],['Dump X'
  return`<section class="wrap rules"><div class="sh"><div><h2>How to play</h2><p>The short version of the rules. The game teaches the rest as you go.</p></div><a class="btn" href="${GAME_URL}">Play</a></div>
  <h3>Goal</h3><p>Liquidate your rival: send all 5 of their Tickers to Price 0. If neither side is liquidated by the final round, the higher total portfolio value wins at Market Close. Online PvP matches last up to 15 rounds.</p>
  <h3>Setup</h3><ul><li>Choose 5 Tickers. Starting Prices must total 100 or less. Every full 10 points under the cap gives you 1 extra opening card.</li><li>Build a 30-card Action deck of Events, Whales and Orders. Max 3 copies of a card, max 1 of each Whale.</li><li>Draw 5. The market starts in Accumulation. The second player draws 1 extra card.</li></ul>
+ <h3>Online PvP</h3><ul><li>Each player pays a ${PVP.entry} STONK entry fee, making a 50 STONK pot.</li><li>The winner gets ${PVP.prize} STONK. The house keeps 10% (5 STONK).</li><li>Online matches last up to ${PVP.rounds} rounds. CPU matches have no entry fee and default to 12 rounds.</li></ul>
  <h3>Each round</h3><ol><li><b>Market Roll.</b> Roll the current phase die. Every Ticker on both sides changes by Roll × Beta, rounded toward zero.</li><li><b>Turns.</b> Refill Capital (1 on turn 1, +1 each turn, max 8) and draw 1. Play cards, Short Sell once, then resolve end-of-turn effects.</li><li><b>Phase check.</b> Every 2 rounds the market moves to the next phase. Cards can advance, reverse or freeze it.</li></ol>
  <h3>Card types</h3><table><thead><tr><th>Type</th><th>Role</th></tr></thead><tbody><tr><td><b>Ticker</b></td><td>Your permanent portfolio. Price is health, Beta scales the market, each has one ability. Never drawn.</td></tr><tr><td><b>Whale</b></td><td>A temporary boss with a Bankroll. Max 2 in play. Can be Short Sold or Dumped.</td></tr><tr><td><b>Event</b></td><td>A one-shot effect. Flash Events can be played on the rival's turn.</td></tr><tr><td><b>Order</b></td><td>A trap set face down that triggers on a condition.</td></tr></tbody></table>
  <h3>Market phases</h3><div class="phases">${PH.map(p=>`<div class="ph" style="--c:${p.c}"><b>${p.n}</b><small>${esc(p.rule)}</small><div class="dice">${p.d.map(f=>`<span>${f==='POP'?'POP':f>0?'+'+f:fmtB(f)}</span>`).join('')}</div></div>`).join('')}</div>
@@ -581,7 +593,7 @@ const A={
  reset:()=>{U={w:null,bal:0,own:[],gone:{},offers:[],act:[]};state.mint={q:1};save();toast('Demo wallet reset');render()},
  gome:()=>location.hash='#/collection',
  buy:d=>buyModal(d.key,+d.s),
- confirmbuy:d=>{const key=d.key,s=+d.s,l=listings(key).find(x=>x.serial===s);if(!l)return;const tot=l.price*(1+FEE);if(U.bal<tot)return;U.bal=Math.round((U.bal-tot)*100)/100;U.gone[key+'#'+s]=1;U.own.push({key,serial:s,list:null});act('Sale',key,s,l.price);U.act[0].from=l.seller;save();modal('');toast(`You bought ${mk(key).c.name} #${s}`);render()},
+ confirmbuy:d=>{const key=d.key,s=+d.s,l=listings(key).find(x=>x.serial===s);if(!l)return;const tot=l.price*(1+FEE);if(U.bal<tot)return;U.bal=Math.round((U.bal-tot)*100)/100;U.feeBurn=(U.feeBurn||0)+l.price*BURN;U.gone[key+'#'+s]=1;U.own.push({key,serial:s,list:null});act('Sale',key,s,l.price);U.act[0].from=l.seller;save();modal('');toast(`You bought ${mk(key).c.name} #${s}`);render()},
  offer:d=>priceModal('offer',d.key),
  list:d=>priceModal('list',d.key,+d.s),
  unlist:d=>{const o=U.own.find(o=>o.key===d.key&&o.serial===+d.s);if(o){o.list=null;save();toast('Listing cancelled');render()}},
