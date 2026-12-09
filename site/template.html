@@ -219,7 +219,12 @@ const MSTAT={burned:184620,mints:31420};
 // Simulated burn totals until the Solana contracts are live; swap BURNED() for an on-chain read then.
 const FSTAT={burned:96410};
 const PVP={entry:25,prize:45,rounds:15}; // 50 STONK pot: winner 45, house 5 (10%)
-const BURNED=()=>({mint:MSTAT.burned+(U.burned||0),fees:FSTAT.burned+(U.feeBurn||0)});
+// On-chain burn counter: set CONFIG_ADDRESS to the Config PDA ["config"] of program FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg once it's on devnet.
+const CHAIN={program:'FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg',config:null,decimals:6,burn:null};
+const BURNED=()=>CHAIN.burn||({mint:MSTAT.burned+(U.burned||0),fees:FSTAT.burned+(U.feeBurn||0)});
+async function loadChainBurn(){if(!CHAIN.config)return;try{const r=await fetch('https://api.devnet.solana.com',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getAccountInfo',params:[CHAIN.config,{encoding:'base64'}]})}).then(r=>r.json());
+ const b=Uint8Array.from(atob(r.result.value.data[0]),c=>c.charCodeAt(0)),v=new DataView(b.buffer),u=o=>Number(v.getBigUint64(o,true))/10**CHAIN.decimals;
+ CHAIN.burn={total:u(221),mint:u(229),fees:u(237),matches:u(245),treasury:u(253),live:1};render()}catch(e){}}
 const pickR=(rr,f=()=>true)=>{let L=CARDS.filter(c=>c.r===rr&&f(c));if(!L.length)L=CARDS.filter(c=>c.r==='R'&&f(c));return L[Math.floor(Math.random()*L.length)]};
 function rollBooster(){const out=[];for(let i=0;i<BOOSTER.C;i++)out.push(pickR('C'));for(let i=0;i<BOOSTER.U;i++)out.push(pickR('U'));{const x=Math.random(),w=BOOSTER.wild;out.push(pickR(x<w.L?'L':x<w.L+w.E?'E':x<w.L+w.E+w.R?'R':'U'))}
  return out.map(c=>{const x=Math.random();return{c,e:x<BOOSTER.alt?'A':x<BOOSTER.alt+BOOSTER.foil?'F':'G'}})}
@@ -299,10 +304,10 @@ window.StonkWallet={get address(){return SOL.active?U.w:null},get name(){return 
 const state={cards:{kind:'all',r:'all',q:''},ex:{tab:'browse',kinds:new Set(),rs:new Set(),eds:new Set(['G','F','A']),min:'',max:'',sort:'trend',q:''}};
 const tape=()=>{const items=KEYS.filter(k=>k.endsWith(':G')).map(mk).sort((a,b)=>Math.abs(b.ch)-Math.abs(a.ch)).slice(0,24);const h=items.map(m=>`<a href="#/item/${m.id}/G">${esc(m.c.name)} <span class="mute">${fmt(m.floor)}</span><span class="${m.ch>=0?'up':'dn'}">${m.ch>=0?'▲':'▼'} ${pct(m.ch)}</span></a>`).join('');return`<div class="tape" aria-label="Exchange movers"><div>${h}${h}</div></div>`};
 
-function burnBand(){const b=BURNED(),t=b.mint+b.fees;
+function burnBand(){const b=BURNED(),t=b.live?b.total:b.mint+b.fees;
  return`<div class="wrap"><div class="burn"><svg viewBox="0 0 48 48" aria-hidden="true">${ART.flame}</svg><div class="bt"><small>STONK burned through the dApp</small><b data-count="${Math.round(t)}">${fmt(t)}</b></div>
  <div class="bs"><div><small>From mints</small><b>${fmt(b.mint)}</b><span class="mute">50% of every mint</span></div><div><small>From trading fees</small><b>${fmt(b.fees)}</b><span class="mute">5% of every trade</span></div></div>
- <p class="bn">Simulated until the Solana contracts go live, then read straight from the chain.</p></div></div>`}
+ <p class="bn">${b.live?`Live from Solana Devnet${b.matches?`, including ${fmt(b.matches)} from PvP matches`:''}.`:'Simulated until the Solana contracts go live, then read straight from the chain.'}</p></div></div>`}
 function home(){const trend=KEYS.map(mk).sort((a,b)=>b.vol*(1+b.ch)-a.vol*(1+a.ch)).slice(0,6);
  return`<div class="wrap hero"><div><span class="pill">1v1 market card battler</span>
  <h1 class="brand big" style="margin:16px 0 0"><span>Liquidate Your Opponent</span></h1>
@@ -500,6 +505,6 @@ function render(focus){const parts=(location.hash.replace(/^#\/?/,'')||'').split
  if(focus){const f=document.querySelector(`[data-in="${focus}"]`);if(f){f.focus();const v=f.value;f.value='';f.value=v}}
  if(location.hash!==last){if(!focus)window.scrollTo(0,0);last=location.hash;$('#nav').classList.remove('open')}}
 addEventListener('hashchange',()=>{state.more=0;render()});
-render();sndUI();
+render();sndUI();loadChainBurn();
 }
 </script></body></html>
