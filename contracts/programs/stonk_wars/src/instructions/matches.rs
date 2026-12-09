@@ -167,7 +167,7 @@ pub struct CancelMatch<'info> {
 }
 
 /// Player A backs out before anyone joins and gets the entry back. Works while paused.
-pub fn cancel_match(mut ctx: Context<CancelMatch>) -> Result<()> {
+pub fn cancel_match(ctx: Context<CancelMatch>) -> Result<()> {
     let a = &ctx.accounts;
     let id = a.game.match_id.to_le_bytes();
     let seeds: &[&[u8]] = &[MATCH_SEED, &id, &[a.game.bump]];
@@ -310,7 +310,7 @@ pub struct ClaimTimeout<'info> {
 }
 
 /// If the server never reports a result, either player can get both entries refunded after the timeout.
-pub fn claim_timeout(mut ctx: Context<ClaimTimeout>) -> Result<()> {
+pub fn claim_timeout(ctx: Context<ClaimTimeout>) -> Result<()> {
     let a = &ctx.accounts;
     let caller = a.caller.key();
     require!(caller == a.game.player_a || caller == a.game.player_b, StonkError::NotAPlayer);

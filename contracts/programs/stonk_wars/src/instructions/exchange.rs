@@ -116,7 +116,7 @@ pub struct CancelListing<'info> {
 }
 
 /// Take a card off the market and back to the seller's wallet. Works even while paused.
-pub fn cancel_listing(mut ctx: Context<CancelListing>) -> Result<()> {
+pub fn cancel_listing(ctx: Context<CancelListing>) -> Result<()> {
     let a = &ctx.accounts;
     let asset_key = a.asset.key();
     let seeds: &[&[u8]] = &[LISTING_SEED, asset_key.as_ref(), &[a.listing.bump]];

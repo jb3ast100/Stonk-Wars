@@ -63,7 +63,7 @@ pub struct Initialize<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn initialize(mut ctx: Context<Initialize>, params: ConfigParams) -> Result<()> {
+pub fn initialize(ctx: Context<Initialize>, params: ConfigParams) -> Result<()> {
     let cfg = &mut ctx.accounts.config;
     cfg.admin = ctx.accounts.admin.key();
     cfg.stonk_mint = ctx.accounts.stonk_mint.key();
@@ -88,16 +88,16 @@ pub struct AdminOnly<'info> {
     pub config: Box<Account<'info, Config>>,
 }
 
-pub fn update_config(mut ctx: Context<AdminOnly>, params: ConfigParams) -> Result<()> {
+pub fn update_config(ctx: Context<AdminOnly>, params: ConfigParams) -> Result<()> {
     apply(&mut ctx.accounts.config, params)
 }
 
-pub fn set_paused(mut ctx: Context<AdminOnly>, paused: bool) -> Result<()> {
+pub fn set_paused(ctx: Context<AdminOnly>, paused: bool) -> Result<()> {
     ctx.accounts.config.paused = paused;
     Ok(())
 }
 
-pub fn set_admin(mut ctx: Context<AdminOnly>, new_admin: Pubkey) -> Result<()> {
+pub fn set_admin(ctx: Context<AdminOnly>, new_admin: Pubkey) -> Result<()> {
     ctx.accounts.config.admin = new_admin;
     Ok(())
 }
@@ -111,7 +111,7 @@ pub struct SetTreasury<'info> {
     pub treasury: Box<InterfaceAccount<'info, TokenAccount>>,
 }
 
-pub fn set_treasury(mut ctx: Context<SetTreasury>) -> Result<()> {
+pub fn set_treasury(ctx: Context<SetTreasury>) -> Result<()> {
     ctx.accounts.config.treasury = ctx.accounts.treasury.key();
     Ok(())
 }
@@ -126,7 +126,7 @@ pub struct EditCatalog<'info> {
 }
 
 /// Write cards starting at `start_id`. Overwrites existing ids and appends new ones in order.
-pub fn set_cards(mut ctx: Context<EditCatalog>, start_id: u16, cards: Vec<CardDef>) -> Result<()> {
+pub fn set_cards(ctx: Context<EditCatalog>, start_id: u16, cards: Vec<CardDef>) -> Result<()> {
     let cat = &mut ctx.accounts.catalog;
     require!(start_id as usize <= cat.cards.len(), StonkError::CatalogGap);
     for (i, c) in cards.into_iter().enumerate() {
@@ -143,7 +143,7 @@ pub fn set_cards(mut ctx: Context<EditCatalog>, start_id: u16, cards: Vec<CardDe
     Ok(())
 }
 
-pub fn set_starter(mut ctx: Context<EditCatalog>, starter: Vec<u16>) -> Result<()> {
+pub fn set_starter(ctx: Context<EditCatalog>, starter: Vec<u16>) -> Result<()> {
     let cat = &mut ctx.accounts.catalog;
     require!(starter.len() == STARTER_SIZE, StonkError::BadStarter);
     for id in &starter {
@@ -153,7 +153,7 @@ pub fn set_starter(mut ctx: Context<EditCatalog>, starter: Vec<u16>) -> Result<(
     Ok(())
 }
 
-pub fn set_wild_odds(mut ctx: Context<EditCatalog>, odds: [u16; 4]) -> Result<()> {
+pub fn set_wild_odds(ctx: Context<EditCatalog>, odds: [u16; 4]) -> Result<()> {
     let sum: u64 = odds.iter().map(|x| *x as u64).sum();
     require!(sum == BPS, StonkError::InvalidOdds);
     ctx.accounts.catalog.wild_odds_bps = odds;
@@ -175,7 +175,7 @@ pub struct CreateCollection<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn create_collection(mut ctx: Context<CreateCollection>, name: String, uri: String) -> Result<()> {
+pub fn create_collection(ctx: Context<CreateCollection>, name: String, uri: String) -> Result<()> {
     require!(ctx.accounts.config.collection == Pubkey::default(), StonkError::CollectionExists);
     let config_info = ctx.accounts.config.to_account_info();
     mpl_core::instructions::CreateCollectionV2CpiBuilder::new(&ctx.accounts.core_program.to_account_info())

@@ -232,7 +232,7 @@ fn fill_pack(pack_key: Pubkey, pack: &mut Pack, catalog: &Catalog, randomness: &
 }
 
 /// Fix a pack's cards from its VRF result. Anyone can call it; the outcome is set by the VRF.
-pub fn reveal(mut ctx: Context<Reveal>) -> Result<()> {
+pub fn reveal(ctx: Context<Reveal>) -> Result<()> {
     let pack_key = ctx.accounts.pack.key();
     let pack = &mut ctx.accounts.pack;
     let expected = orao_solana_vrf::randomness_account_address(&orao_solana_vrf::ID, &pack.vrf_seed);
