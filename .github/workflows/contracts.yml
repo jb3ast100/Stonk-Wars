@@ -83,7 +83,7 @@ jobs:
           PROGRAM_KP: ${{ secrets.STONK_WARS_PROGRAM_KEYPAIR }}
         run: |
           set -o pipefail
-          if [ -z "$DEPLOYER" ] || [ -z "$PROGRAM_KP" ]; then echo "deploy secrets missing" | tee /tmp/ci/deploy.log; exit 1; fi
+          if [ -z "$DEPLOYER" ] || [ -z "$PROGRAM_KP" ]; then echo "deploy secrets not set, skipping deploy" | tee /tmp/ci/deploy.log; exit 0; fi
           umask 077
           echo "$DEPLOYER" > /tmp/deployer.json
           echo "$PROGRAM_KP" > /tmp/program.json
@@ -105,6 +105,7 @@ jobs:
           cp contracts/target/idl/stonk_wars.json /tmp/ci/ 2>/dev/null || true
           cp contracts/target/types/stonk_wars.ts /tmp/ci/ 2>/dev/null || true
           rm -f /tmp/ci/test-build.so
+          cp contracts/target/deploy/stonk_wars.so /tmp/ci/ 2>/dev/null || true
           echo "commit ${GITHUB_SHA}  run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}  $(date -u)" > /tmp/ci/RUN.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
