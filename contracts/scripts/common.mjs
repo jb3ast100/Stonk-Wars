@@ -37,9 +37,10 @@ export function addresses(programId) {
   return {
     config: pda(programId, Buffer.from("config")),
     catalog: pda(programId, Buffer.from("catalog")),
+    player: (owner) => pda(programId, Buffer.from("player"), owner.toBuffer()),
+    name: (username) => pda(programId, Buffer.from("name"), Buffer.from(username.toLowerCase())),
     pack: (owner, nonce) => pda(programId, Buffer.from("pack"), owner.toBuffer(), u64le(nonce)),
-    card: (pack, i) => pda(programId, Buffer.from("card"), pack.toBuffer(), u16le(i)),
-    listing: (asset) => pda(programId, Buffer.from("listing"), asset.toBuffer()),
+    listing: (seller, nonce) => pda(programId, Buffer.from("listing"), seller.toBuffer(), u64le(nonce)),
     match: (id) => pda(programId, Buffer.from("match"), u64le(id)),
     vault: (game) => pda(programId, Buffer.from("vault"), game.toBuffer()),
   };

@@ -160,32 +160,3 @@ pub fn set_wild_odds(ctx: Context<EditCatalog>, odds: [u16; 4]) -> Result<()> {
     Ok(())
 }
 
-#[derive(Accounts)]
-pub struct CreateCollection<'info> {
-    #[account(mut)]
-    pub admin: Signer<'info>,
-    #[account(mut, seeds = [CONFIG_SEED], bump = config.bump, has_one = admin @ StonkError::Unauthorized)]
-    pub config: Box<Account<'info, Config>>,
-    /// New Core collection account (fresh keypair, signs this transaction).
-    #[account(mut)]
-    pub collection: Signer<'info>,
-    /// CHECK: checked by address.
-    #[account(address = mpl_core::ID)]
-    pub core_program: UncheckedAccount<'info>,
-    pub system_program: Program<'info, System>,
-}
-
-pub fn create_collection(ctx: Context<CreateCollection>, name: String, uri: String) -> Result<()> {
-    require!(ctx.accounts.config.collection == Pubkey::default(), StonkError::CollectionExists);
-    let config_info = ctx.accounts.config.to_account_info();
-    mpl_core::instructions::CreateCollectionV2CpiBuilder::new(&ctx.accounts.core_program.to_account_info())
-        .collection(&ctx.accounts.collection.to_account_info())
-        .update_authority(Some(&config_info))
-        .payer(&ctx.accounts.admin.to_account_info())
-        .system_program(&ctx.accounts.system_program.to_account_info())
-        .name(name)
-        .uri(uri)
-        .invoke()?;
-    ctx.accounts.config.collection = ctx.accounts.collection.key();
-    Ok(())
-}

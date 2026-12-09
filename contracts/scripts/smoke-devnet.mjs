@@ -1,13 +1,16 @@
 #!/usr/bin/env node
-// End-to-end check on devnet with the real ORAO VRF and Metaplex Core:
-// buy a starter deck and mint it, buy a booster and reveal it, list + sell a card,
-// and play one escrowed match. Prints the burn counter before and after.
+// End-to-end check on devnet with the real ORAO VRF:
+// create accounts, buy a starter deck and a booster (cards land in the on-chain inventory),
+// sell a card on the exchange, and play one escrowed ranked match. Prints SOL spent per step
+// and the burn counter before and after.
 //
 //   KEYPAIR=path/to/admin.json node scripts/smoke-devnet.mjs
-import { Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction, ComputeBudgetProgram } from "@solana/web3.js";
+import fs from "node:fs";
+import path from "node:path";
+import { Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync, getOrCreateAssociatedTokenAccount, transfer, getAccount } from "@solana/spl-token";
 import { Orao, networkStateAccountAddress, randomnessAccountAddress, PROGRAM_ID as VRF_ID } from "@orao-network/solana-vrf";
-import { BN, CORE_PROGRAM_ID, addresses, readDeployment, setup, sleep } from "./common.mjs";
+import { BN, addresses, contractsDir, readDeployment, setup, sleep } from "./common.mjs";
 
 const dep = readDeployment();
 if (!dep.stonk_mint) throw new Error("run setup-devnet.mjs first");
@@ -17,155 +20,148 @@ const mint = new PublicKey(dep.stonk_mint);
 const treasury = new PublicKey(dep.treasury);
 const D = 10 ** dep.stonk_decimals;
 const fmt = (raw) => (Number(raw.toString()) / D).toLocaleString("en-US");
-const cu = ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 });
+const catalog = JSON.parse(fs.readFileSync(path.join(contractsDir, "catalog.json"), "utf8"));
+const RARITY = ["Common", "Uncommon", "Rare", "Epic", "Legendary"];
 const report = { steps: [] };
-const step = (name, extra = {}) => {
-  console.log("✓", name, Object.keys(extra).length ? JSON.stringify(extra) : "");
-  report.steps.push({ name, ...extra });
+const me = wallet.publicKey;
+const sol = async (pk) => (await connection.getBalance(pk, "confirmed")) / LAMPORTS_PER_SOL;
+let solMark = await sol(me);
+const step = async (name, extra = {}) => {
+  const now = await sol(me);
+  const spent = +(solMark - now).toFixed(6);
+  solMark = now;
+  console.log("✓", name, `(admin SOL spent ${spent})`, Object.keys(extra).length ? JSON.stringify(extra) : "");
+  report.steps.push({ name, admin_sol_spent: spent, ...extra });
 };
+async function retry(fn, tries = 5) {
+  for (let i = 0; ; i++) {
+    try { return await fn(); } catch (e) {
+      if (i >= tries - 1 || !/429|Too Many|blockhash|timed out/i.test(String(e))) throw e;
+      await sleep(2000 * (i + 1));
+    }
+  }
+}
 
 const cfg0 = await program.account.config.fetch(A.config);
 const supply0 = (await connection.getTokenSupply(mint)).value.amount;
 report.before = { total_burned: fmt(cfg0.totalBurned), supply: fmt(supply0) };
-
-const me = wallet.publicKey;
 const myAta = getAssociatedTokenAddressSync(mint, me);
 const nonceBase = Date.now();
 
-import fs from "node:fs";
-import path from "node:path";
-import { contractsDir } from "./common.mjs";
-const catalog = JSON.parse(fs.readFileSync(path.join(contractsDir, "catalog.json"), "utf8"));
-const RARITY = ["Common", "Uncommon", "Rare", "Epic", "Legendary"];
-
-// Check every minted NFT: owned by `owner`, in our collection, name and URI match the expected card id.
-async function verifyCards(assets, cardIds, owner) {
-  const infos = [];
-  for (let i = 0; i < assets.length; i += 100) infos.push(...(await connection.getMultipleAccountsInfo(assets.slice(i, i + 100))));
-  const shown = [];
-  infos.forEach((info, i) => {
-    if (!info || !info.owner.equals(CORE_PROGRAM_ID)) throw new Error(`card ${i} not minted`);
-    const d = info.data;
-    if (!new PublicKey(d.subarray(1, 33)).equals(owner)) throw new Error(`card ${i} has wrong owner`);
-    if (d[33] !== 2 || !new PublicKey(d.subarray(34, 66)).equals(new PublicKey(dep.collection))) throw new Error(`card ${i} not in collection`);
-    const nameLen = d.readUInt32LE(66);
-    const name = d.subarray(70, 70 + nameLen).toString("utf8");
-    const uriLen = d.readUInt32LE(70 + nameLen);
-    const uri = d.subarray(74 + nameLen, 74 + nameLen + uriLen).toString("utf8");
-    const want = catalog.cards[cardIds[i]];
-    if (name !== want.name || !uri.endsWith(`/${want.id}.json`)) throw new Error(`card ${i}: got ${name} ${uri}, want ${want.name} #${want.id}`);
-    shown.push(`${want.name} (${RARITY[want.rarity]})`);
-  });
-  return shown;
+async function ensurePlayer(kp, username) {
+  const player = A.player(kp.publicKey);
+  if (await connection.getAccountInfo(player)) return player;
+  await retry(() =>
+    program.methods.createPlayer(username)
+      .accountsPartial({ owner: kp.publicKey, player, nameRecord: A.name(username), systemProgram: SystemProgram.programId })
+      .signers(kp === wallet ? [] : [kp]).rpc());
+  return player;
 }
+const count = (p, id) => p.cards[id];
 
-async function claimAll(owner, signer, pack, total) {
-  for (let i = 0; i < total; i += 5) {
-    const n = Math.min(5, total - i);
-    const cards = Array.from({ length: n }, (_, k) => ({ pubkey: A.card(pack, i + k), isSigner: false, isWritable: true }));
-    const b = program.methods
-      .claimCards(n)
-      .accountsPartial({ owner, config: A.config, catalog: A.catalog, pack, collection: new PublicKey(dep.collection), coreProgram: CORE_PROGRAM_ID, systemProgram: SystemProgram.programId })
-      .remainingAccounts(cards)
-      .preInstructions([cu]);
-    await (signer ? b.signers([signer]) : b).rpc();
-  }
-  return Array.from({ length: total }, (_, i) => A.card(pack, i));
-}
+// ---- account
+await ensurePlayer(wallet, "stonk_admin");
+let p0 = await program.account.player.fetch(A.player(me));
+await step("admin account ready", { username: p0.username, record: `${p0.wins}-${p0.losses}-${p0.draws}` });
 
 // ---- starter deck
-const starterNonce = nonceBase;
-const starterPack = A.pack(me, starterNonce);
-await program.methods
-  .buyStarter(new BN(starterNonce))
-  .accountsPartial({ buyer: me, config: A.config, catalog: A.catalog, pack: starterPack, stonkMint: mint, buyerToken: myAta, treasury, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId })
-  .rpc();
-step("bought starter deck (100 STONK)");
-const starterIds = (await program.account.pack.fetch(starterPack)).cards;
-const starterCards = await claimAll(me, null, starterPack, 35);
-const starterShown = await verifyCards(starterCards, starterIds, me);
-step("minted and verified 35 starter cards", { cards: starterShown });
+await retry(() => program.methods.buyStarter()
+  .accountsPartial({ buyer: me, config: A.config, catalog: A.catalog, player: A.player(me), stonkMint: mint, buyerToken: myAta, treasury, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId })
+  .rpc());
+let p1 = await program.account.player.fetch(A.player(me));
+for (const id of catalog.starter) {
+  if (count(p1, id) < count(p0, id) + 1) throw new Error(`starter card ${id} missing from inventory`);
+}
+if (p1.cardsOwned - p0.cardsOwned !== 35) throw new Error("starter did not add 35 cards");
+await step("bought starter deck (100 STONK), 35 cards in inventory", {
+  cards: catalog.starter.map((id) => `${catalog.cards[id].name} (${RARITY[catalog.cards[id].rarity]})`),
+});
 
 // ---- booster with the real ORAO VRF
 const vrf = new Orao(provider);
 const ns = await vrf.getNetworkState();
-const boosterNonce = nonceBase + 1;
-const boosterPack = A.pack(me, boosterNonce);
+const boosterPack = A.pack(me, nonceBase);
 const vrfRequest = randomnessAccountAddress(boosterPack.toBuffer());
-await program.methods
-  .buyPacks(new BN(boosterNonce), false)
+await retry(() => program.methods.buyPacks(new BN(nonceBase), false)
   .accountsPartial({
-    buyer: me, config: A.config, pack: boosterPack, stonkMint: mint, buyerToken: myAta, treasury,
+    buyer: me, config: A.config, player: A.player(me), pack: boosterPack, stonkMint: mint, buyerToken: myAta, treasury,
     vrfProgram: VRF_ID, vrfNetworkState: networkStateAccountAddress(), vrfTreasury: ns.config.treasury, vrfRequest,
     tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
-  })
-  .rpc();
-step("bought booster (20 STONK), VRF requested", { vrf_request: vrfRequest.toBase58() });
+  }).rpc());
+await step("bought booster (20 STONK), VRF requested");
 let revealed = false;
 for (let i = 0; i < 30 && !revealed; i++) {
   try {
-    await program.methods.reveal().accountsPartial({ pack: boosterPack, catalog: A.catalog, vrfRequest }).rpc();
+    await program.methods.reveal().accountsPartial({ pack: boosterPack, player: A.player(me), config: A.config, catalog: A.catalog, vrfRequest }).rpc();
     revealed = true;
   } catch (e) {
-    if (!String(e).includes("RandomnessNotReady")) throw e;
+    if (!/RandomnessNotReady|429|Too Many/.test(String(e))) throw e;
     await sleep(2000);
   }
 }
 if (!revealed) throw new Error("VRF did not fulfil within 60s");
 const boosterCards = (await program.account.pack.fetch(boosterPack)).cards;
-step("revealed booster", { card_ids: boosterCards });
-const boosterAssets = await claimAll(me, null, boosterPack, 6);
-const boosterShown = await verifyCards(boosterAssets, boosterCards, me);
 const r = boosterCards.map((id) => catalog.cards[id].rarity);
 if (!(r[0] === 0 && r[1] === 0 && r[2] === 0 && r[3] === 0 && r[4] === 1 && r[5] >= 1)) throw new Error("booster slot layout wrong: " + r);
-step("minted and verified 6 booster cards", { cards: boosterShown });
+const p2 = await program.account.player.fetch(A.player(me));
+if (p2.cardsOwned - p1.cardsOwned !== 6) throw new Error("booster did not add 6 cards");
+await retry(() => program.methods.closePack().accountsPartial({ owner: me, pack: boosterPack }).rpc());
+await step("revealed booster, 6 cards in inventory, pack closed (rent refunded)", {
+  cards: boosterCards.map((id) => `${catalog.cards[id].name} (${RARITY[catalog.cards[id].rarity]})`),
+});
 
-// ---- exchange: list a starter card, sell it to a second wallet
+// ---- second player: funds + account
 const buyer = Keypair.generate();
-await provider.sendAndConfirm(new Transaction().add(SystemProgram.transfer({ fromPubkey: me, toPubkey: buyer.publicKey, lamports: 0.1 * LAMPORTS_PER_SOL })));
+await provider.sendAndConfirm(new Transaction().add(SystemProgram.transfer({ fromPubkey: me, toPubkey: buyer.publicKey, lamports: 0.05 * LAMPORTS_PER_SOL })));
 const buyerAta = await getOrCreateAssociatedTokenAccount(connection, wallet, mint, buyer.publicKey);
 await transfer(connection, wallet, myAta, buyerAta.address, me, 500 * D);
-const card = starterCards[0];
-const price = new BN(100 * D);
-await program.methods
-  .listCard(price)
-  .accountsPartial({ seller: me, config: A.config, asset: card, collection: new PublicKey(dep.collection), listing: A.listing(card), coreProgram: CORE_PROGRAM_ID, systemProgram: SystemProgram.programId })
-  .rpc();
-step("listed card for 100 STONK", { asset: card.toBase58() });
-const sellerBefore = (await getAccount(connection, myAta)).amount;
-await program.methods
-  .buyListing(price)
-  .accountsPartial({
-    buyer: buyer.publicKey, config: A.config, listing: A.listing(card), seller: me, asset: card, collection: new PublicKey(dep.collection),
-    stonkMint: mint, buyerToken: buyerAta.address, sellerToken: myAta, treasury, coreProgram: CORE_PROGRAM_ID,
-    tokenProgram: TOKEN_PROGRAM_ID, associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
-  })
-  .signers([buyer])
-  .rpc();
-const sellerAfter = (await getAccount(connection, myAta)).amount;
-step("sold card", { seller_received: fmt(sellerAfter - sellerBefore) });
+await ensurePlayer(buyer, `tester_${String(nonceBase).slice(-8)}`);
+await step("second test player created and funded (0.05 SOL, 500 STONK)");
 
-// ---- live match: me vs buyer, server (admin on devnet) reports me as winner
+// ---- exchange: list one copy of a starter card, sell it
+const cardId = catalog.starter[0];
+const price = new BN(100 * D);
+await retry(() => program.methods.listCards(new BN(nonceBase), cardId, 1, price)
+  .accountsPartial({ seller: me, config: A.config, sellerPlayer: A.player(me), listing: A.listing(me, nonceBase), systemProgram: SystemProgram.programId })
+  .rpc());
+await step("listed 1 card for 100 STONK", { card: catalog.cards[cardId].name });
+const sellerBefore = (await getAccount(connection, myAta)).amount;
+await retry(() => program.methods.buyListing(1, price)
+  .accountsPartial({
+    buyer: buyer.publicKey, config: A.config, buyerPlayer: A.player(buyer.publicKey), listing: A.listing(me, nonceBase), seller: me,
+    stonkMint: mint, buyerToken: buyerAta.address, sellerToken: myAta, treasury,
+    tokenProgram: TOKEN_PROGRAM_ID, associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
+  }).signers([buyer]).rpc());
+const sellerAfter = (await getAccount(connection, myAta)).amount;
+const bp = await program.account.player.fetch(A.player(buyer.publicKey));
+if (bp.cards[cardId] !== 1) throw new Error("buyer did not receive the card");
+await step("sold card", { seller_received: fmt(sellerAfter - sellerBefore) });
+
+// ---- ranked match: admin vs buyer, server (admin on devnet) reports admin as winner
 const matchId = new BN(nonceBase);
 const game = A.match(matchId);
 const vault = A.vault(game);
-await program.methods
-  .createMatch(matchId, PublicKey.default)
-  .accountsPartial({ playerA: me, config: A.config, game, vault, stonkMint: mint, playerAToken: myAta, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId })
-  .rpc();
-await program.methods
-  .joinMatch()
-  .accountsPartial({ playerB: buyer.publicKey, config: A.config, game, vault, stonkMint: mint, playerBToken: buyerAta.address, tokenProgram: TOKEN_PROGRAM_ID })
-  .signers([buyer])
-  .rpc();
-step("match created and joined (25 STONK each)");
+await retry(() => program.methods.createMatch(matchId, PublicKey.default)
+  .accountsPartial({ playerA: me, config: A.config, playerAAccount: A.player(me), game, vault, stonkMint: mint, playerAToken: myAta, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId })
+  .rpc());
+await retry(() => program.methods.joinMatch()
+  .accountsPartial({ playerB: buyer.publicKey, playerBAccount: A.player(buyer.publicKey), config: A.config, game, vault, stonkMint: mint, playerBToken: buyerAta.address, tokenProgram: TOKEN_PROGRAM_ID })
+  .signers([buyer]).rpc());
 const beforeSettle = (await getAccount(connection, myAta)).amount;
-await program.methods
-  .settleMatch(0)
-  .accountsPartial({ settleAuthority: me, config: A.config, game, playerA: me, vault, stonkMint: mint, playerAToken: myAta, playerBToken: buyerAta.address, treasury, tokenProgram: TOKEN_PROGRAM_ID })
-  .rpc();
+await retry(() => program.methods.settleMatch(0)
+  .accountsPartial({
+    settleAuthority: me, config: A.config, game, playerA: me, playerAAccount: A.player(me), playerBAccount: A.player(buyer.publicKey),
+    vault, stonkMint: mint, playerAToken: myAta, playerBToken: buyerAta.address, treasury, tokenProgram: TOKEN_PROGRAM_ID,
+  }).rpc());
 const afterSettle = (await getAccount(connection, myAta)).amount;
-step("match settled", { winner_received: fmt(afterSettle - beforeSettle) });
+const pa = await program.account.player.fetch(A.player(me));
+const pb = await program.account.player.fetch(A.player(buyer.publicKey));
+if (pa.wins !== p0.wins + 1 || pb.losses !== 1) throw new Error("W-L-D not recorded");
+await step("ranked match settled", {
+  winner_received: fmt(afterSettle - beforeSettle),
+  admin_record: `${pa.wins}-${pa.losses}-${pa.draws}`,
+  opponent_record: `${pb.wins}-${pb.losses}-${pb.draws}`,
+});
 
 const cfg1 = await program.account.config.fetch(A.config);
 const supply1 = (await connection.getTokenSupply(mint)).value.amount;

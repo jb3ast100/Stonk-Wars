@@ -4,7 +4,6 @@
 //   2. creates the treasury token account
 //   3. initializes the program config (prices, fee splits, match settings)
 //   4. uploads the card catalog and starter deck from catalog.json
-//   5. creates the Metaplex Core collection
 // Writes the addresses to deployments/devnet.json.
 //
 //   KEYPAIR=path/to/admin.json node scripts/setup-devnet.mjs
@@ -18,7 +17,7 @@ import {
   getOrCreateAssociatedTokenAccount,
   mintTo,
 } from "@solana/spl-token";
-import { BN, CORE_PROGRAM_ID, addresses, contractsDir, readDeployment, setup, writeDeployment } from "./common.mjs";
+import { BN, addresses, contractsDir, readDeployment, setup, writeDeployment } from "./common.mjs";
 
 const DECIMALS = 6;
 const D = new BN(10).pow(new BN(DECIMALS));
@@ -117,24 +116,7 @@ const o = catalog.wild_odds_bps;
 await program.methods.setWildOdds([o.uncommon, o.rare, o.epic, o.legendary]).accountsPartial(edit).rpc();
 console.log("starter deck and wild odds set");
 
-// 5. collection
 let cfg = await program.account.config.fetch(A.config);
-if (cfg.collection.equals(PublicKey.default)) {
-  const col = Keypair.generate();
-  await program.methods
-    .createCollection("Stonk Wars Genesis", META_BASE + "collection.json")
-    .accountsPartial({
-      admin,
-      config: A.config,
-      collection: col.publicKey,
-      coreProgram: CORE_PROGRAM_ID,
-      systemProgram: SystemProgram.programId,
-    })
-    .signers([col])
-    .rpc();
-  console.log("created collection", col.publicKey.toBase58());
-  cfg = await program.account.config.fetch(A.config);
-}
 
 const out = {
   cluster: "devnet",
@@ -146,12 +128,9 @@ const out = {
   treasury: treasury.toBase58(),
   config: A.config.toBase58(),
   catalog: A.catalog.toBase58(),
-  collection: cfg.collection.toBase58(),
   admin: admin.toBase58(),
   settle_authority: cfg.settleAuthority.toBase58(),
   orao_vrf_program: "VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y",
-  core_program: CORE_PROGRAM_ID.toBase58(),
-  metadata_base_uri: META_BASE,
   updated_at: new Date().toISOString(),
 };
 writeDeployment(out);

@@ -1,8 +1,9 @@
 //! Stonk Wars on-chain economy.
 //!
-//! * Minting: starter decks, boosters and booster boxes paid in STONK. 50% of every payment is
-//!   burned and 50% goes to the treasury. Booster cards come from the ORAO VRF and are minted as
-//!   Metaplex Core NFTs.
+//! * Player accounts: username, ranked W-L-D record and card inventory in one PDA per wallet.
+//! * Packs: starter decks, boosters and booster boxes paid in STONK. 50% of every payment is
+//!   burned and 50% goes to the treasury. Booster cards come from the ORAO VRF and go straight
+//!   into the player's on-chain inventory (no per-card rent).
 //! * Exchange: list cards for STONK. 10% fee per sale (5% burned, 5% to the treasury).
 //! * Live PvP escrow: each player stakes 25 STONK, the winner gets 45, the house keeps 5.
 //! * `Config.total_burned` is the running total of STONK burned through the dApp.
@@ -49,13 +50,15 @@ pub mod stonk_wars {
     pub fn set_wild_odds(ctx: Context<EditCatalog>, odds: [u16; 4]) -> Result<()> {
         instructions::admin::set_wild_odds(ctx, odds)
     }
-    pub fn create_collection(ctx: Context<CreateCollection>, name: String, uri: String) -> Result<()> {
-        instructions::admin::create_collection(ctx, name, uri)
+
+    // ----- player accounts -----
+    pub fn create_player(ctx: Context<CreatePlayer>, username: String) -> Result<()> {
+        instructions::players::create_player(ctx, username)
     }
 
-    // ----- minting -----
-    pub fn buy_starter(ctx: Context<BuyStarter>, nonce: u64) -> Result<()> {
-        instructions::packs::buy_starter(ctx, nonce)
+    // ----- packs -----
+    pub fn buy_starter(ctx: Context<BuyStarter>) -> Result<()> {
+        instructions::packs::buy_starter(ctx)
     }
     pub fn buy_packs(ctx: Context<BuyPacks>, nonce: u64, is_box: bool) -> Result<()> {
         instructions::packs::buy_packs(ctx, nonce, is_box)
@@ -66,19 +69,19 @@ pub mod stonk_wars {
     pub fn reveal_test(ctx: Context<RevealTest>, randomness: [u8; 64]) -> Result<()> {
         instructions::packs::reveal_test(ctx, randomness)
     }
-    pub fn claim_cards<'info>(ctx: Context<'info, ClaimCards<'info>>, count: u16) -> Result<()> {
-        instructions::packs::claim_cards(ctx, count)
+    pub fn close_pack(ctx: Context<ClosePack>) -> Result<()> {
+        instructions::packs::close_pack(ctx)
     }
 
     // ----- exchange -----
-    pub fn list_card(ctx: Context<ListCard>, price: u64) -> Result<()> {
-        instructions::exchange::list_card(ctx, price)
+    pub fn list_cards(ctx: Context<ListCards>, nonce: u64, card_id: u16, quantity: u16, price: u64) -> Result<()> {
+        instructions::exchange::list_cards(ctx, nonce, card_id, quantity, price)
     }
     pub fn cancel_listing(ctx: Context<CancelListing>) -> Result<()> {
         instructions::exchange::cancel_listing(ctx)
     }
-    pub fn buy_listing(ctx: Context<BuyListing>, expected_price: u64) -> Result<()> {
-        instructions::exchange::buy_listing(ctx, expected_price)
+    pub fn buy_listing(ctx: Context<BuyListing>, quantity: u16, expected_price: u64) -> Result<()> {
+        instructions::exchange::buy_listing(ctx, quantity, expected_price)
     }
 
     // ----- live PvP escrow -----

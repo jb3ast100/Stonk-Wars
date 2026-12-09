@@ -2,11 +2,13 @@ pub mod admin;
 pub mod exchange;
 pub mod matches;
 pub mod packs;
+pub mod players;
 
 pub use admin::*;
 pub use exchange::*;
 pub use matches::*;
 pub use packs::*;
+pub use players::*;
 
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::{self, Burn, TransferChecked};
@@ -66,17 +68,3 @@ pub(crate) fn not_paused(cfg: &Config) -> Result<()> {
     Ok(())
 }
 
-/// Reads owner and collection straight from a Metaplex Core asset account:
-/// byte 0 = Key (1 = AssetV1), 1..33 = owner, 33 = update-authority tag (2 = Collection), 34..66 = collection.
-pub(crate) fn core_asset_owner_and_collection(asset: &AccountInfo) -> Result<(Pubkey, Option<Pubkey>)> {
-    require_keys_eq!(*asset.owner, mpl_core::ID, StonkError::NotStonkCard);
-    let data = asset.try_borrow_data()?;
-    require!(data.len() >= 66 && data[0] == 1, StonkError::NotStonkCard);
-    let owner = Pubkey::try_from(&data[1..33]).map_err(|_| error!(StonkError::NotStonkCard))?;
-    let collection = if data[33] == 2 {
-        Some(Pubkey::try_from(&data[34..66]).map_err(|_| error!(StonkError::NotStonkCard))?)
-    } else {
-        None
-    };
-    Ok((owner, collection))
-}

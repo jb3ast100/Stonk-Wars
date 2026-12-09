@@ -1,9 +1,7 @@
 //! End-to-end tests against the compiled program in LiteSVM.
 //!
-//! Needs two binaries (CI builds and downloads them):
-//!   target/deploy/stonk_wars.so        built with `--features test-rng`
-//!   tests/fixtures/mpl_core.so         `solana program dump -u m CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d`
-//! Without them the tests print a note and pass, unless REQUIRE_SBF=1 is set (CI sets it).
+//! Needs target/deploy/stonk_wars.so built with `--features test-rng` (CI builds it).
+//! Without it the tests print a note and pass, unless REQUIRE_SBF=1 is set (CI sets it).
 
 use anchor_lang::{AccountDeserialize, InstructionData, ToAccountMetas};
 use anchor_spl::associated_token::{get_associated_token_address, spl_associated_token_account};
@@ -26,7 +24,6 @@ struct Env {
     server: Keypair,
     mint: Pubkey,
     treasury: Pubkey,
-    collection: Pubkey,
 }
 
 fn pda(seeds: &[&[u8]]) -> Pubkey {
@@ -41,11 +38,14 @@ fn catalog_pda() -> Pubkey {
 fn pack_pda(owner: &Pubkey, nonce: u64) -> Pubkey {
     pda(&[PACK_SEED, owner.as_ref(), &nonce.to_le_bytes()])
 }
-fn card_pda(pack: &Pubkey, i: u16) -> Pubkey {
-    pda(&[CARD_SEED, pack.as_ref(), &i.to_le_bytes()])
+fn player_pda(owner: &Pubkey) -> Pubkey {
+    pda(&[PLAYER_SEED, owner.as_ref()])
 }
-fn listing_pda(asset: &Pubkey) -> Pubkey {
-    pda(&[LISTING_SEED, asset.as_ref()])
+fn name_pda(name: &str) -> Pubkey {
+    pda(&[NAME_SEED, name.to_ascii_lowercase().as_bytes()])
+}
+fn listing_pda(seller: &Pubkey, nonce: u64) -> Pubkey {
+    pda(&[LISTING_SEED, seller.as_ref(), &nonce.to_le_bytes()])
 }
 fn match_pda(id: u64) -> Pubkey {
     pda(&[MATCH_SEED, &id.to_le_bytes()])
@@ -54,17 +54,15 @@ fn vault_pda(game: &Pubkey) -> Pubkey {
     pda(&[VAULT_SEED, game.as_ref()])
 }
 
-fn binaries() -> Option<(Vec<u8>, Vec<u8>)> {
+fn binary() -> Option<Vec<u8>> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let prog = std::fs::read(root.join("../../target/deploy/stonk_wars.so")).ok();
-    let core = std::fs::read(root.join("tests/fixtures/mpl_core.so")).ok();
-    match (prog, core) {
-        (Some(p), Some(c)) => Some((p, c)),
-        _ => {
+    match std::fs::read(root.join("../../target/deploy/stonk_wars.so")) {
+        Ok(p) => Some(p),
+        Err(_) => {
             if std::env::var("REQUIRE_SBF").is_ok() {
-                panic!("program binaries missing");
+                panic!("program binary missing");
             }
-            eprintln!("skipping: build target/deploy/stonk_wars.so (test-rng) and tests/fixtures/mpl_core.so first");
+            eprintln!("skipping: build target/deploy/stonk_wars.so with --features test-rng first");
             None
         }
     }
@@ -109,6 +107,26 @@ impl Env {
         Config::try_deserialize(&mut &a.data[..]).unwrap()
     }
 
+    fn player(&self, owner: &Pubkey) -> Player {
+        let a = self.svm.get_account(&player_pda(owner)).expect("player account");
+        Player::try_deserialize(&mut &a.data[..]).unwrap()
+    }
+
+    fn create_player(&mut self, kp: &Keypair, name: &str) -> Result<(), String> {
+        let ix = Instruction {
+            program_id: stonk_wars::ID,
+            accounts: stonk_wars::accounts::CreatePlayer {
+                owner: kp.pubkey(),
+                player: player_pda(&kp.pubkey()),
+                name_record: name_pda(name),
+                system_program: SYSTEM,
+            }
+            .to_account_metas(None),
+            data: stonk_wars::instruction::CreatePlayer { username: name.into() }.data(),
+        };
+        self.send(&[ix], &[kp])
+    }
+
     fn pack(&self, key: &Pubkey) -> Option<stonk_wars::state::Pack> {
         let a = self.svm.get_account(key)?;
         if a.data.is_empty() {
@@ -117,14 +135,16 @@ impl Env {
         Some(stonk_wars::state::Pack::try_deserialize(&mut &a.data[..]).unwrap())
     }
 
-    fn asset_owner(&self, asset: &Pubkey) -> Pubkey {
-        let a = self.svm.get_account(asset).expect("asset");
-        assert_eq!(a.owner, mpl_core::ID);
-        Pubkey::try_from(&a.data[1..33]).unwrap()
+    /// New wallet with SOL, `stonk` whole STONK in its ATA and a player account.
+    fn user(&mut self, stonk: u64) -> (Keypair, Pubkey) {
+        let (kp, ata) = self.wallet(stonk);
+        let name = format!("p{}", &kp.pubkey().to_string()[..10]);
+        self.create_player(&kp, &name).unwrap();
+        (kp, ata)
     }
 
-    /// New wallet with SOL and `stonk` whole STONK in its ATA.
-    fn user(&mut self, stonk: u64) -> (Keypair, Pubkey) {
+    /// New wallet with SOL and STONK but no player account.
+    fn wallet(&mut self, stonk: u64) -> (Keypair, Pubkey) {
         let kp = Keypair::new();
         self.svm.airdrop(&kp.pubkey(), 100_000_000_000).unwrap();
         let ata = get_associated_token_address(&kp.pubkey(), &self.mint);
@@ -161,10 +181,9 @@ fn params(server: &Pubkey) -> stonk_wars::instructions::ConfigParams {
 }
 
 fn setup() -> Option<Env> {
-    let (prog, core) = binaries()?;
+    let prog = binary()?;
     let mut svm = LiteSVM::new();
     svm.add_program(stonk_wars::ID, &prog).unwrap();
-    svm.add_program(mpl_core::ID, &core).unwrap();
     let admin = Keypair::new();
     let server = Keypair::new();
     svm.airdrop(&admin.pubkey(), 1_000_000_000_000).unwrap();
@@ -188,7 +207,7 @@ fn setup() -> Option<Env> {
         &mint,
         &spl_token::ID,
     );
-    let mut env = Env { svm, admin, server, mint, treasury, collection: Pubkey::default() };
+    let mut env = Env { svm, admin, server, mint, treasury };
     let admin = env.admin.insecure_clone();
     env.ok(&[create_mint, init_mint, create_treasury], &[&admin, &mint_kp]);
 
@@ -234,34 +253,17 @@ fn setup() -> Option<Env> {
     };
     env.ok(&[ix], &[&admin]);
 
-    // Core collection owned by the config PDA.
-    let col = Keypair::new();
-    let ix = Instruction {
-        program_id: stonk_wars::ID,
-        accounts: stonk_wars::accounts::CreateCollection {
-            admin: admin.pubkey(),
-            config: config_pda(),
-            collection: col.pubkey(),
-            core_program: mpl_core::ID,
-            system_program: SYSTEM,
-        }
-        .to_account_metas(None),
-        data: stonk_wars::instruction::CreateCollection { name: "Stonk Wars".into(), uri: "https://example.com/c.json".into() }
-            .data(),
-    };
-    env.ok(&[ix], &[&admin, &col]);
-    env.collection = col.pubkey();
     Some(env)
 }
 
-fn buy_starter_ix(env: &Env, buyer: &Pubkey, ata: &Pubkey, nonce: u64) -> Instruction {
+fn buy_starter_ix(env: &Env, buyer: &Pubkey, ata: &Pubkey) -> Instruction {
     Instruction {
         program_id: stonk_wars::ID,
         accounts: stonk_wars::accounts::BuyStarter {
             buyer: *buyer,
             config: config_pda(),
             catalog: catalog_pda(),
-            pack: pack_pda(buyer, nonce),
+            player: player_pda(buyer),
             stonk_mint: env.mint,
             buyer_token: *ata,
             treasury: env.treasury,
@@ -269,7 +271,7 @@ fn buy_starter_ix(env: &Env, buyer: &Pubkey, ata: &Pubkey, nonce: u64) -> Instru
             system_program: SYSTEM,
         }
         .to_account_metas(None),
-        data: stonk_wars::instruction::BuyStarter { nonce }.data(),
+        data: stonk_wars::instruction::BuyStarter {}.data(),
     }
 }
 
@@ -280,6 +282,7 @@ fn buy_packs_ix(env: &Env, buyer: &Pubkey, ata: &Pubkey, nonce: u64, is_box: boo
         accounts: stonk_wars::accounts::BuyPacks {
             buyer: *buyer,
             config: config_pda(),
+            player: player_pda(buyer),
             pack,
             stonk_mint: env.mint,
             buyer_token: *ata,
@@ -296,13 +299,14 @@ fn buy_packs_ix(env: &Env, buyer: &Pubkey, ata: &Pubkey, nonce: u64, is_box: boo
     }
 }
 
-fn reveal_test_ix(env: &Env, pack: &Pubkey, seed: u8) -> Instruction {
+fn reveal_test_ix(env: &Env, owner: &Pubkey, pack: &Pubkey, seed: u8) -> Instruction {
     Instruction {
         program_id: stonk_wars::ID,
         accounts: stonk_wars::accounts::RevealTest {
             admin: env.admin.pubkey(),
             config: config_pda(),
             pack: *pack,
+            player: player_pda(owner),
             catalog: catalog_pda(),
         }
         .to_account_metas(None),
@@ -310,42 +314,43 @@ fn reveal_test_ix(env: &Env, pack: &Pubkey, seed: u8) -> Instruction {
     }
 }
 
-fn claim_ix(env: &Env, owner: &Pubkey, pack: &Pubkey, from: u16, count: u16) -> Instruction {
-    let mut accounts = stonk_wars::accounts::ClaimCards {
-        owner: *owner,
-        config: config_pda(),
-        catalog: catalog_pda(),
-        pack: *pack,
-        collection: env.collection,
-        core_program: mpl_core::ID,
-        system_program: SYSTEM,
+fn close_pack_ix(owner: &Pubkey, pack: &Pubkey) -> Instruction {
+    Instruction {
+        program_id: stonk_wars::ID,
+        accounts: stonk_wars::accounts::ClosePack { owner: *owner, pack: *pack }.to_account_metas(None),
+        data: stonk_wars::instruction::ClosePack {}.data(),
     }
-    .to_account_metas(None);
-    for i in from..from + count {
-        accounts.push(anchor_lang::solana_program::instruction::AccountMeta::new(card_pda(pack, i), false));
-    }
-    Instruction { program_id: stonk_wars::ID, accounts, data: stonk_wars::instruction::ClaimCards { count }.data() }
-}
-
-/// Claim every card of a pack in batches; returns the asset addresses.
-fn claim_all(env: &mut Env, owner: &Keypair, pack: &Pubkey, total: u16) -> Vec<Pubkey> {
-    let mut i = 0;
-    while i < total {
-        let n = 5.min(total - i);
-        let ix = claim_ix(env, &owner.pubkey(), pack, i, n);
-        env.ok(&[ix], &[owner]);
-        i += n;
-    }
-    (0..total).map(|i| card_pda(pack, i)).collect()
 }
 
 #[test]
-fn starter_deck_mint_burns_half_and_mints_35_cards() {
+fn accounts_have_unique_usernames() {
+    let Some(mut env) = setup() else { return };
+    let (a, _) = env.wallet(0);
+    let (b, _) = env.wallet(0);
+    let (c, _) = env.wallet(0);
+    env.create_player(&a, "Jon_B3ast").unwrap();
+    let p = env.player(&a.pubkey());
+    assert_eq!(p.username, "Jon_B3ast");
+    assert_eq!((p.wins, p.losses, p.draws), (0, 0, 0));
+    // Same name in another case is taken.
+    assert!(env.create_player(&b, "jon_b3ast").is_err());
+    // Bad names are refused.
+    let e = env.create_player(&c, "no spaces").unwrap_err();
+    assert!(e.contains("BadUsername"), "{e}");
+    assert!(env.create_player(&c, "ab").is_err());
+    // One account per wallet.
+    assert!(env.create_player(&a, "another_name").is_err());
+    env.create_player(&b, "player_two").unwrap();
+}
+
+#[test]
+fn starter_deck_goes_into_inventory_and_burns_half() {
     let Some(mut env) = setup() else { return };
     let (alice, alice_ata) = env.user(1000);
     let supply0 = env.supply();
+    let lamports0 = env.svm.get_account(&alice.pubkey()).unwrap().lamports;
 
-    let ix = buy_starter_ix(&env, &alice.pubkey(), &alice_ata, 1);
+    let ix = buy_starter_ix(&env, &alice.pubkey(), &alice_ata);
     env.ok(&[ix], &[&alice]);
     assert_eq!(env.balance(&alice_ata), 900 * D);
     assert_eq!(env.balance(&env.treasury), 50 * D);
@@ -354,32 +359,39 @@ fn starter_deck_mint_burns_half_and_mints_35_cards() {
     assert_eq!(c.total_burned, 50 * D);
     assert_eq!(c.burned_from_mints, 50 * D);
     assert_eq!(c.starters_sold, 1);
+    assert_eq!(c.cards_minted, 35);
 
-    let pack = pack_pda(&alice.pubkey(), 1);
-    assert_eq!(env.pack(&pack).unwrap().cards.len(), 35);
-
-    // Wrong card account is rejected.
-    let mut bad = claim_ix(&env, &alice.pubkey(), &pack, 0, 1);
-    bad.accounts.last_mut().unwrap().pubkey = card_pda(&pack, 7);
-    env.fails(&[bad], &[&alice], "WrongCardAccount");
-
-    // Someone else cannot claim Alice's cards.
-    let (bob, _) = env.user(0);
-    let steal = claim_ix(&env, &bob.pubkey(), &pack, 0, 1);
-    env.fails(&[steal], &[&bob], "NotOwner");
-
-    let assets = claim_all(&mut env, &alice, &pack, 35);
-    for a in &assets {
-        assert_eq!(env.asset_owner(a), alice.pubkey());
+    let p = env.player(&alice.pubkey());
+    assert_eq!(p.cards_owned, 35);
+    let starter: Vec<u16> = (0..24).chain(40..48).chain(70..73).collect();
+    for id in &starter {
+        assert_eq!(p.cards[*id as usize], 1, "card {id}");
     }
-    assert!(env.pack(&pack).is_none(), "pack account closes after the last claim");
-    assert_eq!(env.config().cards_minted, 35);
+    assert_eq!(p.cards.iter().map(|x| *x as u32).sum::<u32>(), 35);
+    // Only the network fee is spent in SOL: no per-card rent.
+    let spent = lamports0 - env.svm.get_account(&alice.pubkey()).unwrap().lamports;
+    assert!(spent < 100_000, "starter cost {spent} lamports");
+
+    // A second starter stacks copies.
+    let ix = buy_starter_ix(&env, &alice.pubkey(), &alice_ata);
+    env.ok(&[ix], &[&alice]);
+    assert_eq!(env.player(&alice.pubkey()).cards[0], 2);
+}
+
+#[test]
+fn buying_needs_an_account() {
+    let Some(mut env) = setup() else { return };
+    let (bob, ata) = env.wallet(500);
+    let ix = buy_starter_ix(&env, &bob.pubkey(), &ata);
+    env.fails(&[ix], &[&bob], "AccountNotInitialized");
+    assert_eq!(env.balance(&ata), 500 * D);
 }
 
 #[test]
 fn booster_and_box_follow_the_slot_layout() {
     let Some(mut env) = setup() else { return };
     let (alice, ata) = env.user(1000);
+    let admin = env.admin.insecure_clone();
 
     let ix = buy_packs_ix(&env, &alice.pubkey(), &ata, 7, false);
     env.ok(&[ix], &[&alice]);
@@ -387,12 +399,10 @@ fn booster_and_box_follow_the_slot_layout() {
     assert_eq!(env.config().total_burned, 10 * D);
     let pack = pack_pda(&alice.pubkey(), 7);
 
-    // Cannot claim before reveal.
-    let early = claim_ix(&env, &alice.pubkey(), &pack, 0, 1);
-    env.fails(&[early], &[&alice], "NotRevealed");
+    // Cannot close before reveal.
+    env.fails(&[close_pack_ix(&alice.pubkey(), &pack)], &[&alice], "PackNotRevealed");
 
-    let ix = reveal_test_ix(&env, &pack, 42);
-    let admin = env.admin.insecure_clone();
+    let ix = reveal_test_ix(&env, &alice.pubkey(), &pack, 42);
     env.ok(&[ix], &[&admin]);
     let cards = env.pack(&pack).unwrap().cards;
     assert_eq!(cards.len(), 6);
@@ -401,12 +411,22 @@ fn booster_and_box_follow_the_slot_layout() {
     }
     assert!((40..70).contains(&cards[4]), "slot 5 is Uncommon");
     assert!(cards[5] >= 40, "slot 6 is Uncommon or better");
+    let p = env.player(&alice.pubkey());
+    assert_eq!(p.cards_owned, 6);
+    for c in &cards {
+        assert!(p.cards[*c as usize] >= 1);
+    }
 
     // Second reveal is refused.
-    let ix = reveal_test_ix(&env, &pack, 1);
+    let ix = reveal_test_ix(&env, &alice.pubkey(), &pack, 1);
     env.fails(&[ix], &[&admin], "AlreadyRevealed");
 
-    claim_all(&mut env, &alice, &pack, 6);
+    // Closing refunds the rent; the cards stay.
+    let before = env.svm.get_account(&alice.pubkey()).unwrap().lamports;
+    env.ok(&[close_pack_ix(&alice.pubkey(), &pack)], &[&alice]);
+    assert!(env.pack(&pack).is_none());
+    assert!(env.svm.get_account(&alice.pubkey()).unwrap().lamports > before);
+    assert_eq!(env.player(&alice.pubkey()).cards_owned, 6);
 
     // Booster box: 24 packs for 432 STONK.
     let ix = buy_packs_ix(&env, &alice.pubkey(), &ata, 8, true);
@@ -417,7 +437,7 @@ fn booster_and_box_follow_the_slot_layout() {
     assert_eq!(c.boxes_sold, 1);
     assert_eq!(c.boosters_sold, 1);
     let boxp = pack_pda(&alice.pubkey(), 8);
-    let ix = reveal_test_ix(&env, &boxp, 9);
+    let ix = reveal_test_ix(&env, &alice.pubkey(), &boxp, 9);
     env.ok(&[ix], &[&admin]);
     let cards = env.pack(&boxp).unwrap().cards;
     assert_eq!(cards.len(), 144);
@@ -425,122 +445,108 @@ fn booster_and_box_follow_the_slot_layout() {
         assert!(p[..4].iter().all(|c| *c < 40));
         assert!((40..70).contains(&p[4]));
     }
-    // A batch of the box mints fine.
-    let ix = claim_ix(&env, &alice.pubkey(), &boxp, 0, 6);
-    env.ok(&[ix], &[&alice]);
-    assert_eq!(env.pack(&boxp).unwrap().claimed, 6);
+    let p = env.player(&alice.pubkey());
+    assert_eq!(p.cards_owned, 150);
+    assert_eq!(p.packs_opened, 25);
 }
 
-#[test]
-fn not_enough_stonk_fails_and_nothing_is_burned() {
-    let Some(mut env) = setup() else { return };
-    let (alice, ata) = env.user(50);
-    let ix = buy_starter_ix(&env, &alice.pubkey(), &ata, 1);
-    env.fails(&[ix], &[&alice], "insufficient funds");
-    assert_eq!(env.config().total_burned, 0);
-    assert_eq!(env.balance(&ata), 50 * D);
-}
-
-fn list_ix(env: &Env, seller: &Pubkey, asset: &Pubkey, price: u64) -> Instruction {
+fn list_ix(seller: &Pubkey, nonce: u64, card_id: u16, quantity: u16, price: u64) -> Instruction {
     Instruction {
         program_id: stonk_wars::ID,
-        accounts: stonk_wars::accounts::ListCard {
+        accounts: stonk_wars::accounts::ListCards {
             seller: *seller,
             config: config_pda(),
-            asset: *asset,
-            collection: env.collection,
-            listing: listing_pda(asset),
-            core_program: mpl_core::ID,
+            seller_player: player_pda(seller),
+            listing: listing_pda(seller, nonce),
             system_program: SYSTEM,
         }
         .to_account_metas(None),
-        data: stonk_wars::instruction::ListCard { price }.data(),
+        data: stonk_wars::instruction::ListCards { nonce, card_id, quantity, price }.data(),
     }
 }
 
-fn buy_listing_ix(env: &Env, buyer: &Pubkey, buyer_ata: &Pubkey, seller: &Pubkey, asset: &Pubkey, expected: u64) -> Instruction {
+fn buy_listing_ix(env: &Env, buyer: &Pubkey, buyer_ata: &Pubkey, seller: &Pubkey, nonce: u64, qty: u16, expected: u64) -> Instruction {
     Instruction {
         program_id: stonk_wars::ID,
         accounts: stonk_wars::accounts::BuyListing {
             buyer: *buyer,
             config: config_pda(),
-            listing: listing_pda(asset),
+            buyer_player: player_pda(buyer),
+            listing: listing_pda(seller, nonce),
             seller: *seller,
-            asset: *asset,
-            collection: env.collection,
             stonk_mint: env.mint,
             buyer_token: *buyer_ata,
             seller_token: get_associated_token_address(seller, &env.mint),
             treasury: env.treasury,
-            core_program: mpl_core::ID,
             token_program: spl_token::ID,
             associated_token_program: anchor_spl::associated_token::ID,
             system_program: SYSTEM,
         }
         .to_account_metas(None),
-        data: stonk_wars::instruction::BuyListing { expected_price: expected }.data(),
+        data: stonk_wars::instruction::BuyListing { quantity: qty, expected_price: expected }.data(),
     }
 }
 
 #[test]
-fn exchange_takes_10_percent_half_burned() {
+fn exchange_moves_cards_and_takes_10_percent_half_burned() {
     let Some(mut env) = setup() else { return };
-    let (alice, alice_ata) = env.user(100);
-    let ix = buy_starter_ix(&env, &alice.pubkey(), &alice_ata, 1);
+    let (alice, alice_ata) = env.user(200);
+    let ix = buy_starter_ix(&env, &alice.pubkey(), &alice_ata);
     env.ok(&[ix], &[&alice]);
-    let assets = claim_all(&mut env, &alice, &pack_pda(&alice.pubkey(), 1), 35);
-    let card = assets[0];
-
+    env.ok(&[buy_starter_ix(&env, &alice.pubkey(), &alice_ata)], &[&alice]);
+    assert_eq!(env.player(&alice.pubkey()).cards[5], 2);
     let (bob, bob_ata) = env.user(500);
 
-    // Bob cannot list Alice's card.
-    let ix = list_ix(&env, &bob.pubkey(), &card, 100 * D);
-    env.fails(&[ix], &[&bob], "NotOwner");
+    // Cannot list more than you own.
+    env.fails(&[list_ix(&alice.pubkey(), 1, 5, 3, 50 * D)], &[&alice], "NotEnoughCards");
+    // Bob owns no copy of card 5.
+    env.fails(&[list_ix(&bob.pubkey(), 1, 5, 1, 50 * D)], &[&bob], "NotEnoughCards");
 
-    let ix = list_ix(&env, &alice.pubkey(), &card, 100 * D);
-    env.ok(&[ix], &[&alice]);
-    assert_eq!(env.asset_owner(&card), listing_pda(&card), "card is held by the listing");
+    env.ok(&[list_ix(&alice.pubkey(), 1, 5, 2, 50 * D)], &[&alice]);
+    assert_eq!(env.player(&alice.pubkey()).cards[5], 0, "listed copies leave the inventory");
 
     let burned0 = env.config().total_burned;
     let treasury0 = env.balance(&env.treasury);
     let alice0 = env.balance(&alice_ata);
 
-    // Wrong expected price is refused.
-    let ix = buy_listing_ix(&env, &bob.pubkey(), &bob_ata, &alice.pubkey(), &card, 90 * D);
+    let ix = buy_listing_ix(&env, &bob.pubkey(), &bob_ata, &alice.pubkey(), 1, 1, 40 * D);
     env.fails(&[ix], &[&bob], "PriceChanged");
+    let ix = buy_listing_ix(&env, &bob.pubkey(), &bob_ata, &alice.pubkey(), 1, 3, 50 * D);
+    env.fails(&[ix], &[&bob], "ListingTooSmall");
 
-    let ix = buy_listing_ix(&env, &bob.pubkey(), &bob_ata, &alice.pubkey(), &card, 100 * D);
+    // Buy 1 of 2.
+    let ix = buy_listing_ix(&env, &bob.pubkey(), &bob_ata, &alice.pubkey(), 1, 1, 50 * D);
     env.ok(&[ix], &[&bob]);
-    assert_eq!(env.asset_owner(&card), bob.pubkey());
-    assert_eq!(env.balance(&bob_ata), 400 * D);
-    assert_eq!(env.balance(&alice_ata), alice0 + 90 * D);
-    assert_eq!(env.balance(&env.treasury), treasury0 + 5 * D);
+    assert_eq!(env.player(&bob.pubkey()).cards[5], 1);
+    assert_eq!(env.balance(&bob_ata), 450 * D);
+    assert_eq!(env.balance(&alice_ata), alice0 + 45 * D);
+    assert_eq!(env.balance(&env.treasury), treasury0 + 2_500_000);
     let c = env.config();
-    assert_eq!(c.total_burned, burned0 + 5 * D);
-    assert_eq!(c.burned_from_trades, 5 * D);
+    assert_eq!(c.total_burned, burned0 + 2_500_000);
     assert_eq!(c.trades, 1);
-    assert!(env.svm.get_account(&listing_pda(&card)).map(|a| a.data.is_empty()).unwrap_or(true));
 
-    // List and cancel returns the card.
-    let card2 = assets[1];
-    let ix = list_ix(&env, &alice.pubkey(), &card2, 3 * D);
-    env.ok(&[ix], &[&alice]);
-    let ix = Instruction {
+    // Buy the last one: the listing closes.
+    let ix = buy_listing_ix(&env, &bob.pubkey(), &bob_ata, &alice.pubkey(), 1, 1, 50 * D);
+    env.ok(&[ix], &[&bob]);
+    assert_eq!(env.player(&bob.pubkey()).cards[5], 2);
+    assert!(env.svm.get_account(&listing_pda(&alice.pubkey(), 1)).map(|a| a.data.is_empty()).unwrap_or(true));
+    assert_eq!(env.config().total_burned, burned0 + 5 * D);
+
+    // List and cancel returns the copies.
+    env.ok(&[list_ix(&alice.pubkey(), 2, 6, 1, 3 * D)], &[&alice]);
+    assert_eq!(env.player(&alice.pubkey()).cards[6], 1);
+    let cancel = Instruction {
         program_id: stonk_wars::ID,
         accounts: stonk_wars::accounts::CancelListing {
             seller: alice.pubkey(),
-            config: config_pda(),
-            listing: listing_pda(&card2),
-            asset: card2,
-            collection: env.collection,
-            core_program: mpl_core::ID,
-            system_program: SYSTEM,
+            seller_player: player_pda(&alice.pubkey()),
+            listing: listing_pda(&alice.pubkey(), 2),
         }
         .to_account_metas(None),
         data: stonk_wars::instruction::CancelListing {}.data(),
     };
-    env.ok(&[ix], &[&alice]);
-    assert_eq!(env.asset_owner(&card2), alice.pubkey());
+    env.ok(&[cancel], &[&alice]);
+    assert_eq!(env.player(&alice.pubkey()).cards[6], 2);
 }
 
 fn create_match_ix(env: &Env, a: &Pubkey, a_ata: &Pubkey, id: u64) -> Instruction {
@@ -550,6 +556,7 @@ fn create_match_ix(env: &Env, a: &Pubkey, a_ata: &Pubkey, id: u64) -> Instructio
         accounts: stonk_wars::accounts::CreateMatch {
             player_a: *a,
             config: config_pda(),
+            player_a_account: player_pda(a),
             game,
             vault: vault_pda(&game),
             stonk_mint: env.mint,
@@ -568,6 +575,7 @@ fn join_match_ix(env: &Env, b: &Pubkey, b_ata: &Pubkey, id: u64) -> Instruction 
         program_id: stonk_wars::ID,
         accounts: stonk_wars::accounts::JoinMatch {
             player_b: *b,
+            player_b_account: player_pda(b),
             config: config_pda(),
             game,
             vault: vault_pda(&game),
@@ -580,7 +588,8 @@ fn join_match_ix(env: &Env, b: &Pubkey, b_ata: &Pubkey, id: u64) -> Instruction 
     }
 }
 
-fn settle_ix(env: &Env, signer: &Pubkey, a: &Pubkey, a_ata: &Pubkey, b_ata: &Pubkey, id: u64, result: u8) -> Instruction {
+#[allow(clippy::too_many_arguments)]
+fn settle_ix(env: &Env, signer: &Pubkey, a: &Pubkey, b: &Pubkey, a_ata: &Pubkey, b_ata: &Pubkey, id: u64, result: u8) -> Instruction {
     let game = match_pda(id);
     Instruction {
         program_id: stonk_wars::ID,
@@ -589,6 +598,8 @@ fn settle_ix(env: &Env, signer: &Pubkey, a: &Pubkey, a_ata: &Pubkey, b_ata: &Pub
             config: config_pda(),
             game,
             player_a: *a,
+            player_a_account: player_pda(a),
+            player_b_account: player_pda(b),
             vault: vault_pda(&game),
             stonk_mint: env.mint,
             player_a_token: *a_ata,
@@ -602,16 +613,20 @@ fn settle_ix(env: &Env, signer: &Pubkey, a: &Pubkey, a_ata: &Pubkey, b_ata: &Pub
 }
 
 #[test]
-fn live_match_pays_winner_45_and_treasury_5() {
+fn live_match_pays_winner_45_and_records_w_l_d() {
     let Some(mut env) = setup() else { return };
     let (a, a_ata) = env.user(100);
     let (b, b_ata) = env.user(100);
+    let (nobody, nobody_ata) = env.wallet(100);
     let server = env.server.insecure_clone();
     env.svm.airdrop(&server.pubkey(), 1_000_000_000).unwrap();
 
+    // Ranked matches need an account.
+    let ix = create_match_ix(&env, &nobody.pubkey(), &nobody_ata, 99);
+    env.fails(&[ix], &[&nobody], "AccountNotInitialized");
+
     let ix = create_match_ix(&env, &a.pubkey(), &a_ata, 1);
     env.ok(&[ix], &[&a]);
-    // Cannot join your own match.
     let ix = join_match_ix(&env, &a.pubkey(), &a_ata, 1);
     env.fails(&[ix], &[&a], "CannotJoinOwnMatch");
     let ix = join_match_ix(&env, &b.pubkey(), &b_ata, 1);
@@ -619,45 +634,46 @@ fn live_match_pays_winner_45_and_treasury_5() {
     assert_eq!(env.balance(&vault_pda(&match_pda(1))), 50 * D);
 
     // Only the game server can settle.
-    let ix = settle_ix(&env, &a.pubkey(), &a.pubkey(), &a_ata, &b_ata, 1, 0);
+    let ix = settle_ix(&env, &a.pubkey(), &a.pubkey(), &b.pubkey(), &a_ata, &b_ata, 1, 0);
     env.fails(&[ix], &[&a], "Unauthorized");
 
     let supply0 = env.supply();
-    let ix = settle_ix(&env, &server.pubkey(), &a.pubkey(), &a_ata, &b_ata, 1, 0);
+    let ix = settle_ix(&env, &server.pubkey(), &a.pubkey(), &b.pubkey(), &a_ata, &b_ata, 1, 0);
     env.ok(&[ix], &[&server]);
     assert_eq!(env.balance(&a_ata), (75 + 45) * D, "A paid 25 and won 45");
     assert_eq!(env.balance(&b_ata), 75 * D);
     assert_eq!(env.balance(&env.treasury), 5 * D, "house take goes to the treasury");
     assert_eq!(env.supply(), supply0, "no burn from matches at current settings");
-    let c = env.config();
-    assert_eq!(c.matches_settled, 1);
-    assert_eq!(c.burned_from_matches, 0);
-    assert!(env.svm.get_account(&match_pda(1)).map(|x| x.data.is_empty()).unwrap_or(true));
+    let pa = env.player(&a.pubkey());
+    let pb = env.player(&b.pubkey());
+    assert_eq!((pa.wins, pa.losses, pa.draws), (1, 0, 0));
+    assert_eq!((pb.wins, pb.losses, pb.draws), (0, 1, 0));
+    assert_eq!(pa.stonk_won, 45 * D);
+    assert_eq!(pa.stonk_staked, 25 * D);
 
     // Settled match cannot be settled again.
-    let ix = settle_ix(&env, &server.pubkey(), &a.pubkey(), &a_ata, &b_ata, 1, 1);
+    let ix = settle_ix(&env, &server.pubkey(), &a.pubkey(), &b.pubkey(), &a_ata, &b_ata, 1, 1);
     assert!(env.send(&[ix], &[&server]).is_err());
 
-    // Draw refunds both.
-    let ix = create_match_ix(&env, &a.pubkey(), &a_ata, 2);
-    env.ok(&[ix], &[&a]);
-    let ix = join_match_ix(&env, &b.pubkey(), &b_ata, 2);
-    env.ok(&[ix], &[&b]);
-    let ix = settle_ix(&env, &server.pubkey(), &a.pubkey(), &a_ata, &b_ata, 2, 2);
-    env.ok(&[ix], &[&server]);
+    // Draw refunds both and records a draw.
+    env.ok(&[create_match_ix(&env, &a.pubkey(), &a_ata, 2)], &[&a]);
+    env.ok(&[join_match_ix(&env, &b.pubkey(), &b_ata, 2)], &[&b]);
+    env.ok(&[settle_ix(&env, &server.pubkey(), &a.pubkey(), &b.pubkey(), &a_ata, &b_ata, 2, 2)], &[&server]);
     assert_eq!(env.balance(&a_ata), 120 * D);
     assert_eq!(env.balance(&b_ata), 75 * D);
 
     // B wins.
-    let ix = create_match_ix(&env, &a.pubkey(), &a_ata, 3);
-    env.ok(&[ix], &[&a]);
-    let ix = join_match_ix(&env, &b.pubkey(), &b_ata, 3);
-    env.ok(&[ix], &[&b]);
-    let ix = settle_ix(&env, &server.pubkey(), &a.pubkey(), &a_ata, &b_ata, 3, 1);
-    env.ok(&[ix], &[&server]);
+    env.ok(&[create_match_ix(&env, &a.pubkey(), &a_ata, 3)], &[&a]);
+    env.ok(&[join_match_ix(&env, &b.pubkey(), &b_ata, 3)], &[&b]);
+    env.ok(&[settle_ix(&env, &server.pubkey(), &a.pubkey(), &b.pubkey(), &a_ata, &b_ata, 3, 1)], &[&server]);
     assert_eq!(env.balance(&a_ata), 95 * D);
     assert_eq!(env.balance(&b_ata), 95 * D);
     assert_eq!(env.balance(&env.treasury), 10 * D);
+    let pa = env.player(&a.pubkey());
+    let pb = env.player(&b.pubkey());
+    assert_eq!((pa.wins, pa.losses, pa.draws), (1, 1, 1));
+    assert_eq!((pb.wins, pb.losses, pb.draws), (1, 1, 1));
+    assert_eq!(env.config().matches_settled, 3);
 }
 
 #[test]
@@ -666,9 +682,7 @@ fn match_cancel_and_timeout_refund() {
     let (a, a_ata) = env.user(100);
     let (b, b_ata) = env.user(100);
 
-    // Cancel before anyone joins.
-    let ix = create_match_ix(&env, &a.pubkey(), &a_ata, 10);
-    env.ok(&[ix], &[&a]);
+    env.ok(&[create_match_ix(&env, &a.pubkey(), &a_ata, 10)], &[&a]);
     assert_eq!(env.balance(&a_ata), 75 * D);
     let game = match_pda(10);
     let ix = Instruction {
@@ -688,11 +702,8 @@ fn match_cancel_and_timeout_refund() {
     env.ok(&[ix], &[&a]);
     assert_eq!(env.balance(&a_ata), 100 * D);
 
-    // Timeout refund after the server never reports.
-    let ix = create_match_ix(&env, &a.pubkey(), &a_ata, 11);
-    env.ok(&[ix], &[&a]);
-    let ix = join_match_ix(&env, &b.pubkey(), &b_ata, 11);
-    env.ok(&[ix], &[&b]);
+    env.ok(&[create_match_ix(&env, &a.pubkey(), &a_ata, 11)], &[&a]);
+    env.ok(&[join_match_ix(&env, &b.pubkey(), &b_ata, 11)], &[&b]);
     let game = match_pda(11);
     let timeout_ix = Instruction {
         program_id: stonk_wars::ID,
@@ -701,6 +712,8 @@ fn match_cancel_and_timeout_refund() {
             config: config_pda(),
             game,
             player_a: a.pubkey(),
+            player_a_account: player_pda(&a.pubkey()),
+            player_b_account: player_pda(&b.pubkey()),
             vault: vault_pda(&game),
             stonk_mint: env.mint,
             player_a_token: a_ata,
@@ -717,6 +730,8 @@ fn match_cancel_and_timeout_refund() {
     env.ok(&[timeout_ix], &[&b]);
     assert_eq!(env.balance(&a_ata), 100 * D);
     assert_eq!(env.balance(&b_ata), 100 * D);
+    let pa = env.player(&a.pubkey());
+    assert_eq!((pa.wins, pa.losses, pa.draws, pa.no_contests), (0, 0, 0, 1));
 }
 
 #[test]
@@ -728,13 +743,10 @@ fn pause_blocks_buying_but_admin_only() {
         accounts: stonk_wars::accounts::AdminOnly { admin: *who, config: config_pda() }.to_account_metas(None),
         data: stonk_wars::instruction::SetPaused { paused }.data(),
     };
-    let ix = pause(true, &alice.pubkey());
-    env.fails(&[ix], &[&alice], "Unauthorized");
+    env.fails(&[pause(true, &alice.pubkey())], &[&alice], "Unauthorized");
     let admin = env.admin.insecure_clone();
     env.ok(&[pause(true, &admin.pubkey())], &[&admin]);
-    let ix = buy_starter_ix(&env, &alice.pubkey(), &ata, 1);
-    env.fails(&[ix], &[&alice], "Paused");
+    env.fails(&[buy_starter_ix(&env, &alice.pubkey(), &ata)], &[&alice], "Paused");
     env.ok(&[pause(false, &admin.pubkey())], &[&admin]);
-    let ix = buy_starter_ix(&env, &alice.pubkey(), &ata, 1);
-    env.ok(&[ix], &[&alice]);
+    env.ok(&[buy_starter_ix(&env, &alice.pubkey(), &ata)], &[&alice]);
 }

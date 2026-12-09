@@ -59,9 +59,6 @@ jobs:
           mkdir -p /tmp/ci
           anchor build --no-idl -- --features test-rng 2>&1 | tee /tmp/ci/build-test.log
 
-      - name: Fetch Metaplex Core program from mainnet
-        run: solana program dump -u m CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d programs/stonk_wars/tests/fixtures/mpl_core.so
-
       - name: Test
         run: |
           set -o pipefail

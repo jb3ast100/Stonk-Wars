@@ -3,7 +3,8 @@ use anchor_lang::prelude::*;
 pub const CONFIG_SEED: &[u8] = b"config";
 pub const CATALOG_SEED: &[u8] = b"catalog";
 pub const PACK_SEED: &[u8] = b"pack";
-pub const CARD_SEED: &[u8] = b"card";
+pub const PLAYER_SEED: &[u8] = b"player";
+pub const NAME_SEED: &[u8] = b"name";
 pub const LISTING_SEED: &[u8] = b"listing";
 pub const MATCH_SEED: &[u8] = b"match";
 pub const VAULT_SEED: &[u8] = b"vault";
@@ -16,6 +17,8 @@ pub const STARTER_SIZE: usize = 35;
 pub const CARDS_PER_PACK: usize = 6;
 pub const MAX_BOX_PACKS: u8 = 24;
 pub const MAX_PACK_CARDS: usize = CARDS_PER_PACK * MAX_BOX_PACKS as usize;
+pub const MIN_USERNAME: usize = 3;
+pub const MAX_USERNAME: usize = 20;
 
 /// Rarity codes, stored on-chain and written into each card's Attributes plugin.
 pub const COMMON: u8 = 0;
@@ -160,7 +163,9 @@ pub const PACK_STARTER: u8 = 0;
 pub const PACK_BOOSTER: u8 = 1;
 pub const PACK_BOX: u8 = 2;
 
-/// A purchase that has been paid for. Cards are fixed at reveal and then minted in batches.
+/// A booster or box waiting for (or just past) its VRF reveal. On reveal the cards go straight into
+/// the owner's Player inventory and stay listed here so the site can show what was pulled.
+/// The owner closes it with `close_pack` (refunds the rent), or it is closed automatically by their next purchase.
 #[account]
 pub struct Pack {
     pub owner: Pubkey,
@@ -169,30 +174,94 @@ pub struct Pack {
     /// Seed of the ORAO VRF request (the pack's own address).
     pub vrf_seed: [u8; 32],
     pub revealed: bool,
-    /// Number of 6-card packs inside (1 for a booster, box_packs for a box, 0 for a starter).
+    /// Number of 6-card packs inside (1 for a booster, box_packs for a box).
     pub pack_count: u8,
     pub cards: Vec<u16>,
-    pub claimed: u16,
     pub created_at: i64,
     pub bump: u8,
 }
 
 impl Pack {
-    pub const SPACE: usize = 8 + 32 + 1 + 8 + 32 + 1 + 1 + 4 + MAX_PACK_CARDS * 2 + 2 + 8 + 1 + 16;
+    pub fn space(pack_count: u8) -> usize {
+        8 + 32 + 1 + 8 + 32 + 1 + 1 + 4 + pack_count as usize * CARDS_PER_PACK * 2 + 8 + 1
+    }
 }
 
-/// An exchange listing. The card is held by this account until sold or cancelled.
+/// A player's account: username, ranked record and card inventory. PDA ["player", wallet].
+/// Fixed-size fields come first so the website can read them at fixed offsets; `username` is last.
+#[account]
+pub struct Player {
+    pub owner: Pubkey,
+    pub created_at: i64,
+    pub wins: u32,
+    pub losses: u32,
+    pub draws: u32,
+    /// Matches refunded by timeout (no result reported).
+    pub no_contests: u32,
+    pub stonk_staked: u64,
+    pub stonk_won: u64,
+    pub packs_opened: u32,
+    pub cards_owned: u32,
+    /// How many copies of each card id this player holds (not counting cards on the exchange).
+    pub cards: [u16; MAX_CARDS],
+    pub bump: u8,
+    pub username: String,
+}
+
+impl Player {
+    pub const SPACE: usize = 8 + 32 + 8 + 4 * 4 + 8 * 2 + 4 + 4 + 2 * MAX_CARDS + 1 + 4 + MAX_USERNAME;
+
+    pub fn add_cards(&mut self, ids: &[u16]) -> Result<()> {
+        for id in ids {
+            let slot = self.cards.get_mut(*id as usize).ok_or(error!(crate::errors::StonkError::UnknownCard))?;
+            *slot = slot.checked_add(1).ok_or(error!(crate::errors::StonkError::MathOverflow))?;
+        }
+        self.cards_owned = self.cards_owned.saturating_add(ids.len() as u32);
+        Ok(())
+    }
+
+    pub fn add_card(&mut self, id: u16, qty: u16) -> Result<()> {
+        let slot = self.cards.get_mut(id as usize).ok_or(error!(crate::errors::StonkError::UnknownCard))?;
+        *slot = slot.checked_add(qty).ok_or(error!(crate::errors::StonkError::MathOverflow))?;
+        self.cards_owned = self.cards_owned.saturating_add(qty as u32);
+        Ok(())
+    }
+
+    pub fn remove_card(&mut self, id: u16, qty: u16) -> Result<()> {
+        let slot = self.cards.get_mut(id as usize).ok_or(error!(crate::errors::StonkError::UnknownCard))?;
+        *slot = slot.checked_sub(qty).ok_or(error!(crate::errors::StonkError::NotEnoughCards))?;
+        self.cards_owned = self.cards_owned.saturating_sub(qty as u32);
+        Ok(())
+    }
+}
+
+/// Reserves a username (lowercased). PDA ["name", lowercase username].
+#[account]
+pub struct NameRecord {
+    pub owner: Pubkey,
+    pub bump: u8,
+}
+
+impl NameRecord {
+    pub const SPACE: usize = 8 + 32 + 1;
+}
+
+/// An exchange listing: `quantity` copies of one card at `price` STONK each.
+/// The cards are taken out of the seller's inventory while listed. PDA ["listing", seller, nonce u64 LE].
 #[account]
 pub struct Listing {
     pub seller: Pubkey,
-    pub asset: Pubkey,
+    pub card_id: u16,
+    pub quantity: u16,
+    /// Price per card, raw STONK units.
     pub price: u64,
+    pub nonce: u64,
     pub created_at: i64,
     pub bump: u8,
 }
 
 impl Listing {
-    pub const SPACE: usize = 8 + 32 + 32 + 8 + 8 + 1 + 16;
+    pub const SPACE: usize = 8 + 32 + 2 + 2 + 8 + 8 + 8 + 1;
 }
 
 pub const MATCH_OPEN: u8 = 0;
@@ -226,6 +295,24 @@ impl Match {
 /// Byte offset of `Config.total_burned` in the account data (8-byte discriminator included).
 /// The website reads the burn counter from this offset without an Anchor client.
 pub const TOTAL_BURNED_OFFSET: usize = 221;
+
+/// Byte offsets inside a Player account (8-byte discriminator included), for the website.
+pub mod player_offsets {
+    pub const OWNER: usize = 8;
+    pub const CREATED_AT: usize = 40;
+    pub const WINS: usize = 48;
+    pub const LOSSES: usize = 52;
+    pub const DRAWS: usize = 56;
+    pub const NO_CONTESTS: usize = 60;
+    pub const STONK_STAKED: usize = 64;
+    pub const STONK_WON: usize = 72;
+    pub const PACKS_OPENED: usize = 80;
+    pub const CARDS_OWNED: usize = 84;
+    /// 200 x u16 LE: copies owned of card id 0..199.
+    pub const CARDS: usize = 88;
+    pub const USERNAME_LEN: usize = 489;
+    pub const USERNAME: usize = 493;
+}
 
 #[cfg(test)]
 mod tests {
@@ -276,5 +363,47 @@ mod tests {
         assert_eq!(read(TOTAL_BURNED_OFFSET + 24), 0xB3);
         assert_eq!(read(TOTAL_BURNED_OFFSET + 32), 0xC1);
         assert!(buf.len() <= Config::SPACE);
+    }
+
+    #[test]
+    fn player_offsets_are_stable() {
+        use super::player_offsets as o;
+        let mut cards = [0u16; MAX_CARDS];
+        cards[0] = 0x0102;
+        cards[199] = 0x0304;
+        let p = Player {
+            owner: Pubkey::new_from_array([7; 32]),
+            created_at: 11,
+            wins: 21,
+            losses: 22,
+            draws: 23,
+            no_contests: 24,
+            stonk_staked: 31,
+            stonk_won: 32,
+            packs_opened: 41,
+            cards_owned: 42,
+            cards,
+            bump: 254,
+            username: "jon".into(),
+        };
+        let mut b = Vec::new();
+        anchor_lang::AccountSerialize::try_serialize(&p, &mut b).unwrap();
+        let u32at = |i: usize| u32::from_le_bytes(b[i..i + 4].try_into().unwrap());
+        let u64at = |i: usize| u64::from_le_bytes(b[i..i + 8].try_into().unwrap());
+        assert_eq!(&b[o::OWNER..o::OWNER + 32], &[7u8; 32]);
+        assert_eq!(u64at(o::CREATED_AT), 11);
+        assert_eq!(u32at(o::WINS), 21);
+        assert_eq!(u32at(o::LOSSES), 22);
+        assert_eq!(u32at(o::DRAWS), 23);
+        assert_eq!(u32at(o::NO_CONTESTS), 24);
+        assert_eq!(u64at(o::STONK_STAKED), 31);
+        assert_eq!(u64at(o::STONK_WON), 32);
+        assert_eq!(u32at(o::PACKS_OPENED), 41);
+        assert_eq!(u32at(o::CARDS_OWNED), 42);
+        assert_eq!(u16::from_le_bytes([b[o::CARDS], b[o::CARDS + 1]]), 0x0102);
+        assert_eq!(u16::from_le_bytes([b[o::CARDS + 398], b[o::CARDS + 399]]), 0x0304);
+        assert_eq!(u32at(o::USERNAME_LEN), 3);
+        assert_eq!(&b[o::USERNAME..o::USERNAME + 3], b"jon");
+        assert!(b.len() + MAX_USERNAME - 3 <= Player::SPACE);
     }
 }

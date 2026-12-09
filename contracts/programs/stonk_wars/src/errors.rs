@@ -72,6 +72,16 @@ pub enum StonkError {
     NotAPlayer,
     #[msg("Only the admin can do that")]
     Unauthorized,
+    #[msg("Usernames are 3 to 20 characters: letters, numbers and underscore")]
+    BadUsername,
+    #[msg("You don't have enough copies of that card")]
+    NotEnoughCards,
+    #[msg("Quantity must be at least 1")]
+    ZeroQuantity,
+    #[msg("Not enough cards left in this listing")]
+    ListingTooSmall,
+    #[msg("This pack still has a reveal pending")]
+    PackNotRevealed,
     #[msg("Test randomness is only available in test builds")]
     TestRngDisabled,
 }

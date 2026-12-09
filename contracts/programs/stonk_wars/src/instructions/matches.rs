@@ -15,6 +15,9 @@ pub struct CreateMatch<'info> {
     pub player_a: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Box<Account<'info, Config>>,
+    /// Must exist: ranked matches need an account.
+    #[account(seeds = [PLAYER_SEED, player_a.key().as_ref()], bump = player_a_account.bump)]
+    pub player_a_account: Box<Account<'info, Player>>,
     #[account(
         init, payer = player_a, space = Match::SPACE,
         seeds = [MATCH_SEED, &match_id.to_le_bytes()], bump
@@ -78,6 +81,8 @@ pub fn create_match(mut ctx: Context<CreateMatch>, match_id: u64, invited: Pubke
 #[derive(Accounts)]
 pub struct JoinMatch<'info> {
     pub player_b: Signer<'info>,
+    #[account(seeds = [PLAYER_SEED, player_b.key().as_ref()], bump = player_b_account.bump)]
+    pub player_b_account: Box<Account<'info, Player>>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Box<Account<'info, Config>>,
     #[account(
@@ -203,6 +208,10 @@ pub struct SettleMatch<'info> {
     /// CHECK: must be game.player_a; gets the account rent back.
     #[account(mut, address = game.player_a @ StonkError::AccountMismatch)]
     pub player_a: UncheckedAccount<'info>,
+    #[account(mut, seeds = [PLAYER_SEED, game.player_a.as_ref()], bump = player_a_account.bump)]
+    pub player_a_account: Box<Account<'info, Player>>,
+    #[account(mut, seeds = [PLAYER_SEED, game.player_b.as_ref()], bump = player_b_account.bump)]
+    pub player_b_account: Box<Account<'info, Player>>,
     #[account(mut, seeds = [VAULT_SEED, game.key().as_ref()], bump = game.vault_bump)]
     pub vault: Box<InterfaceAccount<'info, TokenAccount>>,
     #[account(mut, address = config.stonk_mint)]
@@ -242,6 +251,24 @@ pub fn settle_match(mut ctx: Context<SettleMatch>, result: u8) -> Result<()> {
     let dec = a.config.stonk_decimals;
     let entry = a.game.entry;
 
+    for p in [&mut a.player_a_account, &mut a.player_b_account] {
+        p.stonk_staked = p.stonk_staked.saturating_add(entry);
+    }
+    match result {
+        RESULT_PLAYER_A => {
+            a.player_a_account.wins += 1;
+            a.player_b_account.losses += 1;
+        }
+        RESULT_PLAYER_B => {
+            a.player_b_account.wins += 1;
+            a.player_a_account.losses += 1;
+        }
+        _ => {
+            a.player_a_account.draws += 1;
+            a.player_b_account.draws += 1;
+        }
+    }
+
     let (winner, payout, burned, to_treasury) = if result == RESULT_DRAW {
         transfer(&tp, &mint, &vault, &a.player_a_token.to_account_info(), &game, Some(&[seeds]), entry, dec)?;
         transfer(&tp, &mint, &vault, &a.player_b_token.to_account_info(), &game, Some(&[seeds]), entry, dec)?;
@@ -255,6 +282,8 @@ pub fn settle_match(mut ctx: Context<SettleMatch>, result: u8) -> Result<()> {
             (a.game.player_b, a.player_b_token.to_account_info())
         };
         transfer(&tp, &mint, &vault, &winner_token, &game, Some(&[seeds]), payout, dec)?;
+        let wp = if result == RESULT_PLAYER_A { &mut a.player_a_account } else { &mut a.player_b_account };
+        wp.stonk_won = wp.stonk_won.saturating_add(payout);
         burn(&tp, &mint, &vault, &game, Some(&[seeds]), burned)?;
         transfer(&tp, &mint, &vault, &a.treasury.to_account_info(), &game, Some(&[seeds]), to_treasury, dec)?;
         a.config.record_burn(burned, BurnSource::Match)?;
@@ -298,6 +327,10 @@ pub struct ClaimTimeout<'info> {
     /// CHECK: must be game.player_a; gets the account rent back.
     #[account(mut, address = game.player_a @ StonkError::AccountMismatch)]
     pub player_a: UncheckedAccount<'info>,
+    #[account(mut, seeds = [PLAYER_SEED, game.player_a.as_ref()], bump = player_a_account.bump)]
+    pub player_a_account: Box<Account<'info, Player>>,
+    #[account(mut, seeds = [PLAYER_SEED, game.player_b.as_ref()], bump = player_b_account.bump)]
+    pub player_b_account: Box<Account<'info, Player>>,
     #[account(mut, seeds = [VAULT_SEED, game.key().as_ref()], bump = game.vault_bump)]
     pub vault: Box<InterfaceAccount<'info, TokenAccount>>,
     #[account(address = config.stonk_mint)]
@@ -311,6 +344,8 @@ pub struct ClaimTimeout<'info> {
 
 /// If the server never reports a result, either player can get both entries refunded after the timeout.
 pub fn claim_timeout(ctx: Context<ClaimTimeout>) -> Result<()> {
+    ctx.accounts.player_a_account.no_contests += 1;
+    ctx.accounts.player_b_account.no_contests += 1;
     let a = &ctx.accounts;
     let caller = a.caller.key();
     require!(caller == a.game.player_a || caller == a.game.player_b, StonkError::NotAPlayer);
