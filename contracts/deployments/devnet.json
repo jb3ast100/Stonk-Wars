@@ -1,0 +1,18 @@
+{
+  "cluster": "devnet",
+  "rpc": "https://api.devnet.solana.com",
+  "program_id": "FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg",
+  "stonk_mint": "6ANDaDLvSHzsjYgaVL3yjWqvFaSe54ivjnwDZEcVjdbq",
+  "stonk_decimals": 6,
+  "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "treasury": "GCYhy4Zbq9VKNRNg1WTESQahPwPQyX9BqSiJMhuyP9FM",
+  "config": "HRCSWFXAZCABEa8sCC6DK3cKwTTMdjwDbtepkHTngMyz",
+  "catalog": "2mTb2L9TYTnxiJV7ZToSgepoqB7LbxeJg37HyjBYvLWu",
+  "collection": "J24U6zPApRh87WdykFMd1c36okfMr8n6K6Jt2zCdDGPw",
+  "admin": "5yVgeTocTifSNr8qhPSPDaXPiWLzpZBQG1a9VzdwnLTD",
+  "settle_authority": "5yVgeTocTifSNr8qhPSPDaXPiWLzpZBQG1a9VzdwnLTD",
+  "orao_vrf_program": "VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y",
+  "core_program": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d",
+  "metadata_base_uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/",
+  "updated_at": "2026-12-09T17:56:51.999Z"
+}
