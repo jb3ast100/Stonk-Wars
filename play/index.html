@@ -97,6 +97,7 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:16px;
 .modes{display:grid;gap:12px}.mode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border-radius:20px;padding:18px 22px;background:var(--panel);color:var(--ink);border:1px solid var(--line);font-weight:400;min-height:76px}.mode b{font-size:19px;display:flex;gap:10px;align-items:center}.mode span{color:var(--mute);font-size:14px}.mode:hover:not([disabled]){border-color:#fff}.mode.primary{background:#f4f7f7;color:#0b1213}.mode.primary span{color:#3b4a4c}.mode[disabled]{opacity:.6;cursor:not-allowed}
 .brand.big+.pill{margin-top:10px}.soon{font-size:11px!important;font-weight:700;color:#9fe3c6!important;background:#1d3a36;border-radius:999px;padding:2px 9px}
 .menu .hero{min-height:70vh}.btn.big{min-height:54px;padding:0 34px;font-size:17px}.draft .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.draft .topbar{gap:14px}
+.tog{min-height:40px;font-size:14px}.tog.on{border-color:#3dd68c;color:#3dd68c}.audrow{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:640px){.tk .ab,.tk .rar,.nm span{display:none}.tk{padding:5px;border-radius:12px}.tk .art{height:36px;border-radius:8px}.gem{top:8px;right:8px;width:8px;height:8px}.nm b{font-size:12px}.st{flex-direction:column;align-items:flex-start;gap:2px}.price{font-size:20px}.beta{font-size:11px;padding:1px 6px}.beta small{display:none}.card{width:150px}.row{gap:5px}.brand{font-size:18px}.wh{grid-template-columns:minmax(0,1fr)}.wh .art{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -300,6 +301,43 @@ const value=p=>live(p).reduce((s,t)=>s+t.v,0);
 const label=t=>t.ph!=null?PH[t.ph].n:t.w?t.d.n:'$'+t.d.s;
 const kills=(t,n)=>!t.w&&t.v<=n&&!(t.d.dh&&!t.dhu);
 const who=p=>p.ai?'bot':'you';
+// ---- audio (Web Audio, all synthesized) ----
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const AU={ctx:null,music:lsGet('stonkwars.audio.music','1')==='1',sfx:lsGet('stonkwars.audio.sfx','1')==='1',mg:null,sg:null,step:0,next:0,iv:null,lastTick:-1};
+function audioInit(){if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ try{AU.ctx=new C();const comp=AU.ctx.createDynamicsCompressor();comp.connect(AU.ctx.destination);AU.mg=AU.ctx.createGain();AU.mg.gain.value=AU.music?.07:0;AU.mg.connect(comp);AU.sg=AU.ctx.createGain();AU.sg.gain.value=.22;AU.sg.connect(comp);AU.next=AU.ctx.currentTime+.1;AU.iv=setInterval(musicTick,25)}catch(e){AU.ctx=null}}
+function tone(f,d,type='square',v=1,at=0,slide=0,dest){const c=AU.ctx;if(!c)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(dest||AU.sg);o.start(t);o.stop(t+d+.02)}
+function noise(d,v=1,at=0,dest,hp=800){const c=AU.ctx;if(!c)return;const t=c.currentTime+at,b=c.createBuffer(1,Math.ceil(c.sampleRate*d),c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();f.type='highpass';f.frequency.value=hp;s.buffer=b;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(f);f.connect(g);g.connect(dest||AU.sg);s.start(t)}
+const mtof=m=>440*2**((m-69)/12);
+function sfx(n){if(!AU.sfx||!AU.ctx)return;switch(n){
+ case'click':tone(700,.06,'square',.25);break;
+ case'roll':tone(180+Math.random()*500,.035,'square',.18);break;
+ case'up':tone(523,.14,'triangle',.5,0,260);tone(784,.12,'triangle',.3,.06,200);break;
+ case'down':tone(392,.18,'sawtooth',.28,0,-200);break;
+ case'liq':noise(.45,.5,0,null,200);tone(150,.6,'sawtooth',.4,0,-110);break;
+ case'whale':tone(82,.55,'sine',.9,0,-15);tone(123,.5,'triangle',.35,.05);noise(.25,.12,.05,null,3000);break;
+ case'order':tone(988,.09,'square',.25);tone(1319,.16,'square',.22,.08);break;
+ case'phase':[0,4,7,12].forEach((s,i)=>tone(mtof(64+s),.16,'triangle',.35,i*.07));break;
+ case'pop':noise(.35,.7,0,null,400);tone(900,.3,'sawtooth',.3,0,-800);break;
+ case'tick':tone(1200,.03,'square',.15);break;
+ case'short':tone(300,.22,'sawtooth',.3,0,-180);noise(.12,.2);break;
+ case'win':[60,64,67,72,76].forEach((m,i)=>tone(mtof(m),.25,'square',.3,i*.11));break;
+ case'lose':[67,63,60,55].forEach((m,i)=>tone(mtof(m),.3,'triangle',.4,i*.16));break}}
+const SONG=[{bpm:96,ch:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]]},{bpm:112,ch:[[48,52,55],[55,59,62],[57,60,64],[53,57,60]]},{bpm:128,ch:[[50,54,57],[55,59,62],[52,56,59],[57,61,64]]},{bpm:104,ch:[[45,48,52],[41,45,48],[43,46,50],[40,44,47]]},{bpm:80,ch:[[45,48,52],[44,48,51],[41,45,48],[40,43,47]]}];
+function musicTick(){const c=AU.ctx;if(!c||!AU.music)return;if(AU.next<c.currentTime)AU.next=c.currentTime+.05;
+ while(AU.next<c.currentTime+.12){const ph=g&&view==='game'?g.ph:0,S0=SONG[ph],sp=60/S0.bpm/4,st=AU.step%64,ch=S0.ch[Math.floor(st/16)],at=AU.next-c.currentTime;
+  if(st%8===0)tone(mtof(ch[0]-24),sp*6,'triangle',.9,at,0,AU.mg);
+  if(st%8===4)tone(mtof(ch[0]-12),sp*3,'triangle',.6,at,0,AU.mg);
+  if(st%2===0)tone(mtof(ch[(st/2)%3]+12+(st%16>=8?12:0)),sp*1.6,'square',.22,at,0,AU.mg);
+  if(st%4===2)noise(.04,.25,at,AU.mg,6000);
+  if(ph===2&&st%4===0)noise(.06,.35,at,AU.mg,2500);
+  AU.next+=sp;AU.step++}}
+function setMusic(on){AU.music=on;lsSet('stonkwars.audio.music',on?'1':'0');audioInit();if(AU.mg)AU.mg.gain.setTargetAtTime(on?.07:0,AU.ctx.currentTime,.1)}
+function setSfx(on){AU.sfx=on;lsSet('stonkwars.audio.sfx',on?'1':'0');audioInit();if(on)sfx('click')}
+const audioBtns=()=>`<button class="btn alt tog ${AU.music?'on':''}" data-act="mus" aria-pressed="${AU.music}">Music ${AU.music?'on':'off'}</button><button class="btn alt tog ${AU.sfx?'on':''}" data-act="sfxt" aria-pressed="${AU.sfx}">Sound ${AU.sfx?'on':'off'}</button>`;
+window.addEventListener('storage',e=>{if(e.key==='stonkwars.audio.music'){AU.music=e.newValue!=='0';if(AU.mg)AU.mg.gain.value=AU.music?.07:0;render()}if(e.key==='stonkwars.audio.sfx'){AU.sfx=e.newValue!=='0';render()}});
+
 function log(m,c){g.log.unshift({m,c});g.log.length=Math.min(g.log.length,80)}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
 function fx(k,n){if(n)g.fx.push([k,n])}
@@ -315,24 +353,24 @@ function relist(t,v){if(!t||!t.dl)return;t.dl=0;t.v=v;fx(t.k,v);log(`$${t.d.s} i
 function delist(t){const p=g.P[t.o];
  if(fireOrder(p,'save')){t.v=1;log(`Stop Limit holds $${t.d.s} at 1.`,who(p));return}
  if(t.d.dh&&!t.dhu){t.dhu=1;t.v=1;log(`$${t.d.s} shows Diamond Hands and holds at 1.`,who(p));return}
- t.dl=1;t.v=0;t.halt=0;t.bm=0;log(`$${t.d.s} is LIQUIDATED.`,who(p));fireOrder(opp(p),'enemyliq');
+ sfx('liq');t.dl=1;t.v=0;t.halt=0;t.bm=0;log(`$${t.d.s} is LIQUIDATED.`,who(p));fireOrder(opp(p),'enemyliq');
  if(t.d.id==='YOLO'){const e=top(opp(p),1)[0];if(e){log(`$${t.d.s} goes down swinging: Dump 4 on ${label(e)}.`,who(p));dump(e,4)}}
  const hi=p.hand.findIndex(c=>c==='dcb')>=0?p.hand.indexOf('dcb'):p.hand.indexOf('contagion');
  if(hi>=0&&!g.over){log(`Black Swan! ${p.name} plays ${CD[p.hand[hi]].n} for free.`,who(p));playCard(p,hi,p.hand[hi]==='dcb'?t:null,1)}
  checkWin()}
 function checkWin(){if(g.over)return;const a=!live(g.P[0]).length,b=!live(g.P[1]).length;if(a||b){g.over={w:a&&b?-1:a?1:0,why:'Liquidation'};log(a&&b?'Both portfolios are liquidated.':`${g.P[a?0:1].name==='You'?'You are':'Rival is'} liquidated!`,'mkt')}}
-function setPhase(n,src){if(n===g.ph||g.over)return;if(g.P.some(p=>p.wh.some(w=>w.d.id==='sovereign'))){log(`Sovereign Fund holds the market in ${PH[g.ph].n}.`,'mkt');return}g.ph=n;log(`${src} moves the market into ${PH[n].n}.`,'mkt');g.P.forEach(p=>fireOrder(p,'phasechg'));g.P.forEach(p=>fireOrder(p,'ph'+n));if(n===3){g.P.forEach(p=>live(p).filter(t=>t.d.id==='GLD').forEach(t=>{log(`$${t.d.s} is a Safe Haven: Pump 3.`,who(p));pump(t,3)}));g.P.forEach(p=>fireOrder(p,'phase'))}}
-function fireOrder(p,trig,ctx){const i=p.or.findIndex(o=>CD[o].trig===trig);if(i<0||g.over)return false;const id=p.or.splice(i,1)[0];p.disc.push(id);log(`${p.name==='You'?'Your':"Rival's"} Order triggers: ${CD[id].n}.`,who(p));
+function setPhase(n,src){if(n===g.ph||g.over)return;if(g.P.some(p=>p.wh.some(w=>w.d.id==='sovereign'))){log(`Sovereign Fund holds the market in ${PH[g.ph].n}.`,'mkt');return}g.ph=n;sfx('phase');log(`${src} moves the market into ${PH[n].n}.`,'mkt');g.P.forEach(p=>fireOrder(p,'phasechg'));g.P.forEach(p=>fireOrder(p,'ph'+n));if(n===3){g.P.forEach(p=>live(p).filter(t=>t.d.id==='GLD').forEach(t=>{log(`$${t.d.s} is a Safe Haven: Pump 3.`,who(p));pump(t,3)}));g.P.forEach(p=>fireOrder(p,'phase'))}}
+function fireOrder(p,trig,ctx){const i=p.or.findIndex(o=>CD[o].trig===trig);if(i<0||g.over)return false;const id=p.or.splice(i,1)[0];p.disc.push(id);sfx('order');log(`${p.name==='You'?'Your':"Rival's"} Order triggers: ${CD[id].n}.`,who(p));
  if(id==='limit')pump(low(p),3);if(id==='harpoon')dump(ctx,5);if(id==='beartrap')dump(top(opp(p),1)[0],2);if(id==='margin')dumpable(opp(p)).forEach(t=>dump(t,3));if(id==='trailing')pump(ctx,3);if(id==='takeprofit'||id==='whalealert'){draw(p);draw(p)}if(id==='rebalance')pump(low(p),2);if(id==='rumorbuy')dumpable(p).sort((a,b)=>a.v-b.v).slice(0,2).forEach(t=>pump(t,2));if(id==='sellnews')dump(top(opp(p),1)[0],2);if(id==='hedge')pump(low(p),3);if(id==='shortcover'){draw(p);pump(low(p),2)}if(id==='countershort')dump(low(opp(p)),3);checkWin();return true}
 
 function playCard(p,hi,t,free){const id=p.hand[hi],c=CD[id];if(!free){p.cap-=cost(p,id);p.played=1}p.hand.splice(hi,1);
- if(c.t==='order'){p.or.push(id);log(p.ai?'Rival sets a face-down Order.':`You set ${c.n}.`,who(p));return}
+ sfx(c.t==='whale'?'whale':'click');if(c.t==='order'){p.or.push(id);log(p.ai?'Rival sets a face-down Order.':`You set ${c.n}.`,who(p));return}
  if(!free)log(`${p.name==='You'?'You play':'Rival plays'} ${c.n}${t?' on '+label(t):''}.`,who(p));
  if(c.t==='event'){if(t&&t.o!=null&&t.o!==p.i&&fireOrder(opp(p),'counter')){log(`${c.n} is cancelled.`,'mkt');p.disc.push(id);checkWin();return}g.evp=p.i;c.fx(p,t);g.evp=null;p.disc.push(id)}
  else{const w={d:c,v:c.bank,o:p.i,k:'w'+(++g.uid),w:1};p.wh.push(w);live(p).filter(x=>x.d.id==='META').forEach(x=>pump(x,2));if(fireOrder(opp(p),'whale3')){p.wh=p.wh.filter(x=>x!==w);p.disc.push(id);log(`${c.n} is caught in the Whale Net.`,'mkt')}else{if(id==='infl')setPhase((g.ph+1)%PH.length,c.n);fireOrder(opp(p),'whale',w)}fireOrder(opp(p),'whale2')}
  checkWin()}
 function ssDmg(p){return(g.ph===3?4:2)+(has(p,'FUD')?1:0)+p.wh.filter(w=>w.d.id==='mm').length}
-function shortSell(p,t){p.ss=1;const n=ssDmg(p);log(`${p.name==='You'?'You Short Sell':'Rival Short Sells'} ${label(t)} (Dump ${n}).`,who(p));if(fireOrder(opp(p),'short')){log('The Short Sell is cancelled.','mkt');return}dump(t,n);fireOrder(opp(p),'short2');checkWin()}
+function shortSell(p,t){p.ss=1;sfx('short');const n=ssDmg(p);log(`${p.name==='You'?'You Short Sell':'Rival Short Sells'} ${label(t)} (Dump ${n}).`,who(p));if(fireOrder(opp(p),'short')){log('The Short Sell is cancelled.','mkt');return}dump(t,n);fireOrder(opp(p),'short2');checkWin()}
 const hittable=e=>dumpable(e).filter(t=>t.d.id!=='ZEC');
 const taunt=e=>e.wh.some(w=>w.d.id==='bagholder');
 function targets(p,sel){const e=opp(p);if(sel.short)return taunt(e)?[...e.wh]:[...hittable(e),...e.wh];const c=CD[p.hand[sel.hi]];
@@ -391,13 +429,14 @@ async function aiTurn(G,p){for(let k=0;k<12;k++){const b=aiBest(p);if(!b)break;p
 
 // ---- flow ----
 async function rollMarket(G){g.stage='roll';render();const die=$('#die');die.classList.add('roll');
- for(let i=0;i<9;i++){die.textContent=rnd(PH[g.ph].d);await sleep(70)}if(!ok(G))return;
+ for(let i=0;i<9;i++){die.textContent=rnd(PH[g.ph].d);sfx('roll');await sleep(70)}if(!ok(G))return;
  let f=rnd(PH[g.ph].d);
- if(f==='POP'){g.face='POP';log('POP! The Euphoria bubble bursts.','mkt');render();await sleep(900);if(!ok(G))return;setPhase(3,'The pop');f=rnd(PH[g.ph].d.filter(x=>x!=='POP'))}
+ if(f==='POP'){sfx('pop');g.face='POP';log('POP! The Euphoria bubble bursts.','mkt');render();await sleep(900);if(!ok(G))return;setPhase(3,'The pop');f=rnd(PH[g.ph].d.filter(x=>x!=='POP'))}
  g.face=f;log(`Market Roll: ${sg(f)} in ${PH[g.ph].n}.`,'mkt');applyRoll(f);render()}
 function arm(sec){g.deadline=S.timer?Date.now()+sec*1000:0;g.dlen=sec}
 setInterval(()=>{if(!g||g.over||!g.deadline||view!=='game')return;const left=Math.max(0,Math.ceil((g.deadline-Date.now())/1000)),el=$('#tmr');
  if(el){el.querySelector('b').textContent=fmtT(left);el.querySelector('i').style.width=(100*left/g.dlen)+'%';el.classList.toggle('low',left<=10)}
+ if(left<=5&&left>0&&left!==AU.lastTick&&g.stage==='turn'){AU.lastTick=left;sfx('tick')}
  if(left<=0){g.deadline=0;g.sel=null;if(g.stage==='pre'){log('Time is up: the market rolls.','mkt');g.stage='roll';g.rollR()}else if(g.stage==='turn'){log('Time is up: your turn ends.','you');g.stage='wait';render();g.endR()}}},250);
 const fmtT=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
 async function run(G){
@@ -450,7 +489,7 @@ function render(){const a=$('#app');if(view!=='game')return drawDraft(a);
   btns=(g.sel?`<button class="btn alt" data-act="cancel">Cancel</button>`:'')+`<button class="btn red" data-act="short" ${me.ss?'disabled':''}>Short Sell · Dump ${ssDmg(me)}</button><button class="btn" data-act="end">End turn</button>`}
  const bar=(p)=>`<div class="bar"><b class="who">${p.ai?'Rival':'You'}</b><span>Value <b class="mono">${value(p)}</b></span><span>Capital <b class="mono">${p.cap}</b></span><span class="pips">${Array.from({length:8},(_,i)=>`<i class="pip ${i<p.cap?'on':''}"></i>`).join('')}</span><span>Hand <b>${p.hand.length}</b></span><span>Deck <b>${p.deck.length}</b></span>${g.cur===p.i&&!g.over&&(g.stage==='turn'||g.stage==='ai')?'<b style="color:var(--acc)">● Trading</b>':''}</div>`;
  a.innerHTML=`<div class="wrap"><div>
- <div class="topbar">${LOGO}<span class="mono">Round ${Math.max(g.round,1)}/${g.maxR}</span><span class="sp"></span><button class="btn alt" data-act="help">How to play</button><button class="btn alt" data-act="quit">New game</button></div>
+ <div class="topbar">${LOGO}<span class="mono">Round ${Math.max(g.round,1)}/${g.maxR}</span><span class="sp"></span><button class="btn alt" data-act="help">How to play</button>${audioBtns()}<button class="btn alt" data-act="quit">New game</button></div>
  <section class="side">${bar(ai)}<div class="row" style="grid-template-columns:repeat(${ai.tk.length},minmax(0,1fr))">${ai.tk.map(t=>tkHTML(t,T.has(t))).join('')}</div>
   <div class="mini">${ai.wh.map(w=>whHTML(w,T.has(w))).join('')}${ai.or.map(o=>has(me,'PLTR')?`<div class="or"><b>${CD[o].n}</b><br><small>Revealed by Intel</small></div>`:`<div class="or fd">Order<br><small>face down</small></div>`).join('')}</div></section>
  <section class="market"><div class="track">${PH.map((p,i)=>`<span class="chip ${i===g.ph?'on':''} ${T.has(PHT[i])?'tgt':''}" data-k="ph${i}" style="--c:${p.c}">${p.n}</span>`).join('')}<span class="rule">${ph.rule}<br>${g.frozen?'Phase frozen by Circuit Breaker.':`Phase advances after round ${next}.`}</span></div>
@@ -461,7 +500,8 @@ function render(){const a=$('#app');if(view!=='game')return drawDraft(a);
   <div class="hand">${me.hand.map((id,i)=>`<button class="card ${CD[id].t} r${CD[id].r} ${playable(id)?'':'dim'} ${g.sel&&g.sel.hi===i?'on':''}" data-hi="${i}">${cardInner(id,cost(me,id))}</button>`).join('')||'<p class="rule">Your hand is empty.</p>'}</div></section>
  </div><aside class="log"><h3>Market tape</h3><ol>${g.log.map(l=>`<li class="${l.c||''}">${l.m}</li>`).join('')}</ol></aside></div>
  ${g.over&&!g.over.hide?overHTML():''}${g.help?helpHTML():''}`;
- const sum={};g.fx.forEach(([k,n])=>sum[k]=(sum[k]||0)+n);g.fx=[];
+ const sum={};g.fx.forEach(([k,n])=>sum[k]=(sum[k]||0)+n);g.fx=[];{const v=Object.values(sum);if(v.some(x=>x<0))sfx('down');else if(v.some(x=>x>0))sfx('up')}
+ if(g.over&&!g.overSnd){g.overSnd=1;sfx(g.over.w===0?'win':'lose')}
  for(const k in sum){const el=a.querySelector(`[data-k="${k}"]`);if(el&&sum[k]){const s=document.createElement('span');s.className='fl '+(sum[k]>0?'up':'dn');s.textContent=sg(sum[k]);el.appendChild(s)}}}
 function overHTML(){const o=g.over,a=value(g.P[0]),b=value(g.P[1]);const t=o.w===0?'You win!':o.w===1?'Rival wins':'Draw';
  return`<div class="ov"><div class="box"><h2>${t}</h2><p>${o.why==='Liquidation'?(o.w===0?'You liquidated every Rival Ticker.':o.w===1?'All of your Tickers were Liquidated.':'Both portfolios went to zero together.'):`Market Close after round ${g.maxR}. Your portfolio <b>${a}</b> vs Rival <b>${b}</b>.`}</p><p class="rule">Reached round ${g.round}, ended in ${PH[g.ph].n}.</p><button class="btn" data-act="quit">Play again</button> <button class="btn alt" data-act="look">Look at the board</button></div></div>`}
@@ -483,10 +523,11 @@ function drawDraft(a){const cap=capOf(),tot=[...pick].reduce((s,i)=>s+TK[i].p,0)
   <button class="mode" disabled aria-disabled="true"><b>Live match <span class="soon">Coming soon</span></b><span>Play another trader in real time.</span></button>
   <button class="mode" data-act="go" data-v="deck"><b>Deck builder</b><span>${ready?'Your deck is ready. Tweak your Tickers and cards.':'Your deck needs work. Pick Tickers and cards.'}</span></button>
   <button class="mode" data-act="go" data-v="rules"><b>How to play</b><span>Rules, phases and keywords.</span></button>
+ <div class="audrow">${audioBtns()}</div>
  </div></div><p class="rule">Prototype build, test mode. Ticker symbols are used for play only; all artwork is original.</p></div>`;return}
  if(view==='rules'){a.innerHTML=`<div class="draft"><div class="topbar">${back}${LOGO}</div><div class="box" style="max-width:none">${RULES}</div></div>`;return}
  if(view==='cpu'){a.innerHTML=`<div class="draft"><div class="topbar">${back}${LOGO}</div><div class="sec"><h2>Play vs CPU</h2></div>
- <div class="setp">${sel('rounds','Rounds',[6,8,10,12,14,16,20])}${sel('timer','Move timer',[0,30,45,60,90,120],v=>v?v+' seconds':'Off')}<label>Rival<output>CPU bot</output></label></div>
+ <div class="setp">${sel('rounds','Rounds',[6,8,10,12,14,16,20])}${sel('timer','Move timer',[0,30,45,60,90,120],v=>v?v+' seconds':'Off')}<label>Rival<output>CPU bot</output></label><label>Audio<span class="audrow">${audioBtns()}</span></label></div>
  <div class="sec"><h2>Your deck</h2>${status}<button class="btn alt" data-act="go" data-v="deck">Edit deck</button></div>
  <div class="dgrid">${[...pick].map(i=>tkHTML({d:TK[i],i:null},0)).join('')||'<p class="rule">No Tickers picked yet.</p>'}</div>
  <p class="rule">${!tkOK?(over?'Your Tickers are over the cap.':`Pick ${S.tk-pick.size} more Ticker${S.tk-pick.size===1?'':'s'} in the deck builder.`):!dOK?'Finish your deck in the deck builder: 18 Events, 6 Whales and 6 Orders.':`Ready. You start with +${bonus} opening card${bonus===1?'':'s'} for staying under the cap.`}</p>
@@ -517,7 +558,9 @@ function clickCard(hi){const me=g.P[0],id=me.hand[hi],c=CD[id];if(g.over)return;
  if(id==='crackdown'&&!g.P[1].wh.length)return toast('The Rival has no Whales to discard.');
  if(c.tg){if(!targets(me,{hi}).length)return toast('No valid target.');g.sel={hi};return render()}
  playCard(me,hi,null);render()}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-hi],[data-k],[data-pick]');if(!el)return;
+document.addEventListener('click',e=>{if(AU.music||AU.sfx)audioInit();const el=e.target.closest('[data-act],[data-hi],[data-k],[data-pick]');if(!el)return;
+ if(el.dataset.act==='mus'){setMusic(!AU.music);return render()}
+ if(el.dataset.act==='sfxt'){setSfx(!AU.sfx);return render()}
  if(el.dataset.pick!=null&&view==='deck'){const i=+el.dataset.pick;pick.has(i)?pick.delete(i):pick.size<S.tk&&pick.add(i);save();return render()}
  const act=el.dataset.act;
  if(act==='rand'){let n=0;do{pick=new Set(shuffle([...TK.keys()]).slice(0,S.tk))}while([...pick].reduce((s,i)=>s+TK[i].p,0)>capOf()&&n++<2000);save();return render()}

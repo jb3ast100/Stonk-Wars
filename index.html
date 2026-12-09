@@ -394,7 +394,7 @@ function rollStarter(){let t,tries=0;const tk=r=>TK.filter(d=>d.r===r).sort(()=>
 // ---------- audio: generated with Web Audio, no files. Settings are shared with the game. ----------
 const AK={m:'stonkwars.audio.music',s:'stonkwars.audio.sfx'};
 const lsg=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const AU={ctx:null,music:lsg(AK.m,'0')==='1',sfx:lsg(AK.s,'1')==='1',timer:null,next:0,step:0};
+const AU={ctx:null,music:lsg(AK.m,'1')==='1',sfx:lsg(AK.s,'1')==='1',timer:null,next:0,step:0};
 const mtof=m=>440*2**((m-69)/12);
 function actx(){if(!AU.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const c=AU.ctx=new C();AU.master=c.createGain();AU.master.gain.value=.8;AU.master.connect(c.destination);AU.mg=c.createGain();AU.mg.gain.value=0;AU.mg.connect(AU.master);
   const b=c.createBuffer(1,c.sampleRate*.5,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;AU.nb=b}
