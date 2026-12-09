@@ -271,7 +271,7 @@ const tape=()=>{const items=KEYS.filter(k=>k.endsWith(':G')).map(mk).sort((a,b)=
 
 function home(){const trend=KEYS.map(mk).sort((a,b)=>b.vol*(1+b.ch)-a.vol*(1+a.ch)).slice(0,6);
  return`<div class="wrap hero"><div><span class="pill">1v1 market card battler</span>
- <h1 class="brand big" style="margin:16px 0 0"><span>Liquidate the rival.</span></h1>
+ <h1 class="brand big" style="margin:16px 0 0"><span>Liquidate Your Opponent</span></h1>
  <p class="lede">Run a 5-Ticker portfolio through one shared, swinging market. Pump your names, dump theirs, and push the phase that hurts them most. Send all five of their Tickers to zero and the round is yours.</p>
  <div class="btns"><a class="btn big" href="${GAME_URL}">Play</a><a class="btn big alt" href="#/exchange">Open the exchange</a></div>
  <p class="mute" style="font-size:14px;margin-top:16px">Plays in the browser against a bot. No sign-up, no wallet needed.</p></div>
