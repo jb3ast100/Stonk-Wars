@@ -99,7 +99,16 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:16px;
 .setp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:8px 0 18px}
 .setp label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute);font-weight:600}.setp select,.setp output{font:inherit;font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 14px}.setp output{display:flex;align-items:center}
 .sec{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:26px 0 8px}.sec h2{margin:0;font-size:24px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tabs button{min-height:36px;background:var(--panel2);color:var(--mute);border:1px solid var(--line)}.tabs button.on{background:#f4f7f7;color:#0b1213}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.fbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0 6px}
+.fbar label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute);font-weight:600}
+.fbar .fq{flex:1 1 220px}
+.fbar select,.fbar input{font:inherit;font-size:15px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 14px}
+.fbar input::placeholder{color:#6b7f81}
+.fbar select:focus-visible,.fbar input:focus-visible{outline:2px solid var(--up);outline-offset:1px}
+.fbar .btn{min-height:40px}
+.fcount{font-size:13px;color:var(--mute);margin:4px 2px 10px}.fcount b{color:var(--ink)}
+.fempty{grid-column:1/-1;color:var(--mute);padding:30px 0;text-align:center}.tabs button{min-height:36px;background:var(--panel2);color:var(--mute);border:1px solid var(--line)}.tabs button.on{background:#f4f7f7;color:#0b1213}
 .cnt{font-weight:700;padding:4px 12px;border-radius:999px;background:var(--panel2);font-size:13px}.cnt.ok{color:var(--up)}.cnt.bad{color:var(--dn)}
 .qbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}.qbar button{min-height:36px;min-width:44px;padding:0;background:var(--panel);color:var(--ink);border:1px solid var(--line)}.qbar b{font-size:16px}
 .deckgrid .card.has{border-color:#3dd68c88}
@@ -289,6 +298,8 @@ const DECK={pump:1,fudc:1,rug:1,squeeze:1,panic:1,tip:1,crackdown:2,rate:1,air:1
 const buildDeck=()=>Object.entries(DECK).flatMap(([k,n])=>Array(n).fill(k));
 
 let g=null,view='draft',pick=new Set(),S={rounds:12,timer:60,tk:5,wh:6,or:6},D={},tab='all',dtab='tickers';
+const F0={q:'',type:'all',rar:'all',cost:'all',beta:'all',own:'all',sort:'rarity'};let F={...F0};
+const RORD={L:0,E:1,R:2,U:3,C:4},escH=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const PVP_MAX_ROUNDS=15; // cap for online PvP matches
 const PVP_ENTRY=25,PVP_PRIZE=45; // STONK: each player pays 25, winner gets 45, house keeps 5 (10% of the 50 pot)
 const DECKSIZE=30,maxCopies=id=>CD[id].t==='whale'?1:3,quota=t=>t==='whale'?S.wh:t==='order'?S.or:DECKSIZE-S.wh-S.or;
@@ -538,6 +549,23 @@ const RULES=`<p><b>Goal.</b> Liquidate the Rival: send all of their Tickers to P
 <p><b>Keywords.</b> Pump X raises Price, Dump X lowers it. Liquidated at 0 or below: knocked out, ability off. Pegged ignores Pump and Dump. Diamond Hands survives its first Liquidation at 1. Halving doubles gains in Bull Run. Decay X dumps X each round. Shielded can't be targeted by enemy cards or Short Sells. A negative Beta moves against the market: those Tickers rise when the roll is negative.</p>
 <p><b>Setup.</b> Pick 5 Tickers under the Portfolio Cap of 20 per Ticker. Every full 10 under the cap gives you an extra opening card. Then build a 30-card deck from the full card pool, with exactly 18 Events, 6 Whales and 6 Orders. Max 3 copies of a card and 1 of each Whale. A move timer ends your turn when it runs out.</p>`;
 function helpHTML(){return`<div class="ov" data-act="help"><div class="box"><h2>How to play</h2>${RULES}<button class="btn" data-act="help">Got it</button></div></div>`}
+function fbar(tk){const o=(k,label,opts)=>`<label>${label}<select data-f="${k}">${opts.map(([v,l])=>`<option value="${v}" ${F[k]===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
+ return`<div class="fbar" role="search"><label class="fq">Search<input type="search" data-f="q" value="${escH(F.q)}" placeholder="${tk?'Symbol, name or ability':'Card name or text'}" autocomplete="off"></label>
+ ${tk?'':o('type','Type',[['all','All types'],['event','Events'],['whale','Whales'],['order','Orders']])}
+ ${o('rar','Rarity',[['all','All rarities'],...Object.entries(RN)])}
+ ${tk?o('beta','Beta',[['all','Any Beta'],['inv','Inverse (below 0)'],['low','Low (0 to ×1)'],['high','High (×2 and up)']]):o('cost','Capital cost',[['all','Any cost'],['0','0'],['1','1'],['2','2'],['3','3'],['4','4 or more']])}
+ ${o('own','Show',[['all',tk?'All Tickers':'All cards'],['in','In my deck'],['out','Not in my deck']])}
+ ${o('sort','Sort by',[['rarity','Rarity'],['name','Name'],['copies','Copies'],['cost',tk?'Price':'Cost']])}
+ <button class="btn alt" data-act="freset">Reset</button></div>`}
+function fTickers(){const q=F.q.trim().toLowerCase();
+ const l=TK.map((d,i)=>({d,i})).filter(({d,i})=>(!q||`${d.s} $${d.s} ${d.nm} ${d.kw||''} ${d.a}`.toLowerCase().includes(q))&&(F.rar==='all'||d.r===F.rar)&&(F.beta==='all'||(F.beta==='inv'?d.b<0:F.beta==='low'?d.b>=0&&d.b<=1:d.b>=2))&&(F.own==='all'||(F.own==='in')===pick.has(i)));
+ const by={rarity:(a,b)=>RORD[a.d.r]-RORD[b.d.r]||a.d.s.localeCompare(b.d.s),name:(a,b)=>a.d.s.localeCompare(b.d.s),copies:(a,b)=>pick.has(b.i)-pick.has(a.i)||RORD[a.d.r]-RORD[b.d.r]||a.d.s.localeCompare(b.d.s),cost:(a,b)=>a.d.p-b.d.p||a.d.s.localeCompare(b.d.s)};
+ return l.sort(by[F.sort]||by.rarity)}
+function fCards(){const q=F.q.trim().toLowerCase(),n=k=>CD[k].n;
+ const l=Object.keys(CD).filter(k=>{const c=CD[k];return(F.type==='all'||c.t===F.type)&&(!q||`${c.n} ${c.t} ${c.x}`.toLowerCase().includes(q))&&(F.rar==='all'||c.r===F.rar)&&(F.cost==='all'||(F.cost==='4'?c.c>=4:c.c===+F.cost))&&(F.own==='all'||(F.own==='in')===!!D[k])});
+ const by={rarity:(a,b)=>RORD[CD[a].r]-RORD[CD[b].r]||n(a).localeCompare(n(b)),name:(a,b)=>n(a).localeCompare(n(b)),copies:(a,b)=>(D[b]||0)-(D[a]||0)||n(a).localeCompare(n(b)),cost:(a,b)=>CD[a].c-CD[b].c||n(a).localeCompare(n(b))};
+ return l.sort(by[F.sort]||by.rarity)}
+const fNone='<p class="fempty">No cards match these filters. <button class="btn alt" data-act="freset">Reset filters</button></p>';
 function drawDraft(a){const cap=capOf(),tot=[...pick].reduce((s,i)=>s+TK[i].p,0),over=tot>cap,bonus=over?0:Math.floor((cap-tot)/10),tkOK=pick.size===S.tk&&!over,dOK=deckOK(),ready=tkOK&&dOK;
  const sel=(k,label,opts,fmt=v=>v)=>`<label>${label}<select data-set="${k}">${opts.map(v=>`<option value="${v}" ${S[k]===v?'selected':''}>${fmt(v)}</option>`).join('')}</select></label>`;
  const status=`<span class="cnt ${tkOK?'ok':'bad'}">Tickers ${pick.size}/${S.tk} · ${tot}/${cap}</span><span class="cnt ${dOK?'ok':'bad'}">Cards ${expand(D).length}/${DECKSIZE}</span>`;
@@ -558,17 +586,17 @@ function drawDraft(a){const cap=capOf(),tot=[...pick].reduce((s,i)=>s+TK[i].p,0)
  <p class="rule">${!tkOK?(over?'Your Tickers are over the cap.':`Pick ${S.tk-pick.size} more Ticker${S.tk-pick.size===1?'':'s'} in the deck builder.`):!dOK?'Finish your deck in the deck builder: 18 Events, 6 Whales and 6 Orders.':`Ready. You start with +${bonus} opening card${bonus===1?'':'s'} for staying under the cap.`}</p>
  <div class="btns"><button class="btn big" data-act="start" ${ready?'':'disabled'}>Start match</button>${ready?'':'<button class="btn alt" data-act="go" data-v="deck">Finish deck</button>'}</div></div>`;return}
  // deck builder
- const cards=Object.keys(CD).filter(k=>tab==='all'||CD[k].t===tab);
+ const cards=fCards();
  a.innerHTML=`<div class="draft"><div class="topbar">${back}${LOGO}</div>
  <div class="meter">${status}<span class="rule" style="flex:1">${!tkOK?(over?'Over the cap.':`Pick ${S.tk-pick.size} more.`):!dOK?'Fill 18 Events, 6 Whales, 6 Orders.':'Deck ready.'}</span><button class="btn" data-act="go" data-v="cpu" ${ready?'':'disabled'}>Done</button></div>
  <div class="tabs">${[['tickers','Tickers'],['cards','Action cards']].map(([k,l])=>`<button class="${dtab===k?'on':''}" data-act="dtab" data-t="${k}">${l}</button>`).join('')}</div>
  ${dtab==='tickers'?`<div class="sec"><h2>Pick ${S.tk} Tickers</h2><span class="rule">Prices must total ${cap} or less. Every full 10 under the cap gives an extra opening card.</span><button class="btn alt" data-act="rand">Random</button></div>
  <div class="legend">${Object.entries(RN).map(([k,v])=>`<span class="r${k}"><i></i>${v}</span>`).join('')}<span>Rarity never changes power.</span></div>
- <div class="dgrid">${TK.map((d,i)=>tkHTML({d,i},0,pick.has(i)?'pick':'')).join('')}</div>`
+ ${fbar(1)}${(l=>`<p class="fcount">Showing <b>${l.length}</b> of ${TK.length} Tickers</p><div class="dgrid">${l.map(({d,i})=>tkHTML({d,i},0,pick.has(i)?'pick':'')).join('')||fNone}</div>`)(fTickers())}`
  :`<div class="sec"><h2>Build 30 cards</h2>${TYPES.map(t=>{const c=dcount(D,t),q=quota(t);return`<span class="cnt ${c===q?'ok':'bad'}">${TN[t]} ${c}/${q}</span>`}).join('')}<button class="btn alt" data-act="fill">Auto-fill</button><button class="btn alt" data-act="clear">Clear</button></div>
  <p class="rule">Max 3 copies of a card and 1 of each Whale.</p>
- <div class="tabs">${['all',...TYPES].map(t=>`<button class="${tab===t?'on':''}" data-act="tab" data-t="${t}">${t==='all'?'All cards':TN[t]}</button>`).join('')}</div>
- <div class="deckgrid">${cards.map(k=>`<div class="card ${CD[k].t} r${CD[k].r} ${D[k]?'has':''}">${cardInner(k,CD[k].c)}<div class="qbar"><button data-act="sub" data-id="${k}" aria-label="Remove ${CD[k].n}">−</button><b>${D[k]||0} / ${maxCopies(k)}</b><button data-act="add" data-id="${k}" aria-label="Add ${CD[k].n}">+</button></div></div>`).join('')}</div>`}</div>`}
+ ${fbar(0)}<p class="fcount">Showing <b>${cards.length}</b> of ${Object.keys(CD).length} cards</p>
+ <div class="deckgrid">${cards.map(k=>`<div class="card ${CD[k].t} r${CD[k].r} ${D[k]?'has':''}">${cardInner(k,CD[k].c)}<div class="qbar"><button data-act="sub" data-id="${k}" aria-label="Remove ${CD[k].n}">−</button><b>${D[k]||0} / ${maxCopies(k)}</b><button data-act="add" data-id="${k}" aria-label="Add ${CD[k].n}">+</button></div></div>`).join('')||fNone}</div>`}</div>`}
 
 function clickTarget(k){const me=g.P[0],all=[...g.P.flatMap(p=>[...p.tk,...p.wh]),...PHT],t=all.find(x=>x.k===k);if(!t||!g.sel)return;
  if(!targets(me,g.sel).includes(t))return toast('Not a valid target.');const s=g.sel;g.sel=null;
@@ -591,6 +619,7 @@ document.addEventListener('click',e=>{if(AU.music||AU.sfx)audioInit();const el=e
  if(act==='rand'){let n=0;do{pick=new Set(shuffle([...TK.keys()]).slice(0,S.tk))}while([...pick].reduce((s,i)=>s+TK[i].p,0)>capOf()&&n++<2000);save();return render()}
  if(act==='go'){view=el.dataset.v;scrollTo(0,0);return render()}
  if(act==='dtab'){dtab=el.dataset.t;return render()}
+ if(act==='freset'){F={...F0};return render()}
  if(view==='deck'){const id=el.dataset.id;
   if(act==='add'){const c=dcount(D,CD[id].t);if((D[id]||0)>=maxCopies(id))return toast(CD[id].t==='whale'?'Only 1 copy of each Whale.':'Max 3 copies of a card.');if(c>=quota(CD[id].t))return toast(`Your deck already has ${quota(CD[id].t)} ${TN[CD[id].t]}.`);D[id]=(D[id]||0)+1;save();return render()}
   if(act==='sub'){if(D[id]){D[id]--;if(!D[id])delete D[id]}save();return render()}
@@ -608,6 +637,8 @@ document.addEventListener('click',e=>{if(AU.music||AU.sfx)audioInit();const el=e
  if(act==='short'&&g.stage==='turn'&&!g.P[0].ss){g.sel={short:1};return render()}
  if(el.dataset.hi!=null)return clickCard(+el.dataset.hi);
  if(el.dataset.k)return clickTarget(el.dataset.k)});
+document.addEventListener('change',e=>{const f=e.target.dataset?.f;if(f&&f!=='q'){F[f]=e.target.value;return render()}});
+document.addEventListener('input',e=>{if(e.target.dataset?.f!=='q')return;F.q=e.target.value;const s=e.target.selectionStart;render();const i=document.querySelector('[data-f=q]');if(i){i.focus();try{i.setSelectionRange(s,s)}catch(_){}}});
 document.addEventListener('change',e=>{const k=e.target.dataset.set;if(!k||view==='game')return;S[k]=+e.target.value;if(k==='tk')while(pick.size>S.tk)pick.delete([...pick].pop());save();render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&g){g.sel=null;g.help=0;render()}if(e.key==='Enter'&&e.target.dataset?.pick!=null)e.target.click()});
 document.addEventListener('pointermove',e=>{const sc=e.target.closest?.('.score');document.querySelectorAll('.score').forEach(s=>{if(s!==sc){const t=s.querySelector('.sctip');if(t)t.style.display='none';s.querySelector('.xh')?.setAttribute('visibility','hidden')}});if(!sc)return;
