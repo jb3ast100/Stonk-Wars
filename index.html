@@ -321,12 +321,12 @@ const CARDS=[...TK.map(t=>({id:t.id,kind:'ticker',name:'$'+t.s,full:t.nm,r:t.r,k
  ...Object.values(CD).map(c=>{const a=ARTC[c.id]||['burst',200];return{id:c.id,kind:c.t,name:c.n,r:c.r,text:c.x,cost:c.c,bank:c.bank,flash:c.flash,swan:c.swan,hue:a[1],art:a[0],extra:a[2]}})];
 const BY=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const ED={G:{n:'Genesis',m:1,s:1},F:{n:'Foil',m:2.6,s:.25},A:{n:'Alt-Art',m:6,s:.1}};
-const SUP={C:1000,U:500,R:200,L:50},BASE={C:14,U:36,R:110,L:420},RORD={L:0,R:1,U:2,C:3};
+const SUP={C:1000,U:500,R:200,L:50},BASE={C:2,U:4,R:10,L:25},RORD={L:0,R:1,U:2,C:3};
 
 // ---------- helpers ----------
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmt=n=>Math.round(n).toLocaleString('en-US');
+const fmt=n=>(+n).toLocaleString('en-US',{maximumFractionDigits:n>=100?0:1});const r1=n=>Math.round(n*10)/10;
 const pct=n=>(n>0?'+':n<0?'−':'')+Math.abs(n*100).toFixed(1)+'%';
 const fmtB=b=>String(b).replace('-','−');
 function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
@@ -354,14 +354,14 @@ function mk(key){if(MK[key])return MK[key];const[id,e]=key.split(':'),c=BY[id],r
  const sup=Math.max(5,Math.round(SUP[c.r]*ED[e].s));
  const floor0=BASE[c.r]*ED[e].m*(.6+r()*1.1)*(c.kind==='ticker'?1.25:1);
  const hist=[];let v=floor0*(.7+r()*.5);for(let i=0;i<30;i++){v=Math.max(1,v*(1+(r()-.48)*.12));hist.push(v)}
- const k=floor0/hist[29];for(let i=0;i<30;i++)hist[i]=Math.max(1,Math.round(hist[i]*k*10)/10);
- const floor=Math.max(1,Math.round(hist[29]));hist[29]=floor;
+ const k=floor0/hist[29];for(let i=0;i<30;i++)hist[i]=Math.max(.5,Math.round(hist[i]*k*10)/10);
+ const floor=Math.max(.5,r1(hist[29]));hist[29]=floor;
  const ch=(hist[29]-hist[28])/hist[28];
  const n=3+Math.floor(r()*9),used=new Set(),L=[];
- for(let i=0;i<n;i++){let s;do{s=1+Math.floor(r()*sup)}while(used.has(s)&&used.size<sup);used.add(s);L.push({key,serial:s,price:i===0?floor:Math.round(floor*(1+i*.05+r()*.06)),seller:addr(key+'s'+i),at:r()*96})}
- const B=[];for(let i=0;i<4;i++)B.push({price:Math.max(1,Math.round(floor*(.72+r()*.24))),from:addr(key+'b'+i),exp:1+Math.floor(r()*7)});B.sort((a,b)=>b.price-a.price);
- const A=[];for(let i=0;i<9;i++){const h=i*6+r()*30;A.push({t:r()<.8?'Sale':'Listing',serial:1+Math.floor(r()*sup),price:Math.round(hist[Math.max(0,29-Math.floor(h/24))]*(.9+r()*.2)),from:addr(key+'f'+i),to:addr(key+'t'+i),h})}A.sort((a,b)=>a.h-b.h);
- return MK[key]={key,id,e,c,sup,floor,hist,ch,list:L,bids:B,act:A,holders:Math.round(sup*(.3+r()*.45)),vol:Math.round(floor*(2+r()*22))}}
+ for(let i=0;i<n;i++){let s;do{s=1+Math.floor(r()*sup)}while(used.has(s)&&used.size<sup);used.add(s);L.push({key,serial:s,price:i===0?floor:r1(floor*(1+i*.05+r()*.06)),seller:addr(key+'s'+i),at:r()*96})}
+ const B=[];for(let i=0;i<4;i++)B.push({price:Math.max(.5,r1(floor*(.72+r()*.24))),from:addr(key+'b'+i),exp:1+Math.floor(r()*7)});B.sort((a,b)=>b.price-a.price);
+ const A=[];for(let i=0;i<9;i++){const h=i*6+r()*30;A.push({t:r()<.8?'Sale':'Listing',serial:1+Math.floor(r()*sup),price:r1(hist[Math.max(0,29-Math.floor(h/24))]*(.9+r()*.2)),from:addr(key+'f'+i),to:addr(key+'t'+i),h})}A.sort((a,b)=>a.h-b.h);
+ return MK[key]={key,id,e,c,sup,floor,hist,ch,list:L,bids:B,act:A,holders:Math.round(sup*(.3+r()*.45)),vol:Math.round(floor*(4+r()*40))}}
 const KEYS=CARDS.flatMap(c=>['G','F','A'].map(e=>c.id+':'+e));
 
 // ---------- user (demo wallet) ----------
@@ -376,14 +376,14 @@ const FEE=.10,BURN=.05; // exchange fee 10%: 5% burned, 5% to the treasury
 const MINT_BURN=.5; // 50% of every mint is burned, 50% goes to the treasury
 // Rarity makeup: draft from the game design, not yet final. Change these two objects and everything else follows.
 const STARTER={tickers:{C:3,U:1,R:1},actions:{C:21,U:7,R:2}}; // 35 cards: 5 Tickers + 30 Actions
-const BOOSTER={C:3,U:2,R:1,legendUp:.15,foil:.1,alt:.02}; // 6 cards of any type
+const BOOSTER={C:4,U:1,wild:{U:.5,R:.42,L:.08},foil:.1,alt:.02}; // 6 cards of any type: 4 Common, 1 Uncommon, 1 wild
 const PACKS={
  starter:{n:'Starter Deck',price:100,cards:35,one:1,hue:150,icon:'stack',d:'A ready-to-play deck: 5 Tickers plus a 30-card Action deck, all Genesis edition.',list:['5 Tickers: 3 Common, 1 Uncommon, 1 Rare','30 Action cards: 21 Common, 7 Uncommon, 2 Rare','No Legendaries, so packs stay exciting','One per wallet']},
- booster:{n:'Booster Pack',price:20,cards:6,hue:45,icon:'burst',d:'Six random Genesis cards of any type, Tickers included, with a shot at Foil and Alt-Art pulls.',list:['3 Commons','2 Uncommons','1 Rare, or a Legendary 15% of the time','About 1 Legendary every 7 packs']},
+ booster:{n:'Booster Pack',price:20,cards:6,hue:45,icon:'burst',d:'Six random Genesis cards of any type, Tickers included, with a shot at Foil and Alt-Art pulls.',list:['4 Commons','1 Uncommon','1 wild card: Uncommon 50%, Rare 42%, Legendary 8%','About 1 Rare every 2.4 packs and 1 Legendary every 12.5']},
  box:{n:'Booster Box',price:432,cards:144,packs:24,hue:265,icon:'vault',d:'24 Booster Packs in one mint, 10% cheaper than buying them one at a time.',list:['24 Booster Packs (144 cards)','Same odds as single packs','Saves 48 STONK']}};
-const MSTAT={burned:1846200,mints:31420};
+const MSTAT={burned:184620,mints:31420};
 const pickR=(rr,f=()=>true)=>{const L=CARDS.filter(c=>c.r===rr&&f(c));return L[Math.floor(Math.random()*L.length)]};
-function rollBooster(){const out=[];for(let i=0;i<BOOSTER.C;i++)out.push(pickR('C'));for(let i=0;i<BOOSTER.U;i++)out.push(pickR('U'));for(let i=0;i<BOOSTER.R;i++)out.push(pickR(Math.random()<BOOSTER.legendUp?'L':'R'));
+function rollBooster(){const out=[];for(let i=0;i<BOOSTER.C;i++)out.push(pickR('C'));for(let i=0;i<BOOSTER.U;i++)out.push(pickR('U'));{const x=Math.random(),w=BOOSTER.wild;out.push(pickR(x<w.L?'L':x<w.L+w.R?'R':'U'))}
  return out.map(c=>{const x=Math.random();return{c,e:x<BOOSTER.alt?'A':x<BOOSTER.alt+BOOSTER.foil?'F':'G'}})}
 function rollStarter(){let t,tries=0;const tk=r=>TK.filter(d=>d.r===r).sort(()=>Math.random()-.5);
  do{t=Object.entries(STARTER.tickers).flatMap(([r,n])=>tk(r).slice(0,n));tries++}while(t.reduce((s,d)=>s+d.p,0)>100&&tries<500);
@@ -425,7 +425,7 @@ function mint(){const st=state.mint||(state.mint={q:1});const totB=MSTAT.burned+
  return`<section class="wrap"><div class="sh"><div><h2>Mint</h2><p>Mint Genesis cards with STONK. Every mint burns 50% of the STONK you pay, and the other 50% goes to the Stonk Wars treasury, which funds prizes and operations.</p></div>${U.w?`<span class="pill">Balance ${fmt(U.bal)} STONK</span>`:`<button class="btn alt" data-a="wallet">Connect wallet to mint</button>`}</div>
  <div class="kpis"><div class="kpi"><small>STONK burned by mints</small><b>${fmt(totB)}</b><span class="mute">gone for good</span></div><div class="kpi"><small>Sent to treasury</small><b>${fmt(totT)}</b><span class="mute">STONK</span></div><div class="kpi"><small>Mints so far</small><b>${fmt(mints)}</b><span class="mute">decks, packs and boxes</span></div><div class="kpi"><small>Every mint</small><div class="split" aria-hidden="true"><i></i><i></i></div><span><span class="dn">50% burned</span> · <span style="color:#8fd0f5">50% treasury</span></span></div></div>
  <div class="packs">${['starter','booster','box'].map(card).join('')}</div>
- <div class="box"><h3>Booster odds</h3><div style="overflow:auto"><table><thead><tr><th>Slot</th><th>Cards</th><th>Odds</th></tr></thead><tbody><tr><td>Common</td><td>${BOOSTER.C}</td><td class="mute">Always</td></tr><tr><td>Uncommon</td><td>${BOOSTER.U}</td><td class="mute">Always</td></tr><tr><td>Rare or Legendary</td><td>${BOOSTER.R}</td><td class="mute">Rare 85%, Legendary 15%. About 1 Legendary every 7 packs, and a 56% chance of at least one in 5 packs.</td></tr><tr><td>Edition, per card</td><td>${BOOSTER.C+BOOSTER.U+BOOSTER.R}</td><td class="mute">Genesis 88%, Foil 10%, Alt-Art 2%</td></tr></tbody></table></div>
+ <div class="box"><h3>Booster odds</h3><div style="overflow:auto"><table><thead><tr><th>Slot</th><th>Cards</th><th>Odds</th></tr></thead><tbody><tr><td>Common</td><td>4</td><td class="mute">Always</td></tr><tr><td>Uncommon</td><td>1</td><td class="mute">Always</td></tr><tr><td>Wild</td><td>1</td><td class="mute">Uncommon 50%, Rare 42%, Legendary 8%. About 1 Rare every 2.4 packs and 1 Legendary every 12.5 packs.</td></tr><tr><td>Edition, per card</td><td>6</td><td class="mute">Genesis 88%, Foil 10%, Alt-Art 2%</td></tr></tbody></table></div>
  <p class="mute" style="font-size:13px;margin:12px 0 0">Minted cards have the same rules text as the free cards and never change ranked power. Minting moves to Solana Devnet next; until then mints use play-money STONK from the demo wallet.</p></div></section>`}
 function cards(){const f=state.cards;const L=CARDS.filter(c=>(f.kind==='all'||c.kind===f.kind)&&(f.r==='all'||c.r===f.r)&&(!f.q||(c.name+' '+(c.full||'')+' '+c.text).toLowerCase().includes(f.q.toLowerCase())));
  const tabs=(k,opts)=>`<div class="tabs">${opts.map(([v,n])=>`<button class="${f[k]===v?'on':''}" data-a="cf" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
@@ -496,19 +496,19 @@ function how(){const kws=[['Pump X','Raise a Price or Bankroll by X.'],['Dump X'
 const modal=h=>{$('#modal').innerHTML=h?`<div class="ov" data-a="close"><div class="dlg" role="dialog" aria-modal="true">${h}</div></div>`:'';const f=$('#modal input');if(f)f.focus()};
 function walletModal(){if(U.w)return modal(`<h2>Demo wallet</h2><p>${short(U.w)}<br>Balance: <b>${fmt(U.bal)} STONK</b> (play money)</p><div class="btns"><a class="btn alt" href="#/collection" data-a="close">My collection</a><button class="btn" data-a="disconnect">Disconnect</button></div>`);
  modal(`<h2>Connect a wallet</h2><p>Stonk Wars NFTs aren't minted yet. Use the demo wallet to try the exchange with play money.</p>
- <button class="opt" data-a="demo"><span class="ico">🎮</span><div>Demo wallet<span>2,500 play-money STONK and 3 starter cards, saved in this browser.</span></div></button>
+ <button class="opt" data-a="demo"><span class="ico">🎮</span><div>Demo wallet<span>500 play-money STONK and 3 starter cards, saved in this browser.</span></div></button>
  <button class="opt" disabled><span class="ico">◆</span><div>StonkFun Wallet<span>Coming with the NFT launch.</span></div></button>
  <button class="opt" disabled><span class="ico">⛓</span><div>WalletConnect<span>Coming with the NFT launch.</span></div></button>
  <div class="btns"><button class="btn alt" data-a="close">Cancel</button></div>`)}
 function needWallet(){if(U.w)return true;walletModal();toast('Connect a wallet first');return false}
-function buyModal(key,s){if(!needWallet())return;const l=listings(key).find(x=>x.serial===s);if(!l)return toast('That listing is gone');const m=mk(key),fee=Math.round(l.price*FEE*10)/10,tot=l.price+fee;
+function buyModal(key,s){if(!needWallet())return;const l=listings(key).find(x=>x.serial===s);if(!l)return toast('That listing is gone');const m=mk(key),fee=Math.round(l.price*FEE*100)/100,tot=Math.round((l.price+fee)*100)/100;
  modal(`<h2>Buy ${esc(m.c.name)}</h2><p>${ED[m.e].n} edition, serial #${s} of ${fmt(m.sup)}</p><div style="max-width:200px">${nft(m.c,m.e,{static:1,stats:false})}</div>
  <div class="lines"><div><span>Price</span><span>${fmt(l.price)} STONK</span></div><div><span>Exchange fee 10%<br><small class="mute">5% burned, 5% to treasury</small></span><span>${fee} STONK</span></div><div><span>Total</span><span>${tot.toLocaleString('en-US')} STONK</span></div></div>
  <p class="mute" style="font-size:13px">Your balance: ${fmt(U.bal)} STONK. Demo purchase, no real tokens move.</p>
  <div class="btns"><button class="btn alt" data-a="close">Cancel</button><button class="btn" data-a="confirmbuy" data-key="${key}" data-s="${s}" ${U.bal<tot?'disabled':''}>${U.bal<tot?'Not enough STONK':'Confirm purchase'}</button></div>`)}
 function priceModal(kind,key,s){if(!needWallet())return;const m=mk(key),fl=floorOf(key);
  modal(`<h2>${kind==='offer'?'Make an offer':'List for sale'}</h2><p>${esc(m.c.name)}, ${ED[m.e].n}${s?` #${s}`:''}. Current floor ${fmt(fl)} STONK.</p>
- <form data-f="${kind}" data-key="${key}" data-s="${s||''}"><label>Price in STONK<input name="p" type="number" min="1" step="1" required value="${Math.max(1,Math.round(kind==='offer'?fl*.9:fl))}"></label>
+ <form data-f="${kind}" data-key="${key}" data-s="${s||''}"><label>Price in STONK<input name="p" type="number" min="0.1" step="0.1" required value="${Math.max(.5,r1(kind==='offer'?fl*.9:fl))}"></label>
  ${kind==='list'?`<p class="mute" style="font-size:13px">When it sells you receive the price minus the 10% fee (half burned, half to the treasury).</p>`:`<p class="mute" style="font-size:13px">Offers last 7 days. In the demo, your STONK is held until you cancel.</p>`}
  <div class="btns"><button type="button" class="btn alt" data-a="close">Cancel</button><button class="btn">${kind==='offer'?'Place offer':'List it'}</button></div></form>`)}
 
@@ -531,12 +531,12 @@ const A={
   <div class="btns"><button class="btn alt" data-a="close">Mint more</button><a class="btn" href="#/collection" data-a="close">View collection</a></div>`);$('.dlg').classList.add('wide');render()},
  menu:()=>$('#nav').classList.toggle('open'),
  wallet:walletModal,close:()=>modal(''),
- demo:()=>{U.w=addr('demo'+Date.now());U.bal=2500;const r=rng(U.w),C=CARDS.filter(c=>c.r==='C');U.own=[];for(let i=0;i<3;i++){const c=C[Math.floor(r()*C.length)],key=c.id+':G';U.own.push({key,serial:1+Math.floor(r()*mk(key).sup),list:null})}save();modal('');toast('Demo wallet connected: 2,500 STONK');render()},
+ demo:()=>{U.w=addr('demo'+Date.now());U.bal=500;const r=rng(U.w),C=CARDS.filter(c=>c.r==='C');U.own=[];for(let i=0;i<3;i++){const c=C[Math.floor(r()*C.length)],key=c.id+':G';U.own.push({key,serial:1+Math.floor(r()*mk(key).sup),list:null})}save();modal('');toast('Demo wallet connected: 500 STONK');render()},
  disconnect:()=>{U.w=null;save();modal('');toast('Wallet disconnected');render()},
  reset:()=>{U={w:null,bal:0,own:[],gone:{},offers:[],act:[]};state.mint={q:1};save();toast('Demo wallet reset');render()},
  gome:()=>location.hash='#/collection',
  buy:d=>buyModal(d.key,+d.s),
- confirmbuy:d=>{const key=d.key,s=+d.s,l=listings(key).find(x=>x.serial===s);if(!l)return;const tot=l.price*(1+FEE);if(U.bal<tot)return;U.bal=Math.round((U.bal-tot)*10)/10;U.gone[key+'#'+s]=1;U.own.push({key,serial:s,list:null});act('Sale',key,s,l.price);U.act[0].from=l.seller;save();modal('');toast(`You bought ${mk(key).c.name} #${s}`);render()},
+ confirmbuy:d=>{const key=d.key,s=+d.s,l=listings(key).find(x=>x.serial===s);if(!l)return;const tot=l.price*(1+FEE);if(U.bal<tot)return;U.bal=Math.round((U.bal-tot)*100)/100;U.gone[key+'#'+s]=1;U.own.push({key,serial:s,list:null});act('Sale',key,s,l.price);U.act[0].from=l.seller;save();modal('');toast(`You bought ${mk(key).c.name} #${s}`);render()},
  offer:d=>priceModal('offer',d.key),
  list:d=>priceModal('list',d.key,+d.s),
  unlist:d=>{const o=U.own.find(o=>o.key===d.key&&o.serial===+d.s);if(o){o.list=null;save();toast('Listing cancelled');render()}},
@@ -548,7 +548,7 @@ const A={
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.classList.contains('ov')&&e.target!==el)return;const a=el.dataset.a;
  if(a==='xf'){const s=state.ex[el.dataset.set];el.checked?s.add(el.dataset.v):s.delete(el.dataset.v);state.more=0;render();return}
  if(A[a]){if(el.tagName!=='A')e.preventDefault();A[a](el.dataset)}});
-document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const p=Math.round(+f.p.value),key=f.dataset.key;if(!(p>0))return;
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const p=r1(+f.p.value),key=f.dataset.key;if(!(p>0))return;
  if(f.dataset.f==='offer'){if(p>U.bal)return toast('Not enough STONK for that offer');U.bal-=p;U.offers.push({key,price:p,exp:7,at:Date.now()});act('Offer',key,'—',p);toast('Offer placed')}
  else{const o=U.own.find(o=>o.key===key&&o.serial===+f.dataset.s);if(o){o.list=p;act('Listing',key,o.serial,p);toast('Listed for '+fmt(p)+' STONK')}}
  save();modal('');render()});
