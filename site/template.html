@@ -263,7 +263,7 @@ addEventListener('pointerdown',()=>{if(AU.music&&!AU.timer)musicOn()},{once:true
 addEventListener('keydown',()=>{if(AU.music&&!AU.timer)musicOn()},{once:true});
 document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()});
 addEventListener('storage',e=>{if(e.key===AK.m){AU.music=e.newValue==='1';AU.music?(AU.ctx&&musicOn()):musicOff();sndUI()}if(e.key===AK.s){AU.sfx=e.newValue==='1';sndUI()}});
-const SND={account:'tick',xf:'tick',music:0,sfx:0,confirmbuy:'open',confirmmint:'open',cf:'tick',mq:'tick',more:'tick',wallet:'open',buy:'open',list:'open',mint:'open',unlist:'click',openpacks:'open',refresh:'tick',close:'click'};
+const SND={colf:'tick',colreset:'tick',account:'tick',xf:'tick',music:0,sfx:0,confirmbuy:'open',confirmmint:'open',cf:'tick',mq:'tick',more:'tick',wallet:'open',buy:'open',list:'open',mint:'open',unlist:'click',openpacks:'open',refresh:'tick',close:'click'};
 
 // ---------- Solana wallets: Wallet Standard discovery (Phantom, Solflare, Backpack and any compliant wallet),
 // with a fallback to older injected providers. The game runs on Solana Devnet.
@@ -290,7 +290,7 @@ setTimeout(()=>{if(!U.wname)return;const w=allW().find(x=>x.name===U.wname);if(w
 window.StonkWallet={get address(){return SOL.active?U.w:null},get name(){return SOL.active?U.wname:null},get wallet(){return SOL.active},get account(){const w=SOL.active;return w&&!w.legacy?(w.accounts||[]).find(a=>a.address===U.w):null},chain:SOL.chain,rpc:SOL.rpc};
 
 // ---------- pages ----------
-const state={cards:{kind:'all',r:'all',q:''},ex:{kinds:new Set(),rs:new Set(),min:'',max:'',sort:'new',q:''}};
+const state={col:{kind:'all',r:'all',cost:'all',q:'',sort:'rar'},cards:{kind:'all',r:'all',q:''},ex:{kinds:new Set(),rs:new Set(),min:'',max:'',sort:'new',q:''}};
 const tape=()=>{const L=(CH.listings||[]).slice(0,24);if(L.length<4)return'';const h=L.map(l=>`<a href="#/item/${l.c.id}">${esc(l.c.name)} <span class="mute">${fmt(l.price)} STONK</span></a>`).join('');return`<div class="tape" aria-label="Latest listings"><div>${h}${h}</div></div>`};
 const loading=t=>`<div class="empty"><b>${t||'Reading Solana Devnet…'}</b></div>`;
 const chainErr=()=>CH.err?`<p class="mute" style="font-size:13px;color:var(--dn)">Couldn't reach Solana Devnet: ${esc(CH.err)}. <a href="#" data-a="refresh">Try again</a></p>`:'';
@@ -375,13 +375,23 @@ function item(id){const c=BY[id];if(!c)return`<section class="wrap"><div class="
 function collection(){if(!ON())return`<section class="wrap"><div class="sh"><div><h2>Collection</h2></div></div><div class="empty"><b>Connect a wallet to see your cards</b><p>Your cards are held on chain in your Stonk Wars account. Connect Phantom, Solflare or Backpack on Devnet.</p><button class="btn" data-a="wallet">Connect wallet</button></div></section>`;
  if(CH.player===null)return`<section class="wrap"><div class="sh"><div><h2>Collection</h2></div></div>${chainErr()}${loading('Reading your cards from Solana Devnet…')}</section>`;
  if(!CH.player)return`<section class="wrap"><div class="sh"><div><h2>Collection</h2><p>Cards you own are stored on Solana under your wallet ${short(U.w)}.</p></div></div><div class="empty"><b>No cards yet</b><div class="btns" style="justify-content:center"><a class="btn" href="#/mint">Mint a Starter Deck</a><a class="btn alt" href="#/exchange">Browse the exchange</a></div></div></section>`;
- const I=inv().sort((a,b)=>RORD[a.c.r]-RORD[b.c.r]||a.c.name.localeCompare(b.c.name)),listed=myListings(),total=I.reduce((s,x)=>s+x.n,0);
+ const all=inv(),listed=myListings(),total=all.reduce((s,x)=>s+x.n,0),f=state.col;
+ const costOf=c=>c.kind==='ticker'?null:(c.cost??null),okCost=c=>{if(f.cost==='all')return true;const v=costOf(c);if(v==null)return false;return f.cost==='5'?v>=5:v===+f.cost};
+ const SRT={rar:(a,b)=>RORD[a.c.r]-RORD[b.c.r]||a.c.name.localeCompare(b.c.name),name:(a,b)=>a.c.name.localeCompare(b.c.name),copies:(a,b)=>b.n-a.n||RORD[a.c.r]-RORD[b.c.r],cost:(a,b)=>(costOf(a.c)??99)-(costOf(b.c)??99)||a.c.name.localeCompare(b.c.name),price:(a,b)=>(a.c.kind==='ticker'?a.c.price:999)-(b.c.kind==='ticker'?b.c.price:999)||a.c.name.localeCompare(b.c.name)};
+ const I=all.filter(x=>(f.kind==='all'||x.c.kind===f.kind)&&(f.r==='all'||x.c.r===f.r)&&okCost(x.c)&&(!f.q||(x.c.name+' '+(x.c.full||'')+' '+(x.c.kw||'')+' '+x.c.text).toLowerCase().includes(f.q.toLowerCase()))).sort(SRT[f.sort]||SRT.rar),shown=I.reduce((s,x)=>s+x.n,0);
+ const tabs=(k,opts)=>`<div class="tabs">${opts.map(([v,n])=>`<button class="${f[k]===v?'on':''}" data-a="colf" data-k="${k}" data-v="${v}">${n}${v!=='all'?` <span class="mute">${all.filter(x=>k==='kind'?x.c.kind===v:x.c.r===v).reduce((s,x)=>s+x.n,0)}</span>`:''}</button>`).join('')}</div>`;
+ const fbar=`<div class="bar">${tabs('kind',[['all','All'],['ticker','Tickers'],['event','Events'],['whale','Whales'],['order','Orders']])}${tabs('r',[['all','Any rarity'],...RARS.map(r=>[r,RN[r]])])}
+ <select data-in="colcost" aria-label="Capital cost"><option value="all">Any cost</option>${['0','1','2','3','4','5'].map(v=>`<option value="${v}" ${f.cost===v?'selected':''}>Cost ${v==='5'?'5+':v}</option>`).join('')}</select>
+ <input type="search" placeholder="Search your cards" value="${esc(f.q)}" data-in="colq" aria-label="Search your cards">
+ <select data-in="colsort" aria-label="Sort">${[['rar','Rarity'],['name','Name'],['copies','Most copies'],['cost','Capital cost'],['price','Ticker price']].map(([v,n])=>`<option value="${v}" ${f.sort===v?'selected':''}>${n}</option>`).join('')}</select>
+ <span class="count">${shown===total?total+' cards':shown+' of '+total+' cards'}</span>${f.kind!=='all'||f.r!=='all'||f.cost!=='all'||f.q?'<button class="btn sm alt" data-a="colreset">Clear</button>':''}</div>`;
  return`<section class="wrap"><div class="sh"><div><h2>Collection</h2><p>Cards held on chain for your wallet ${short(U.w)} on Solana Devnet.</p></div><button class="btn alt" data-a="refresh">Refresh</button></div>${chainErr()}
  <div class="kpis"><div class="kpi"><small>STONK</small><b>${CH.stonk==null?'…':fmt(CH.stonk)}</b><span class="mute">devnet test token</span></div><div class="kpi"><small>Cards</small><b>${total}</b><span class="mute">${I.length} different of 100</span></div><div class="kpi"><small>On the exchange</small><b>${CH.listings?listed.reduce((s,l)=>s+l.quantity,0):'…'}</b><span class="mute">${listed.length} listing${listed.length===1?'':'s'}</span></div><div class="kpi"><small>SOL</small><b>${SOL.sol==null?'…':fmt(SOL.sol)}</b><span class="mute">for fees</span></div></div>
  ${CH.packs.length?`<div class="box" style="border-color:var(--up)"><b>You have ${CH.packs.length} unopened pack${CH.packs.length>1?'s':''}.</b> <button class="btn sm" data-a="openpacks" ${CH.busy?'disabled':''}>Open now</button></div>`:''}
  ${listed.length?`<h3 class="rvh">On the exchange <span class="mute">${listed.length}</span></h3><div class="grid">${listed.map(lTile).join('')}</div>`:''}
- <h3 class="rvh">In your account <span class="mute">${total}</span></h3>
- ${I.length?`<div class="grid">${I.map(x=>`<div>${nft(x.c,'G',{lp:x.n,lpl:'Copies'}).replace(/<small style="display:inline">STONK<\/small>/,'')}<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><span class="mute" style="font-size:13px;flex:1">×${x.n}</span><button class="btn sm" data-a="list" data-id="${x.id}" ${CH.busy?'disabled':''}>List</button></div></div>`).join('')}</div>`:`<div class="empty"><b>No cards yet</b><div class="btns" style="justify-content:center"><a class="btn" href="#/mint">Mint a Starter Deck</a><a class="btn alt" href="#/exchange">Browse the exchange</a></div></div>`}</section>`}
+ <h3 class="rvh">In your collection <span class="mute">${total}</span></h3>
+ ${all.length?fbar:''}
+ ${I.length?`<div class="grid">${I.map(x=>`<div>${nft(x.c,'G',{lp:x.n,lpl:'Copies'}).replace(/<small style="display:inline">STONK<\/small>/,'')}<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><span style="flex:1"></span><button class="btn sm" data-a="list" data-id="${x.id}" ${CH.busy?'disabled':''}>List</button></div></div>`).join('')}</div>`:all.length?`<div class="empty"><b>No cards match</b>Try a different filter.</div>`:`<div class="empty"><b>No cards yet</b><div class="btns" style="justify-content:center"><a class="btn" href="#/mint">Mint a Starter Deck</a><a class="btn alt" href="#/exchange">Browse the exchange</a></div></div>`}</section>`}
 function account(){
  if(!ON())return`<section class="wrap"><div class="sh"><div><h2>Account</h2></div></div><div class="empty"><b>Connect a wallet to see your account</b><p>Your wallet is your Stonk Wars account. Your cards and your ranked PvP record are stored on Solana under your wallet address.</p><button class="btn" data-a="wallet">Connect wallet</button></div>${board()}</section>`;
  if(CH.player===null)return`<section class="wrap"><div class="sh"><div><h2>Account</h2></div></div>${chainErr()}${loading('Reading your account from Solana Devnet…')}</section>`;
@@ -480,6 +490,8 @@ const A={
  list:d=>listModal(d.id),
  unlist:d=>{const l=findL(d.l);if(!l)return;chainDo(`Cancelling your ${esc(l.c.name)} listing`,(C,w)=>C.cancel(w,l),`Listing cancelled, ${l.quantity>1?l.quantity+' cards are':'the card is'} back in your account`)},
  cf:d=>{state.cards[d.k]=d.v;render()},
+ colf:d=>{state.col[d.k]=d.v;render()},
+ colreset:()=>{Object.assign(state.col,{kind:'all',r:'all',cost:'all',q:''});render()},
  xreset:()=>{Object.assign(state.ex,{kinds:new Set(),rs:new Set(),min:'',max:'',q:''});render()},
  more:()=>{state.more=(state.more||60)+60;render()}};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.classList.contains('ov')&&e.target!==el)return;const a=el.dataset.a;
@@ -498,7 +510,8 @@ let qT,uT;document.addEventListener('input',e=>{const k=e.target.dataset.in;if(!
  if(k==='uname'){state.uname=v;clearTimeout(uT);const n=$('#unote');const ok=/^[A-Za-z0-9_]{3,20}$/.test(v);state.unote=ok?'Checking…':'3 to 20 characters: letters, numbers and _';if(n)n.textContent=state.unote;
   if(ok)uT=setTimeout(async()=>{try{const t=await (await lib()).nameTaken(v);if(state.uname!==v)return;state.unote=t?`"${v}" is taken. Try another.`:`"${v}" is available.`}catch(e){state.unote=''}const n=$('#unote');if(n){n.textContent=state.unote;n.className=state.unote.includes('taken')?'dn':'up'}},400);return}
  if(k==='sort'){state.ex.sort=v;render();return}
- clearTimeout(qT);qT=setTimeout(()=>{if(k==='cq')state.cards.q=v;if(k==='xq')state.ex.q=v;if(k==='min'||k==='max')state.ex[k]=v.replace(/[^\d.]/g,'');state.more=0;render(k)},200)});
+ if(k==='colsort'||k==='colcost'){state.col[k==='colsort'?'sort':'cost']=v;render();return}
+ clearTimeout(qT);qT=setTimeout(()=>{if(k==='cq')state.cards.q=v;if(k==='colq')state.col.q=v;if(k==='xq')state.ex.q=v;if(k==='min'||k==='max')state.ex[k]=v.replace(/[^\d.]/g,'');state.more=0;render(k)},200)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!CH.busy)modal('')});
 
 // ---------- router ----------
