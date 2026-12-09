@@ -4,7 +4,7 @@ Program ID mismatch detected for program 'stonk_wars':
 
 Please run 'anchor keys sync' to update the program ID in your source code or use the '--ignore-keys' flag to skip this check.
 warning: This `cargo-build-sbf` was installed with the Solana CLI. Install the latest version with `cargo install cargo-build-sbf`, then either delete or rename `/home/runner/.local/share/solana/install/active_release/bin/cargo-build-sbf`, or place `/home/runner/.cargo/bin` before `/home/runner/.local/share/solana/install/active_release/bin` in your PATH.
-[2026-12-09T20:37:21.951880420Z WARN  cargo_build_sbf] Package 'stonk_wars' has two crate types defined: cdylib and lib. This setting precludes link-time optimizations (LTO). Use cdylib for programs to be deployed and rlib for packages to be imported by other programs as libraries.
+[2026-12-09T20:44:21.040551000Z WARN  cargo_build_sbf] Package 'stonk_wars' has two crate types defined: cdylib and lib. This setting precludes link-time optimizations (LTO). Use cdylib for programs to be deployed and rlib for packages to be imported by other programs as libraries.
 [1m[92m   Compiling[0m stonk_wars v0.1.0 (/home/runner/work/Stonk-Wars/Stonk-Wars/contracts/programs/stonk_wars)
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `custom-heap`[0m
   [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:24:1
@@ -281,5 +281,5 @@ warning: This `cargo-build-sbf` was installed with the Solana CLI. Install the l
    [1m[94m= [0m[1mnote[0m: this warning originates in the attribute macro `program` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m: `stonk_wars` (lib) generated 21 warnings
-[1m[92m    Finished[0m `release` profile [optimized] target(s) in 4.80s
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 5.09s
 warning: This `cargo-build-sbf` was installed with the Solana CLI. Install the latest version with `cargo install cargo-build-sbf`, then either delete or rename `/home/runner/.local/share/solana/install/active_release/bin/cargo-build-sbf`, or place `/home/runner/.cargo/bin` before `/home/runner/.local/share/solana/install/active_release/bin` in your PATH.

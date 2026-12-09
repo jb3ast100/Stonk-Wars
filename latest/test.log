@@ -276,27 +276,27 @@
    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
    [1m[94m= [0m[1mnote[0m: this warning originates in the attribute macro `program` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-[1m[33mwarning[0m: `stonk_wars` (lib test) generated 23 warnings
-[1m[33mwarning[0m: `stonk_wars` (lib) generated 23 warnings (23 duplicates)
-[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 2.48s
+[1m[33mwarning[0m: `stonk_wars` (lib) generated 23 warnings
+[1m[33mwarning[0m: `stonk_wars` (lib test) generated 23 warnings (23 duplicates)
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 2.56s
 [1m[92m     Running[0m unittests src/lib.rs (target/debug/deps/stonk_wars-f058016a1613a7b2)
 
 running 13 tests
 test fees::tests::match_pays_45_and_house_takes_5 ... ok
 test fees::tests::trade_fee_is_ten_percent_half_burned ... ok
-test fees::tests::mint_splits_half_and_half ... ok
-test instructions::packs::tests::pending_pack_round_trips_after_player_data ... ok
-test instructions::players::tests::usernames ... ok
 test instructions::packs::tests::finds_slot_hashes_newest_first ... ok
-test rng::tests::different_randomness_different_cards ... ok
+test instructions::packs::tests::pending_pack_round_trips_after_player_data ... ok
+test fees::tests::mint_splits_half_and_half ... ok
+test instructions::players::tests::usernames ... ok
 test rng::tests::box_is_24_packs ... ok
+test rng::tests::different_randomness_different_cards ... ok
 test rng::tests::booster_layout ... ok
-test state::tests::player_offsets_are_stable ... ok
 test rng::tests::wild_boundaries ... ok
+test state::tests::player_offsets_are_stable ... ok
 test state::tests::total_burned_offset_is_stable ... ok
 test rng::tests::wild_odds_match_spec ... ok
 
-test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 
 [1m[92m     Running[0m tests/integration.rs (target/debug/deps/integration-67e54d47a9d686c3)
 
@@ -312,7 +312,7 @@ test live_match_pays_winner_45_and_records_w_l_d ... ok
 test pause_blocks_buying_but_admin_only ... ok
 test starter_deck_goes_into_inventory_and_burns_half ... ok
 
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.16s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
 
 [1m[92m   Doc-tests[0m stonk_wars
 
