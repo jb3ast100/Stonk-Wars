@@ -526,5 +526,9 @@ function render(focus){const parts=(location.hash.replace(/^#\/?/,'')||'').split
  if(location.hash!==last){if(!focus)window.scrollTo(0,0);last=location.hash;$('#nav').classList.remove('open')}}
 addEventListener('hashchange',()=>{state.more=0;render()});
 render();sndUI();loadMarket();setInterval(()=>{if(!CH.busy&&!document.hidden)loadMarket()},120000);
+// tell open tabs when a new version of the site is deployed (an old tab can hold a stale contract address)
+const MYV=(document.querySelector('script[src^="chain.js"]')||{}).getAttribute?.('src')||'';
+async function checkVersion(){try{const h=await fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(MYV&&!h.includes(MYV)&&!$('#upd')){const d=document.createElement('div');d.id='upd';d.className='demo';d.style.cssText='background:#3a2a12;color:#ffd99a';d.innerHTML='A new version of the site is out. <a href="#" onclick="location.reload();return false" style="color:#fff;font-weight:700">Reload to update</a> before your next transaction.';document.querySelector('header').appendChild(d)}}catch(e){}}
+setInterval(()=>{if(!document.hidden)checkVersion()},60000);addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
 }
 </script></body></html>
