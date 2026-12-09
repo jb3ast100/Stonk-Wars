@@ -17,10 +17,10 @@ GAME_URL = "play/"
 
 game = GAME.read_text(encoding="utf-8")
 start = game.index("const ART={")
-end_marker = "const cardArt="
+end_marker = "const DECK="
 end = game.index("\n", game.index(end_marker))
 data = game[start:end]
-for needed in ("const TK=", "const CD=", "const RAR=", "const ARTC=", "const PH=", "function artSVG"):
+for needed in ("const TK=", "const CD=", "const RAR=", "const ARTC=", "const PH=", "const DECK=", "function artSVG"):
     if needed not in data:
         sys.exit(f"build_site: could not find {needed!r} in the game's card data block")
 
