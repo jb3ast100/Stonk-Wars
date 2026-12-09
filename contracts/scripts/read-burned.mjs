@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Reads the dApp's total STONK burned straight from the config account, with no Anchor or web3 library.
 // The same ~15 lines work in the browser for the homepage counter (see README).
-import { readDeployment } from "./common.mjs";
+import { RPC, readDeployment } from "./common.mjs";
 
 const dep = readDeployment();
-const rpc = process.env.RPC_URL || dep.rpc;
+const rpc = RPC;
 const res = await fetch(rpc, {
   method: "POST",
   headers: { "content-type": "application/json" },

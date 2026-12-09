@@ -10,7 +10,12 @@ export const { BN } = anchor;
 export const here = path.dirname(fileURLToPath(import.meta.url));
 export const contractsDir = path.resolve(here, "..");
 export const DEPLOYMENT_FILE = path.join(contractsDir, "deployments/devnet.json");
-export const RPC = process.env.RPC_URL || "https://api.devnet.solana.com";
+// RPC: RPC_URL env var, else the first line of contracts/.rpc-url (gitignored, private), else public devnet.
+const rpcFile = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), ".rpc-url");
+export const RPC =
+  process.env.RPC_URL ||
+  (fs.existsSync(rpcFile) && fs.readFileSync(rpcFile, "utf8").split(/\r?\n/)[0].trim()) ||
+  "https://api.devnet.solana.com";
 export const CORE_PROGRAM_ID = new PublicKey("CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d");
 
 export function loadKeypair(p = process.env.KEYPAIR || path.join(os.homedir(), ".config/solana/id.json")) {
