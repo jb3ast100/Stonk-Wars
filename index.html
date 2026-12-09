@@ -115,7 +115,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 .scroll{max-height:330px;overflow:auto}
 /* modal & toast */
 .ov{position:fixed;inset:0;background:#05090ae6;display:grid;place-items:center;z-index:50;padding:16px}
-.dlg.wide{max-width:920px}.reveal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}.reveal .nft{animation:pop .45s both}.reveal .art{height:90px}@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.94)}}
+.dlg.wide{max-width:920px}.reveal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0 16px}.rvh{font-size:16px;margin:14px 0 0}.rvh span{font-size:13px;font-weight:600}.reveal .nb b{font-size:14px}.reveal .nft{animation:pop .45s both}.reveal .art{height:90px}@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.94)}}
 .packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:900px){.packs{grid-template-columns:minmax(0,1fr)}}
 .pack{display:flex;flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px}.pack h3{margin:0;font-size:22px}.pack p{margin:0;color:#c4d3d4;font-size:14px}.pack ul{margin:0;padding-left:18px;color:#c4d3d4;font-size:14px}.pack .cost2{font-size:30px;font-weight:800;line-height:1}.pack .cost2 small{font-size:14px;color:var(--mute);font-weight:600}.pack .btn{margin-top:auto}
 .packart{height:150px;border-radius:16px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 30%,var(--g1),transparent 70%),linear-gradient(160deg,var(--g2),#0c1416)}.packart svg{width:96px;height:96px;filter:drop-shadow(0 8px 14px #000a)}
@@ -378,10 +378,10 @@ const FEE=.10,BURN=.05; // exchange fee 10%: 5% burned, 5% to the treasury
 // ---------- mint ----------
 const MINT_BURN=.5; // 50% of every mint is burned, 50% goes to the treasury
 // Rarity makeup: draft from the game design, not yet final. Change these two objects and everything else follows.
-const STARTER={tickers:{C:3,U:1,R:1},actions:{C:21,U:7,R:2}}; // 35 cards: 5 Tickers + 30 Actions
+const STARTER={tickers:{C:3,U:1,R:1},actions:{event:{C:13,U:4,R:1},whale:{C:4,U:2},order:{C:4,U:1,R:1}}}; // 35 cards: 5 Tickers + 18 Events, 6 Whales, 6 Orders (24 C, 8 U, 3 R)
 const BOOSTER={C:4,U:1,wild:{U:.54,R:.37,E:.05,L:.04},foil:.1,alt:.02}; // 6 cards of any type: 4 Common, 1 Uncommon, 1 wild
 const PACKS={
- starter:{n:'Starter Deck',price:100,cards:35,one:1,hue:150,icon:'stack',d:'A ready-to-play deck: 5 Tickers plus a 30-card Action deck, all Genesis edition.',list:['5 Tickers: 3 Common, 1 Uncommon, 1 Rare','30 Action cards: 21 Common, 7 Uncommon, 2 Rare','No Legendaries, so packs stay exciting','One per wallet']},
+ starter:{n:'Starter Deck',price:100,cards:35,one:1,hue:150,icon:'stack',d:'A ready-to-play deck: 5 Tickers plus a 30-card Action deck, all Genesis edition.',list:['5 Tickers: 3 Common, 1 Uncommon, 1 Rare','30 Action cards: 18 Events, 6 Whales, 6 Orders','24 Common, 8 Uncommon, 3 Rare, no Epic or Legendary','One per wallet']},
  booster:{n:'Booster Pack',price:20,cards:6,hue:45,icon:'burst',d:'Six random Genesis cards of any type, Tickers included, with a shot at Foil and Alt-Art pulls.',list:['4 Commons','1 Uncommon','1 wild card: Uncommon 54%, Rare 37%, Epic 5%, Legendary 4%','About 1 Epic every 20 packs and 1 Legendary every 25']},
  box:{n:'Booster Box',price:432,cards:144,packs:24,hue:265,icon:'vault',d:'24 Booster Packs in one mint, 10% cheaper than buying them one at a time.',list:['24 Booster Packs (144 cards)','Same odds as single packs','Saves 48 STONK']}};
 const MSTAT={burned:184620,mints:31420};
@@ -394,7 +394,7 @@ function rollBooster(){const out=[];for(let i=0;i<BOOSTER.C;i++)out.push(pickR('
  return out.map(c=>{const x=Math.random();return{c,e:x<BOOSTER.alt?'A':x<BOOSTER.alt+BOOSTER.foil?'F':'G'}})}
 function rollStarter(){let t,tries=0;const tk=r=>TK.filter(d=>d.r===r).sort(()=>Math.random()-.5);
  do{t=Object.entries(STARTER.tickers).flatMap(([r,n])=>tk(r).slice(0,n));tries++}while(t.reduce((s,d)=>s+d.p,0)>100&&tries<500);
- const wh=new Set(),act=c=>c.kind!=='ticker'&&!(c.kind==='whale'&&wh.has(c.id)),out=t.map(d=>({c:BY[d.id],e:'G'}));for(const[r,n]of Object.entries(STARTER.actions))for(let i=0;i<n;i++){const c=pickR(r,act);if(c.kind==='whale')wh.add(c.id);out.push({c,e:'G'})}return out}
+ const n={},ok=t=>c=>c.kind===t&&(n[c.id]||0)<(t==='whale'?1:3),out=t.map(d=>({c:BY[d.id],e:'G'}));for(const[ty,q]of Object.entries(STARTER.actions))for(const[r,k]of Object.entries(q))for(let i=0;i<k;i++){const c=pickR(r,ok(ty));n[c.id]=(n[c.id]||0)+1;out.push({c,e:'G'})}return out}
 
 // ---------- audio: generated with Web Audio, no files. Settings are shared with the game. ----------
 const AK={m:'stonkwars.audio.music',s:'stonkwars.audio.sfx'};
@@ -610,15 +610,17 @@ const A={
   modal(`<h2>Mint ${q>1?q+' × ':''}${P.n}</h2><p>${fmt(P.cards*q)} Genesis cards straight into your collection.</p><div class="lines"><div><span>Price</span><span>${fmt(cost)} STONK</span></div><div><span>Burned (50%)</span><span class="dn">${fmt(cost*MINT_BURN)} STONK</span></div><div><span>To treasury (50%)</span><span>${fmt(cost*(1-MINT_BURN))} STONK</span></div><div><span>You pay</span><span>${fmt(cost)} STONK</span></div></div>
   <p class="mute" style="font-size:13px">Your balance: ${fmt(U.bal)} STONK. Demo mint with play money.</p><div class="btns"><button class="btn alt" data-a="close">Cancel</button><button class="btn" data-a="confirmmint" data-k="${d.k}" data-q="${q}" ${U.bal<cost?'disabled':''}>${U.bal<cost?'Not enough STONK':'Confirm mint'}</button></div>`)},
  confirmmint:d=>{const P=PACKS[d.k],q=+d.q,cost=P.price*q;if(U.bal<cost||(P.one&&U.starter))return;
-  let got=d.k==='starter'?rollStarter():[];if(d.k!=='starter')for(let i=0;i<(P.packs||1)*q;i++)got=got.concat(rollBooster());
+  let groups;if(d.k==='starter'){const st=rollStarter();groups=[{t:'Tickers',cards:st.slice(0,5)},{t:'Action cards',cards:st.slice(5)}]}
+  else{groups=[];const n=(P.packs||1)*q;for(let i=0;i<n;i++)groups.push({t:n>1?'Pack '+(i+1):'Your pack',cards:rollBooster()})}
+  const got=groups.flatMap(g=>g.cards);
   U.bal-=cost;U.burned=(U.burned||0)+cost*MINT_BURN;U.mints=(U.mints||0)+q;if(P.one)U.starter=1;
   got.forEach(g=>{const key=g.c.id+':'+g.e;U.own.push({key,serial:1+Math.floor(Math.random()*mk(key).sup),list:null})});
   save();
-  const best=got.slice().sort((a,b)=>RORD[a.c.r]-RORD[b.c.r]||(b.e!=='G')-(a.e!=='G')),show=got.length<=8?got:best.slice(0,12);
-  const cnt=r=>got.filter(g=>g.c.r===r).length,sp=got.filter(g=>g.e!=='G').length;
-  modal(`<h2>Minted: ${q>1?q+' × ':''}${P.n}</h2><p>${got.length} cards added to your collection. ${fmt(cost*MINT_BURN)} STONK burned.${got.length>8?` Best pulls below: ${cnt('L')} Legendary, ${cnt('E')} Epic, ${cnt('R')} Rare, ${sp} Foil or Alt-Art.`:''}</p>
-  <div class="reveal">${show.map((g,i)=>nft(g.c,g.e,{static:1,stats:false}).replace('class="nft','style="animation-delay:'+(i*.12)+'s" class="nft')).join('')}</div>
-  <div class="btns"><button class="btn alt" data-a="close">Mint more</button><a class="btn" href="#/collection" data-a="close">View collection</a></div>`);$('.dlg').classList.add('wide');show.forEach((g,i)=>sfx('reveal',.35+i*.12));if(got.some(g=>g.c.r==='L'||g.c.r==='E'))sfx('rare',.4+show.length*.12);render()},
+  const cnt=r=>got.filter(g=>g.c.r===r).length,ed=e=>got.filter(g=>g.e===e).length,show=got;let k=0;
+  const sum=['C','U','R','E','L'].filter(r=>cnt(r)).map(r=>`${cnt(r)} ${RN[r]}`).join(', ')+(ed('F')?`, ${ed('F')} Foil`:'')+(ed('A')?`, ${ed('A')} Alt-Art`:'');
+  modal(`<h2>Minted: ${q>1?q+' × ':''}${P.n}</h2><p>All ${got.length} cards are now in your collection: ${sum}. ${fmt(cost*MINT_BURN)} STONK burned.</p>
+  ${groups.map(g=>`<h3 class="rvh">${g.t} <span class="mute">${g.cards.length} cards</span></h3><div class="reveal">${g.cards.map(c=>nft(c.c,c.e,{static:1,stats:false}).replace('class="nft','style="animation-delay:'+Math.min(2.4,(k++)*.06).toFixed(2)+'s" class="nft')).join('')}</div>`).join('')}
+  <div class="btns"><button class="btn alt" data-a="close">Mint more</button><a class="btn" href="#/collection" data-a="close">View collection</a></div>`);$('.dlg').classList.add('wide');show.slice(0,12).forEach((g,i)=>sfx('reveal',.35+i*.06));if(got.some(g=>g.c.r==='L'||g.c.r==='E'))sfx('rare',.5+Math.min(12,show.length)*.06);render()},
  menu:()=>$('#nav').classList.toggle('open'),
  wallet:walletModal,close:()=>modal(''),
  demo:()=>{disconnectW();U.real=0;U.wname=null;U.w=addr('demo'+Date.now());U.bal=500;const r=rng(U.w),C=CARDS.filter(c=>c.r==='C');U.own=[];for(let i=0;i<3;i++){const c=C[Math.floor(r()*C.length)],key=c.id+':G';U.own.push({key,serial:1+Math.floor(r()*mk(key).sup),list:null})}save();modal('');toast('Demo wallet connected: 500 STONK');render()},
