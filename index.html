@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <!-- GENERATED FILE. Edit site/template.html, then run: python3 tools/build_site.py -->
 <style>
-:root{color-scheme:dark;--bg:#0b1213;--panel:#121b1d;--panel2:#182326;--line:#243336;--ink:#f1f6f6;--mute:#8da2a4;--up:#3dd68c;--dn:#f2555a;--rC:#8da2a4;--rU:#3dd68c;--rR:#5aa8ff;--rL:#f5c542}
+:root{color-scheme:dark;--bg:#0b1213;--panel:#121b1d;--panel2:#182326;--line:#243336;--ink:#f1f6f6;--mute:#8da2a4;--up:#3dd68c;--dn:#f2555a;--rC:#8da2a4;--rU:#3dd68c;--rR:#5aa8ff;--rE:#b98bff;--rL:#f5c542}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;min-height:100vh}
@@ -64,7 +64,7 @@ section.wrap{padding-top:46px;padding-bottom:46px}
 /* cards */
 .nft{--rc:var(--rC);position:relative;display:flex;flex-direction:column;background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--rc);border-radius:18px;padding:9px;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
 a.nft:hover{transform:translateY(-4px);box-shadow:0 12px 30px -12px #000}
-.nft.rU{--rc:var(--rU)}.nft.rR{--rc:var(--rR)}.nft.rL{--rc:var(--rL);box-shadow:inset 0 0 0 1px #f5c54255,0 0 24px -10px #f5c542}
+.nft.rU{--rc:var(--rU)}.nft.rR{--rc:var(--rR)}.nft.rE{--rc:var(--rE)}.nft.rL{--rc:var(--rL);box-shadow:inset 0 0 0 1px #f5c54255,0 0 24px -10px #f5c542}
 .artw{position:relative;border-radius:12px;overflow:hidden}
 .art{height:128px;background:radial-gradient(circle at 50% 35%,hsl(var(--h) 65% 40% / .7),transparent 65%),linear-gradient(160deg,hsl(var(--h) 35% 17%),#0c1416)}
 .art svg{width:100%;height:100%;display:block}
@@ -221,8 +221,8 @@ const TK=[
  {id:'PUMP',s:'NVDA',nm:'Nvidia',p:15,b:2,h:95,art:'chip',r:'R',a:'Start of your turn: Pump 1 your lowest other Ticker.'},
  {id:'BOND',s:'TLT',nm:'20+ Year Treasury ETF',p:24,b:.5,h:180,art:'shield',r:'C',a:'End of round in Capitulation: Pump 1.'},
  {id:'SPY',s:'SPY',nm:'S&P 500 ETF',p:26,b:1,h:200,art:'pie',r:'C',a:"Market Rolls can't lower it by more than 3."},
- {id:'SPCX',s:'SPCX',nm:'SpaceX',p:12,b:3,h:265,art:'planet',r:'R',a:'Gains doubled during Euphoria.'},
- {id:'ZEC',s:'ZEC',nm:'Zcash',p:14,b:2,h:48,art:'mask',r:'R',kw:'Shielded',a:"Enemy cards and Short Sells can't target it."},
+ {id:'SPCX',s:'SPCX',nm:'SpaceX',p:12,b:3,h:265,art:'planet',r:'E',a:'Gains doubled during Euphoria.'},
+ {id:'ZEC',s:'ZEC',nm:'Zcash',p:14,b:2,h:48,art:'mask',r:'E',kw:'Shielded',a:"Enemy cards and Short Sells can't target it."},
  {id:'GLD',s:'GLD',nm:'Gold ETF',p:22,b:-.5,h:45,art:'goldbar',r:'U',kw:'Safe Haven',a:'When the phase becomes Capitulation, Pump 3.'},
  {id:'AAPL',s:'AAPL',nm:'Apple',p:24,b:1,h:0,art:'apple',r:'C',kw:'Blue Chip 1',a:'Every Dump on it is 1 smaller.'},
  {id:'SH',s:'SH',nm:'Inverse S&P 500 ETF',p:18,b:-1,h:215,art:'down',r:'C',a:'No ability. A plain hedge against the market.'},
@@ -308,9 +308,9 @@ const CD={
  iceberg:{n:'Iceberg Order',t:'order',c:2,trig:'counter',x:'When the enemy plays an Event that targets your Ticker or Whale, cancel it.'},
  circuit:{n:'Circuit Trip',t:'order',c:2,trig:'bigroll',x:'When a Market Roll would move any Ticker by 6 or more, cancel that roll for both players.'},
  margin:{n:'Margin Call',t:'order',c:3,trig:'phase',x:'When the phase becomes Capitulation, Dump 3 every enemy Ticker.'}};
-const RAR={pump:'C',fudc:'C',tip:'C',air:'C',hype:'C',pivot:'C',squeeze:'C',breaker:'U',dcb:'U',panic:'U',bail:'U',rug:'U',contagion:'R',rate:'R',crackdown:'R',implode:'L',bagholder:'C',copyt:'C',indexf:'C',dipbuy:'C',mm:'U',paper:'U',infl:'U',shark:'U',accum:'R',duke:'R',baron:'L',limit:'C',stop:'C',trailing:'C',takeprofit:'C',whalealert:'C',rebalance:'U',beartrap:'U',harpoon:'U',iceberg:'R',circuit:'R',margin:'R',earnbeat:'C',earnmiss:'C',dividend:'C',buydip:'C',headline:'C',dd:'C',coupon:'C',rumor:'C',halt:'U',split:'U',report:'U',buyback:'U',crunch:'U',rotation:'U',fedput:'R',spiral:'R',takeover:'R',whalehunt:'R',flashcrash:'R',hostile:'L',rally:'L',ape:'C',algo:'U',activist:'R',sovereign:'L',rumorbuy:'C',sellnews:'C',hedge:'C',shortcover:'U',countershort:'U',whalenet:'R',stoplimit:'L'};
+const RAR={pump:'C',fudc:'C',tip:'C',air:'C',hype:'C',pivot:'C',squeeze:'C',breaker:'U',dcb:'U',panic:'U',bail:'U',rug:'U',contagion:'E',rate:'E',crackdown:'R',implode:'L',bagholder:'C',copyt:'C',indexf:'C',dipbuy:'C',mm:'U',paper:'U',infl:'U',shark:'U',accum:'R',duke:'E',baron:'L',limit:'C',stop:'C',trailing:'C',takeprofit:'C',whalealert:'C',rebalance:'U',beartrap:'U',harpoon:'U',iceberg:'R',circuit:'R',margin:'E',earnbeat:'C',earnmiss:'C',dividend:'C',buydip:'C',headline:'C',dd:'C',coupon:'C',rumor:'C',halt:'U',split:'U',report:'U',buyback:'U',crunch:'U',rotation:'U',fedput:'R',spiral:'R',takeover:'R',whalehunt:'R',flashcrash:'R',hostile:'L',rally:'L',ape:'C',algo:'U',activist:'R',sovereign:'L',rumorbuy:'C',sellnews:'C',hedge:'C',shortcover:'U',countershort:'U',whalenet:'R',stoplimit:'L'};
 const ARTC={pump:['rocket',140],fudc:['megaphone',0],rug:['rug',15],squeeze:['vise',140],panic:['siren',355],tip:['eye',190],air:['parachute',170],hype:['burst',45],pivot:['swirl',210],breaker:['power',40],implode:['boom',10],bail:['ring',5],dcb:['cat',30],contagion:['virus',100],crackdown:['gavel',35],rate:['dial',265],earnbeat:['rocket',150],earnmiss:['down',0],dividend:['stack',95],buydip:['target',140],headline:['megaphone',20],dd:['eye',170],coupon:['halfcoin',100],rumor:['megaphone',300],halt:['power',0],split:['halfcoin',45],report:['rug',300],buyback:['ring',150],crunch:['vise',200],rotation:['swirl',35],fedput:['shield',210],spiral:['boom',330],takeover:['vault',150],whalehunt:['spear',210],flashcrash:['bolt',0],hostile:['gavel',300],rally:['burst',120],ape:['whale',100],algo:['whale',185,'tophat'],activist:['whale',340],sovereign:['whale',45,'crown'],rumorbuy:['rocket',130],sellnews:['megaphone',45],hedge:['shield',30],shortcover:['target',350],countershort:['spear',0],whalenet:['trap',210],stoplimit:['shield',50],trailing:['shield',95],takeprofit:['stack',140],whalealert:['bell',200],rebalance:['swirl',160],iceberg:['iceberg',200],circuit:['power',200],bagholder:['whale',330],indexf:['whale',90,'tophat'],copyt:['whale',60],dipbuy:['whale',165],paper:['whale',45],mm:['whale',125,'tophat'],accum:['whale',205,'tophat'],shark:['fin',195],duke:['whale',260,'crown'],infl:['whale',300],baron:['bear',25],stop:['shield',140],limit:['target',150],harpoon:['spear',190],beartrap:['trap',20],margin:['bell',0]};
-const RN={C:'Common',U:'Uncommon',R:'Rare',L:'Legendary'};
+const RN={C:'Common',U:'Uncommon',R:'Rare',E:'Epic',L:'Legendary'};
 for(const k in CD){CD[k].id=k;CD[k].r=RAR[k]||'C'}
 const cardArt=id=>{const a=ARTC[id]||['burst',200];return artSVG(a[0],a[1],id,a[2]?ART[a[2]]:'')};
 const DECK={pump:1,fudc:1,rug:1,squeeze:1,panic:1,tip:1,crackdown:2,rate:1,air:1,hype:1,pivot:1,breaker:1,implode:1,bail:1,dcb:1,contagion:1,dipbuy:1,paper:1,mm:1,accum:1,shark:1,duke:1,infl:1,baron:1,stop:1,limit:1,harpoon:1,beartrap:1,margin:1};
@@ -321,7 +321,8 @@ const CARDS=[...TK.map(t=>({id:t.id,kind:'ticker',name:'$'+t.s,full:t.nm,r:t.r,k
  ...Object.values(CD).map(c=>{const a=ARTC[c.id]||['burst',200];return{id:c.id,kind:c.t,name:c.n,r:c.r,text:c.x,cost:c.c,bank:c.bank,flash:c.flash,swan:c.swan,hue:a[1],art:a[0],extra:a[2]}})];
 const BY=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const ED={G:{n:'Genesis',m:1,s:1},F:{n:'Foil',m:2.6,s:.25},A:{n:'Alt-Art',m:6,s:.1}};
-const SUP={C:1000,U:500,R:200,L:50},BASE={C:2,U:4,R:10,L:45},RORD={L:0,R:1,U:2,C:3};
+const SUP={C:1000,U:500,R:200,E:100,L:50},BASE={C:2,U:4,R:8,E:24,L:45},RORD={L:0,E:1,R:2,U:3,C:4};
+if(!RN.E)RN.E='Epic';const RARS=['C','U','R','E','L'].filter(r=>CARDS.some(c=>c.r===r));
 
 // ---------- helpers ----------
 const $=s=>document.querySelector(s);
@@ -376,14 +377,14 @@ const FEE=.10,BURN=.05; // exchange fee 10%: 5% burned, 5% to the treasury
 const MINT_BURN=.5; // 50% of every mint is burned, 50% goes to the treasury
 // Rarity makeup: draft from the game design, not yet final. Change these two objects and everything else follows.
 const STARTER={tickers:{C:3,U:1,R:1},actions:{C:21,U:7,R:2}}; // 35 cards: 5 Tickers + 30 Actions
-const BOOSTER={C:4,U:1,wild:{U:.54,R:.42,L:.04},foil:.1,alt:.02}; // 6 cards of any type: 4 Common, 1 Uncommon, 1 wild
+const BOOSTER={C:4,U:1,wild:{U:.54,R:.37,E:.05,L:.04},foil:.1,alt:.02}; // 6 cards of any type: 4 Common, 1 Uncommon, 1 wild
 const PACKS={
  starter:{n:'Starter Deck',price:100,cards:35,one:1,hue:150,icon:'stack',d:'A ready-to-play deck: 5 Tickers plus a 30-card Action deck, all Genesis edition.',list:['5 Tickers: 3 Common, 1 Uncommon, 1 Rare','30 Action cards: 21 Common, 7 Uncommon, 2 Rare','No Legendaries, so packs stay exciting','One per wallet']},
- booster:{n:'Booster Pack',price:20,cards:6,hue:45,icon:'burst',d:'Six random Genesis cards of any type, Tickers included, with a shot at Foil and Alt-Art pulls.',list:['4 Commons','1 Uncommon','1 wild card: Uncommon 54%, Rare 42%, Legendary 4%','About 1 Rare every 2.4 packs and 1 Legendary every 25']},
+ booster:{n:'Booster Pack',price:20,cards:6,hue:45,icon:'burst',d:'Six random Genesis cards of any type, Tickers included, with a shot at Foil and Alt-Art pulls.',list:['4 Commons','1 Uncommon','1 wild card: Uncommon 54%, Rare 37%, Epic 5%, Legendary 4%','About 1 Epic every 20 packs and 1 Legendary every 25']},
  box:{n:'Booster Box',price:432,cards:144,packs:24,hue:265,icon:'vault',d:'24 Booster Packs in one mint, 10% cheaper than buying them one at a time.',list:['24 Booster Packs (144 cards)','Same odds as single packs','Saves 48 STONK']}};
 const MSTAT={burned:184620,mints:31420};
-const pickR=(rr,f=()=>true)=>{const L=CARDS.filter(c=>c.r===rr&&f(c));return L[Math.floor(Math.random()*L.length)]};
-function rollBooster(){const out=[];for(let i=0;i<BOOSTER.C;i++)out.push(pickR('C'));for(let i=0;i<BOOSTER.U;i++)out.push(pickR('U'));{const x=Math.random(),w=BOOSTER.wild;out.push(pickR(x<w.L?'L':x<w.L+w.R?'R':'U'))}
+const pickR=(rr,f=()=>true)=>{let L=CARDS.filter(c=>c.r===rr&&f(c));if(!L.length)L=CARDS.filter(c=>c.r==='R'&&f(c));return L[Math.floor(Math.random()*L.length)]};
+function rollBooster(){const out=[];for(let i=0;i<BOOSTER.C;i++)out.push(pickR('C'));for(let i=0;i<BOOSTER.U;i++)out.push(pickR('U'));{const x=Math.random(),w=BOOSTER.wild;out.push(pickR(x<w.L?'L':x<w.L+w.E?'E':x<w.L+w.E+w.R?'R':'U'))}
  return out.map(c=>{const x=Math.random();return{c,e:x<BOOSTER.alt?'A':x<BOOSTER.alt+BOOSTER.foil?'F':'G'}})}
 function rollStarter(){let t,tries=0;const tk=r=>TK.filter(d=>d.r===r).sort(()=>Math.random()-.5);
  do{t=Object.entries(STARTER.tickers).flatMap(([r,n])=>tk(r).slice(0,n));tries++}while(t.reduce((s,d)=>s+d.p,0)>100&&tries<500);
@@ -425,12 +426,12 @@ function mint(){const st=state.mint||(state.mint={q:1});const totB=MSTAT.burned+
  return`<section class="wrap"><div class="sh"><div><h2>Mint</h2><p>Mint Genesis cards with STONK. Every mint burns 50% of the STONK you pay, and the other 50% goes to the Stonk Wars treasury, which funds prizes and operations.</p></div>${U.w?`<span class="pill">Balance ${fmt(U.bal)} STONK</span>`:`<button class="btn alt" data-a="wallet">Connect wallet to mint</button>`}</div>
  <div class="kpis"><div class="kpi"><small>STONK burned by mints</small><b>${fmt(totB)}</b><span class="mute">gone for good</span></div><div class="kpi"><small>Sent to treasury</small><b>${fmt(totT)}</b><span class="mute">STONK</span></div><div class="kpi"><small>Mints so far</small><b>${fmt(mints)}</b><span class="mute">decks, packs and boxes</span></div><div class="kpi"><small>Every mint</small><div class="split" aria-hidden="true"><i></i><i></i></div><span><span class="dn">50% burned</span> · <span style="color:#8fd0f5">50% treasury</span></span></div></div>
  <div class="packs">${['starter','booster','box'].map(card).join('')}</div>
- <div class="box"><h3>Booster odds</h3><div style="overflow:auto"><table><thead><tr><th>Slot</th><th>Cards</th><th>Odds</th></tr></thead><tbody><tr><td>Common</td><td>4</td><td class="mute">Always</td></tr><tr><td>Uncommon</td><td>1</td><td class="mute">Always</td></tr><tr><td>Wild</td><td>1</td><td class="mute">Uncommon 54%, Rare 42%, Legendary 4%. About 1 Rare every 2.4 packs and 1 Legendary every 25 packs.</td></tr><tr><td>Edition, per card</td><td>6</td><td class="mute">Genesis 88%, Foil 10%, Alt-Art 2%</td></tr></tbody></table></div>
+ <div class="box"><h3>Booster odds</h3><div style="overflow:auto"><table><thead><tr><th>Slot</th><th>Cards</th><th>Odds</th></tr></thead><tbody><tr><td>Common</td><td>4</td><td class="mute">Always</td></tr><tr><td>Uncommon</td><td>1</td><td class="mute">Always</td></tr><tr><td>Wild</td><td>1</td><td class="mute">Uncommon 54%, Rare 37%, Epic 5%, Legendary 4%. About 1 Epic every 20 packs and 1 Legendary every 25 packs.</td></tr><tr><td>Edition, per card</td><td>6</td><td class="mute">Genesis 88%, Foil 10%, Alt-Art 2%</td></tr></tbody></table></div>
  <p class="mute" style="font-size:13px;margin:12px 0 0">Minted cards have the same rules text as the free cards and never change ranked power. Minting moves to Solana Devnet next; until then mints use play-money STONK from the demo wallet.</p></div></section>`}
 function cards(){const f=state.cards;const L=CARDS.filter(c=>(f.kind==='all'||c.kind===f.kind)&&(f.r==='all'||c.r===f.r)&&(!f.q||(c.name+' '+(c.full||'')+' '+c.text).toLowerCase().includes(f.q.toLowerCase())));
  const tabs=(k,opts)=>`<div class="tabs">${opts.map(([v,n])=>`<button class="${f[k]===v?'on':''}" data-a="cf" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
  return`<section class="wrap"><div class="sh"><div><h2>The card pool</h2><p>All 100 Genesis cards: 30 Tickers, plus Events, Whales and Orders. Every card here is free to play with in the game.</p></div><a class="btn" href="${GAME_URL}">Build a deck in game</a></div>
- <div class="bar">${tabs('kind',[['all','All'],['ticker','Tickers'],['event','Events'],['whale','Whales'],['order','Orders']])}${tabs('r',[['all','Any rarity'],['C','Common'],['U','Uncommon'],['R','Rare'],['L','Legendary']])}<input type="search" placeholder="Search cards" value="${esc(f.q)}" data-in="cq" aria-label="Search cards"><span class="count">${L.length} cards</span></div>
+ <div class="bar">${tabs('kind',[['all','All'],['ticker','Tickers'],['event','Events'],['whale','Whales'],['order','Orders']])}${tabs('r',[['all','Any rarity'],['C','Common'],['U','Uncommon'],['R','Rare'],...(RARS.includes('E')?[['E','Epic']]:[]),['L','Legendary']])}<input type="search" placeholder="Search cards" value="${esc(f.q)}" data-in="cq" aria-label="Search cards"><span class="count">${L.length} cards</span></div>
  ${L.length?`<div class="grid">${L.map(c=>nft(c,'G',{text:1})).join('')}</div>`:`<div class="empty"><b>No cards match</b>Try a different filter.</div>`}</section>`}
 
 function exchange(){const f=state.ex;
@@ -447,7 +448,7 @@ function exchange(){const f=state.ex;
  const ck=(set,v,label,extra='')=>`<label class="chk"><input type="checkbox" data-a="xf" data-set="${set}" data-v="${v}" ${f[set].has(v)?'checked':''}>${extra}${label}</label>`;
  return`<section class="wrap"><div class="sh"><div><h2>Exchange</h2><p>Trade collectible editions of every Stonk Wars card. Every listing is priced in STONK, with a 10% fee on each trade: half burned, half to the treasury.</p></div><button class="btn alt" data-a="${U.w?'gome':'wallet'}">${U.w?'My collection':'Connect wallet to trade'}</button></div>${kp}${tb}
  <div class="ex"><aside class="side"><h4>Card type</h4>${['ticker','event','whale','order'].map(k=>ck('kinds',k,TYP[k]+'s')).join('')}
- <h4>Rarity</h4>${['C','U','R','L'].map(r=>ck('rs',r,RN[r],`<i style="--rc:var(--r${r})"></i>`)).join('')}
+ <h4>Rarity</h4>${RARS.map(r=>ck('rs',r,RN[r],`<i style="--rc:var(--r${r})"></i>`)).join('')}
  <h4>Edition</h4>${['G','F','A'].map(e=>ck('eds',e,ED[e].n)).join('')}
  <h4>Floor price (STONK)</h4><div class="range"><input inputmode="numeric" placeholder="Min" value="${esc(f.min)}" data-in="min" aria-label="Minimum price"><input inputmode="numeric" placeholder="Max" value="${esc(f.max)}" data-in="max" aria-label="Maximum price"></div>
  <button class="btn sm alt" style="margin-top:14px;width:100%" data-a="xreset">Clear filters</button></aside>
@@ -526,7 +527,7 @@ const A={
   save();
   const best=got.slice().sort((a,b)=>RORD[a.c.r]-RORD[b.c.r]||(b.e!=='G')-(a.e!=='G')),show=got.length<=8?got:best.slice(0,12);
   const cnt=r=>got.filter(g=>g.c.r===r).length,sp=got.filter(g=>g.e!=='G').length;
-  modal(`<h2>Minted: ${q>1?q+' × ':''}${P.n}</h2><p>${got.length} cards added to your collection. ${fmt(cost*MINT_BURN)} STONK burned.${got.length>8?` Best pulls below: ${cnt('L')} Legendary, ${cnt('R')} Rare, ${sp} Foil or Alt-Art.`:''}</p>
+  modal(`<h2>Minted: ${q>1?q+' × ':''}${P.n}</h2><p>${got.length} cards added to your collection. ${fmt(cost*MINT_BURN)} STONK burned.${got.length>8?` Best pulls below: ${cnt('L')} Legendary, ${cnt('E')} Epic, ${cnt('R')} Rare, ${sp} Foil or Alt-Art.`:''}</p>
   <div class="reveal">${show.map((g,i)=>nft(g.c,g.e,{static:1,stats:false}).replace('class="nft','style="animation-delay:'+(i*.12)+'s" class="nft')).join('')}</div>
   <div class="btns"><button class="btn alt" data-a="close">Mint more</button><a class="btn" href="#/collection" data-a="close">View collection</a></div>`);$('.dlg').classList.add('wide');render()},
  menu:()=>$('#nav').classList.toggle('open'),

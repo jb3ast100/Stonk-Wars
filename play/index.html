@@ -8,7 +8,7 @@
    PICTURE: the live board: two rows of illustrated ticker cards facing off across the market band.
    COLOUR and TYPE: teal-black panels, white type, white pill buttons, green gains, red losses, rarity gems; Plus Jakarta Sans throughout with tabular numbers.
    LAYOUT: rival on top, market band in the middle, you and your hand below, market tape on the right (below on narrow). */
-:root{color-scheme:dark;--bg:#0b1213;--panel:#121b1d;--panel2:#182326;--line:#243336;--ink:#f1f6f6;--mute:#8da2a4;--up:#3dd68c;--dn:#f2555a;--ph:#6aa9ff;--rC:#8da2a4;--rU:#3dd68c;--rR:#5aa8ff;--rL:#f5c542}
+:root{color-scheme:dark;--bg:#0b1213;--panel:#121b1d;--panel2:#182326;--line:#243336;--ink:#f1f6f6;--mute:#8da2a4;--up:#3dd68c;--dn:#f2555a;--ph:#6aa9ff;--rC:#8da2a4;--rU:#3dd68c;--rR:#5aa8ff;--rL:#f5c542;--rE:#b98bff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;min-height:100vh}
 button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 20px;font-weight:700}
@@ -25,7 +25,7 @@ button:focus-visible,.tk:focus-visible{outline:3px solid #fff;outline-offset:2px
 .side{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px}
 .bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:14px;padding:4px 4px 10px}.bar b{color:var(--ink)}.who{font-size:17px}
 .row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.tk,.card,.wh,.rC{--rc:var(--rC)}.rU{--rc:var(--rU)}.rR{--rc:var(--rR)}.rL{--rc:var(--rL)}
+.tk,.card,.wh,.rC{--rc:var(--rC)}.rU{--rc:var(--rU)}.rR{--rc:var(--rR)}.rE{--rc:var(--rE)}.rL{--rc:var(--rL)}
 .tk{position:relative;background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--rc);border-radius:16px;padding:8px;transition:transform .15s,box-shadow .15s}
 .rL.tk,.rL.card{box-shadow:inset 0 0 0 1px #f5c54255,0 0 22px -8px #f5c542}
 .art{height:64px;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 35%,hsl(var(--h) 65% 40% / .7),transparent 65%),linear-gradient(160deg,hsl(var(--h) 35% 17%),#0c1416)}
@@ -183,8 +183,8 @@ const TK=[
  {id:'PUMP',s:'NVDA',nm:'Nvidia',p:15,b:2,h:95,art:'chip',r:'R',a:'Start of your turn: Pump 1 your lowest other Ticker.'},
  {id:'BOND',s:'TLT',nm:'20+ Year Treasury ETF',p:24,b:.5,h:180,art:'shield',r:'C',a:'End of round in Capitulation: Pump 1.'},
  {id:'SPY',s:'SPY',nm:'S&P 500 ETF',p:26,b:1,h:200,art:'pie',r:'C',a:"Market Rolls can't lower it by more than 3."},
- {id:'SPCX',s:'SPCX',nm:'SpaceX',p:12,b:3,h:265,art:'planet',r:'R',a:'Gains doubled during Euphoria.'},
- {id:'ZEC',s:'ZEC',nm:'Zcash',p:14,b:2,h:48,art:'mask',r:'R',kw:'Shielded',a:"Enemy cards and Short Sells can't target it."},
+ {id:'SPCX',s:'SPCX',nm:'SpaceX',p:12,b:3,h:265,art:'planet',r:'E',a:'Gains doubled during Euphoria.'},
+ {id:'ZEC',s:'ZEC',nm:'Zcash',p:14,b:2,h:48,art:'mask',r:'E',kw:'Shielded',a:"Enemy cards and Short Sells can't target it."},
  {id:'GLD',s:'GLD',nm:'Gold ETF',p:22,b:-.5,h:45,art:'goldbar',r:'U',kw:'Safe Haven',a:'When the phase becomes Capitulation, Pump 3.'},
  {id:'AAPL',s:'AAPL',nm:'Apple',p:24,b:1,h:0,art:'apple',r:'C',kw:'Blue Chip 1',a:'Every Dump on it is 1 smaller.'},
  {id:'SH',s:'SH',nm:'Inverse S&P 500 ETF',p:18,b:-1,h:215,art:'down',r:'C',a:'No ability. A plain hedge against the market.'},
@@ -270,9 +270,9 @@ const CD={
  iceberg:{n:'Iceberg Order',t:'order',c:2,trig:'counter',x:'When the enemy plays an Event that targets your Ticker or Whale, cancel it.'},
  circuit:{n:'Circuit Trip',t:'order',c:2,trig:'bigroll',x:'When a Market Roll would move any Ticker by 6 or more, cancel that roll for both players.'},
  margin:{n:'Margin Call',t:'order',c:3,trig:'phase',x:'When the phase becomes Capitulation, Dump 3 every enemy Ticker.'}};
-const RAR={pump:'C',fudc:'C',tip:'C',air:'C',hype:'C',pivot:'C',squeeze:'C',breaker:'U',dcb:'U',panic:'U',bail:'U',rug:'U',contagion:'R',rate:'R',crackdown:'R',implode:'L',bagholder:'C',copyt:'C',indexf:'C',dipbuy:'C',mm:'U',paper:'U',infl:'U',shark:'U',accum:'R',duke:'R',baron:'L',limit:'C',stop:'C',trailing:'C',takeprofit:'C',whalealert:'C',rebalance:'U',beartrap:'U',harpoon:'U',iceberg:'R',circuit:'R',margin:'R',earnbeat:'C',earnmiss:'C',dividend:'C',buydip:'C',headline:'C',dd:'C',coupon:'C',rumor:'C',halt:'U',split:'U',report:'U',buyback:'U',crunch:'U',rotation:'U',fedput:'R',spiral:'R',takeover:'R',whalehunt:'R',flashcrash:'R',hostile:'L',rally:'L',ape:'C',algo:'U',activist:'R',sovereign:'L',rumorbuy:'C',sellnews:'C',hedge:'C',shortcover:'U',countershort:'U',whalenet:'R',stoplimit:'L'};
+const RAR={pump:'C',fudc:'C',tip:'C',air:'C',hype:'C',pivot:'C',squeeze:'C',breaker:'U',dcb:'U',panic:'U',bail:'U',rug:'U',contagion:'E',rate:'E',crackdown:'R',implode:'L',bagholder:'C',copyt:'C',indexf:'C',dipbuy:'C',mm:'U',paper:'U',infl:'U',shark:'U',accum:'R',duke:'E',baron:'L',limit:'C',stop:'C',trailing:'C',takeprofit:'C',whalealert:'C',rebalance:'U',beartrap:'U',harpoon:'U',iceberg:'R',circuit:'R',margin:'E',earnbeat:'C',earnmiss:'C',dividend:'C',buydip:'C',headline:'C',dd:'C',coupon:'C',rumor:'C',halt:'U',split:'U',report:'U',buyback:'U',crunch:'U',rotation:'U',fedput:'R',spiral:'R',takeover:'R',whalehunt:'R',flashcrash:'R',hostile:'L',rally:'L',ape:'C',algo:'U',activist:'R',sovereign:'L',rumorbuy:'C',sellnews:'C',hedge:'C',shortcover:'U',countershort:'U',whalenet:'R',stoplimit:'L'};
 const ARTC={pump:['rocket',140],fudc:['megaphone',0],rug:['rug',15],squeeze:['vise',140],panic:['siren',355],tip:['eye',190],air:['parachute',170],hype:['burst',45],pivot:['swirl',210],breaker:['power',40],implode:['boom',10],bail:['ring',5],dcb:['cat',30],contagion:['virus',100],crackdown:['gavel',35],rate:['dial',265],earnbeat:['rocket',150],earnmiss:['down',0],dividend:['stack',95],buydip:['target',140],headline:['megaphone',20],dd:['eye',170],coupon:['halfcoin',100],rumor:['megaphone',300],halt:['power',0],split:['halfcoin',45],report:['rug',300],buyback:['ring',150],crunch:['vise',200],rotation:['swirl',35],fedput:['shield',210],spiral:['boom',330],takeover:['vault',150],whalehunt:['spear',210],flashcrash:['bolt',0],hostile:['gavel',300],rally:['burst',120],ape:['whale',100],algo:['whale',185,'tophat'],activist:['whale',340],sovereign:['whale',45,'crown'],rumorbuy:['rocket',130],sellnews:['megaphone',45],hedge:['shield',30],shortcover:['target',350],countershort:['spear',0],whalenet:['trap',210],stoplimit:['shield',50],trailing:['shield',95],takeprofit:['stack',140],whalealert:['bell',200],rebalance:['swirl',160],iceberg:['iceberg',200],circuit:['power',200],bagholder:['whale',330],indexf:['whale',90,'tophat'],copyt:['whale',60],dipbuy:['whale',165],paper:['whale',45],mm:['whale',125,'tophat'],accum:['whale',205,'tophat'],shark:['fin',195],duke:['whale',260,'crown'],infl:['whale',300],baron:['bear',25],stop:['shield',140],limit:['target',150],harpoon:['spear',190],beartrap:['trap',20],margin:['bell',0]};
-const RN={C:'Common',U:'Uncommon',R:'Rare',L:'Legendary'};
+const RN={C:'Common',U:'Uncommon',R:'Rare',E:'Epic',L:'Legendary'};
 for(const k in CD){CD[k].id=k;CD[k].r=RAR[k]||'C'}
 const cardArt=id=>{const a=ARTC[id]||['burst',200];return artSVG(a[0],a[1],id,a[2]?ART[a[2]]:'')};
 const DECK={pump:1,fudc:1,rug:1,squeeze:1,panic:1,tip:1,crackdown:2,rate:1,air:1,hype:1,pivot:1,breaker:1,implode:1,bail:1,dcb:1,contagion:1,dipbuy:1,paper:1,mm:1,accum:1,shark:1,duke:1,infl:1,baron:1,stop:1,limit:1,harpoon:1,beartrap:1,margin:1};
