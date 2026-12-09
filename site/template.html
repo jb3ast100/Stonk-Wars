@@ -29,7 +29,7 @@ nav{display:flex;gap:4px;flex:1}nav a{text-decoration:none;color:var(--mute);fon
 .wal{background:var(--panel2);border:1px solid var(--line);color:var(--ink);min-height:40px;font-size:14px}.wal b{color:var(--up)}
 .snd{width:40px;min-height:40px;padding:0;background:var(--panel2);border:1px solid var(--line);color:var(--ink)}.snd svg,.navsnd svg{width:18px;height:18px}.snd .x,.navsnd .x{display:none}.snd.off,.navsnd .off{color:var(--mute)}.snd.off .x,.navsnd .off .x{display:inline}.navsnd{display:none;gap:8px;padding:8px 6px 4px;flex-wrap:wrap}
 .menu-btn{display:none;background:var(--panel2);color:var(--ink);min-height:40px;padding:0 14px}
-@media(max-width:860px){nav{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--panel);border-bottom:1px solid var(--line);padding:10px}nav.open{display:flex}.menu-btn{display:inline-flex}.hd .sp{flex:1}.hdr .play,.hdr .snd{display:none}nav .navsnd{display:flex}}
+@media(max-width:860px){nav{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--panel);border-bottom:1px solid var(--line);padding:10px}nav.open{display:flex}.menu-btn{display:inline-flex}.hd .sp{flex:1}.hdr .play,.hdr .snd,.wal .wn{display:none}nav .navsnd{display:flex}}
 .demo{background:#1d3a36;color:#bdeedb;font-size:13px;text-align:center;padding:6px 12px}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 11px;border-radius:999px;background:#1d3a36;color:#9fe3c6}
 /* hero */
@@ -122,7 +122,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 .split{display:flex;height:12px;border-radius:999px;overflow:hidden;gap:2px;margin:6px 0}.split i{flex:1;background:var(--dn)}.split i+i{background:#8fd0f5}
 .qty{display:flex;align-items:center;gap:8px}.qty button{min-height:38px;min-width:38px;padding:0;background:var(--panel2);color:var(--ink);border:1px solid var(--line)}.qty b{min-width:26px;text-align:center;font-size:17px}
 .dlg{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:26px;max-width:480px;width:100%;max-height:90vh;overflow:auto}.dlg h2{margin:0 0 6px;font-size:26px}.dlg p{color:#c4d3d4}
-.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:18px;padding:14px 16px;margin-top:10px;min-height:68px;font-weight:600}.opt span{display:block;font-size:13px;color:var(--mute);font-weight:500;white-space:normal}.opt[disabled]{opacity:.5}.opt .ico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#0b1213;font-size:18px;flex:none}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:18px;padding:14px 16px;margin-top:10px;min-height:68px;font-weight:600}.opt span{display:block;font-size:13px;color:var(--mute);font-weight:500;white-space:normal}.opt{text-decoration:none}.opt[disabled]{opacity:.5}.opt .ico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#0b1213;font-size:18px;flex:none}
 .lines{margin:14px 0;font-size:15px}.lines div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}.lines div:last-child{font-weight:800;border:0;font-size:17px}
 .dlg .btns{margin-top:16px;justify-content:flex-end}
 .dlg label{display:block;font-weight:600;font-size:14px;margin-top:10px}.dlg label input{display:block;width:100%;margin-top:6px}
@@ -138,7 +138,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0 50px;colo
  <nav id="nav"><a href="#/" data-r="home">Home</a><a href="#/cards" data-r="cards">Cards</a><a href="#/mint" data-r="mint">Mint</a><a href="#/exchange" data-r="exchange">Exchange</a><a href="#/collection" data-r="collection">My collection</a><a href="#/how" data-r="how">How to play</a><div class="navsnd"><button class="btn sm alt" data-a="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/><path class="x" d="M3 3l18 18" stroke="currentColor" stroke-width="2.4"/></svg> Music</button><button class="btn sm alt" data-a="sfx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M3 3l18 18" stroke="currentColor" stroke-width="2.4"/></svg> Sound effects</button></div></nav>
  <span class="sp"></span>
  <div class="hdr"><button class="snd" data-a="music" aria-label="Music" title="Music on/off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/><path class="x" d="M3 3l18 18" stroke="currentColor" stroke-width="2.4"/></svg></button><button class="snd" data-a="sfx" aria-label="Sound effects" title="Sound effects on/off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M3 3l18 18" stroke="currentColor" stroke-width="2.4"/></svg></button><a class="btn sm play" href="__GAME_URL__">Play</a><button class="btn sm wal" id="wal" data-a="wallet">Connect wallet</button><button class="menu-btn" data-a="menu" aria-label="Menu">☰</button></div>
-</div><div class="demo">Exchange preview: listings, prices and the wallet are simulated. No blockchain, no real money.</div></header>
+</div><div class="demo">Devnet preview: connect Phantom, Solflare or Backpack. STONK, mints, listings and prices are simulated until the contracts launch.</div></header>
 <main id="app"></main>
 <footer><div class="wrap"><div><b style="color:var(--ink)">Stonk Wars</b> on StonkFun · a 1v1 market card battler.<br>Parody game. Real ticker symbols are used for fun; card art is original and no company logos are used. Not financial advice.</div><div><a href="__GAME_URL__">Play</a> · <a href="#/cards">Cards</a> · <a href="#/mint">Mint</a> · <a href="#/exchange">Exchange</a> · <a href="#/how">How to play</a></div></div></footer>
 <div class="toast" id="toast" role="status"></div>
@@ -270,6 +270,31 @@ document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.
 addEventListener('storage',e=>{if(e.key===AK.m){AU.music=e.newValue==='1';AU.music?(AU.ctx&&musicOn()):musicOff();sndUI()}if(e.key===AK.s){AU.sfx=e.newValue==='1';sndUI()}});
 const SND={xf:'tick',music:0,sfx:0,demo:'coin',confirmbuy:'buy',confirmmint:'mint',cf:'tick',xt:'tick',mq:'tick',more:'tick',wallet:'open',buy:'open',offer:'open',list:'open',mint:'open',close:'click'};
 
+// ---------- Solana wallets: Wallet Standard discovery (Phantom, Solflare, Backpack and any compliant wallet),
+// with a fallback to older injected providers. The game runs on Solana Devnet.
+const SOL={wallets:[],active:null,sol:null,chain:'solana:devnet',rpc:'https://api.devnet.solana.com'};
+const KNOWN=[{name:'Phantom',url:'https://phantom.app/download',deep:u=>'https://phantom.app/ul/browse/'+encodeURIComponent(u)+'?ref='+encodeURIComponent(location.origin)},
+ {name:'Solflare',url:'https://solflare.com/download',deep:u=>'https://solflare.com/ul/v1/browse/'+encodeURIComponent(u)+'?ref='+encodeURIComponent(location.origin)},
+ {name:'Backpack',url:'https://backpack.app/download'}];
+const isSolW=w=>w&&w.features&&w.features['standard:connect']&&(w.chains||[]).some(c=>String(c).startsWith('solana:'));
+function regW(...ws){let n=0;for(const w of ws)if(isSolW(w)&&!SOL.wallets.some(x=>x===w||x.name===w.name)){SOL.wallets.push(w);n++}if(n&&$('#modal .wl'))walletModal()}
+const wsApi={register:(...ws)=>{regW(...ws);return()=>{}}};
+try{addEventListener('wallet-standard:register-wallet',e=>{try{e.detail(wsApi)}catch(_){}});dispatchEvent(new CustomEvent('wallet-standard:app-ready',{detail:wsApi}))}catch(e){}
+function legacyW(){const L=[],add=(name,p)=>{if(p&&typeof p.connect==='function'&&!SOL.wallets.some(w=>w.name===name))L.push({name,legacy:p})};
+ add('Phantom',window.phantom&&window.phantom.solana);add('Solflare',window.solflare&&window.solflare.isSolflare&&window.solflare);add('Backpack',window.backpack&&window.backpack.isBackpack&&window.backpack);return L}
+const allW=()=>[...SOL.wallets,...legacyW()];
+async function solBalance(a){try{const r=await fetch(SOL.rpc,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getBalance',params:[a]})}).then(r=>r.json());SOL.sol=r.result.value/1e9}catch(e){SOL.sol=null}render();if($('#modal .wl,#modal .wme'))walletModal()}
+async function connectW(w,silent){let a;
+ if(w.legacy){const r=await w.legacy.connect(silent?{onlyIfTrusted:true}:undefined);a=String((r&&r.publicKey)||w.legacy.publicKey||'')}
+ else{const r=await w.features['standard:connect'].connect(silent?{silent:true}:undefined);const acc=((r&&r.accounts)||w.accounts||[])[0];a=acc&&acc.address}
+ if(!a)throw new Error('No account');
+ SOL.active=w;const fresh=U.w!==a;U.w=a;U.wname=w.name;U.real=1;if(fresh&&!U.bal){U.bal=500}save();solBalance(a);return a}
+async function disconnectW(){const w=SOL.active;SOL.active=null;SOL.sol=null;try{if(w&&w.legacy)await w.legacy.disconnect();else if(w&&w.features['standard:disconnect'])await w.features['standard:disconnect'].disconnect()}catch(e){}}
+// reconnect quietly to a wallet the visitor already approved
+setTimeout(()=>{if(!U.real||!U.wname)return;const w=allW().find(x=>x.name===U.wname);if(w)connectW(w,true).catch(()=>{})},700);
+// hook for the on-chain client code (mint, exchange, burn counter)
+window.StonkWallet={get address(){return SOL.active?U.w:null},get name(){return SOL.active?U.wname:null},get wallet(){return SOL.active},get account(){const w=SOL.active;return w&&!w.legacy?(w.accounts||[]).find(a=>a.address===U.w):null},chain:SOL.chain,rpc:SOL.rpc};
+
 // ---------- pages ----------
 const state={cards:{kind:'all',r:'all',q:''},ex:{tab:'browse',kinds:new Set(),rs:new Set(),eds:new Set(['G','F','A']),min:'',max:'',sort:'trend',q:''}};
 const tape=()=>{const items=KEYS.filter(k=>k.endsWith(':G')).map(mk).sort((a,b)=>Math.abs(b.ch)-Math.abs(a.ch)).slice(0,24);const h=items.map(m=>`<a href="#/item/${m.id}/G">${esc(m.c.name)} <span class="mute">${fmt(m.floor)}</span><span class="${m.ch>=0?'up':'dn'}">${m.ch>=0?'▲':'▼'} ${pct(m.ch)}</span></a>`).join('');return`<div class="tape" aria-label="Exchange movers"><div>${h}${h}</div></div>`};
@@ -365,7 +390,7 @@ function item(id,e){const c=BY[id];if(!c||!ED[e])return`<section class="wrap"><d
 
 function collection(){if(!U.w)return`<section class="wrap"><div class="sh"><div><h2>My collection</h2></div></div><div class="empty"><b>Connect a wallet to see your cards</b><p>The demo wallet gives you play-money STONK and three starter cards to try the exchange.</p><button class="btn" data-a="wallet">Connect wallet</button></div></section>`;
  const val=U.own.reduce((s,o)=>s+floorOf(o.key),0);
- return`<section class="wrap"><div class="sh"><div><h2>My collection</h2><p>Demo wallet ${short(U.w)}. Everything here is saved in this browser only.</p></div><button class="btn alt" data-a="reset">Reset demo wallet</button></div>
+ return`<section class="wrap"><div class="sh"><div><h2>My collection</h2><p>${U.real?esc(U.wname)+" wallet":"Demo wallet"} ${short(U.w)}. Cards and STONK here are simulated and saved in this browser until the contracts launch.</p></div><button class="btn alt" data-a="reset">Reset demo wallet</button></div>
  <div class="kpis"><div class="kpi"><small>Balance</small><b>${fmt(U.bal)}</b><span class="mute">STONK (play money)</span></div><div class="kpi"><small>Cards owned</small><b>${U.own.length}</b><span class="mute">${new Set(U.own.map(o=>o.key)).size} editions</span></div><div class="kpi"><small>Collection value</small><b>${fmt(val)}</b><span class="mute">STONK at floor</span></div><div class="kpi"><small>Listed for sale</small><b>${U.own.filter(o=>o.list).length}</b><span class="mute">${U.offers.length} open offers</span></div></div>
  ${U.own.length?`<div class="grid">${U.own.map(o=>{const m=mk(o.key);return`<div>${nft(m.c,m.e,{price:1})}<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><span class="mute" style="font-size:13px;flex:1">#${o.serial}${o.list?` · listed ${fmt(o.list)}`:''}</span>${o.list?`<button class="btn sm alt" data-a="unlist" data-key="${o.key}" data-s="${o.serial}">Cancel</button>`:`<button class="btn sm" data-a="list" data-key="${o.key}" data-s="${o.serial}">List</button>`}</div></div>`}).join('')}</div>`:`<div class="empty"><b>No cards yet</b><a class="btn" href="#/exchange">Browse the exchange</a></div>`}</section>`}
 
@@ -382,12 +407,20 @@ function how(){const kws=[['Pump X','Raise a Price or Bankroll by X.'],['Dump X'
 
 // ---------- modals ----------
 const modal=h=>{$('#modal').innerHTML=h?`<div class="ov" data-a="close"><div class="dlg" role="dialog" aria-modal="true">${h}</div></div>`:'';const f=$('#modal input');if(f)f.focus()};
-function walletModal(){if(U.w)return modal(`<h2>Demo wallet</h2><p>${short(U.w)}<br>Balance: <b>${fmt(U.bal)} STONK</b> (play money)</p><div class="btns"><a class="btn alt" href="#/collection" data-a="close">My collection</a><button class="btn" data-a="disconnect">Disconnect</button></div>`);
- modal(`<h2>Connect a wallet</h2><p>Stonk Wars NFTs aren't minted yet. Use the demo wallet to try the exchange with play money.</p>
- <button class="opt" data-a="demo"><span class="ico">🎮</span><div>Demo wallet<span>500 play-money STONK and 3 starter cards, saved in this browser.</span></div></button>
- <button class="opt" disabled><span class="ico">◆</span><div>StonkFun Wallet<span>Coming with the NFT launch.</span></div></button>
- <button class="opt" disabled><span class="ico">⛓</span><div>WalletConnect<span>Coming with the NFT launch.</span></div></button>
- <div class="btns"><button class="btn alt" data-a="close">Cancel</button></div>`)}
+function walletModal(){
+ if(U.w)return modal(`<div class="wme"><h2>${U.real?esc(U.wname)+' wallet':'Demo wallet'}</h2><p style="word-break:break-all">${esc(U.w)}</p>
+ <div class="lines">${U.real?`<div><span>Devnet SOL</span><span>${SOL.sol==null?(SOL.active?'…':'Reconnect to load'):fmt(SOL.sol)+' SOL'}</span></div>`:''}<div><span>STONK (play money)</span><span>${fmt(U.bal)}</span></div></div>
+ ${U.real&&!SOL.active?`<p class="mute" style="font-size:13px">Your wallet isn't connected right now. Connect it again to sign.</p>`:''}
+ <p class="mute" style="font-size:13px">STONK, mints and trades are simulated until the Stonk Wars contracts launch on Solana Devnet.</p>
+ <div class="btns"><a class="btn alt" href="#/collection" data-a="close">My collection</a>${U.real&&!SOL.active?`<button class="btn alt" data-a="reconnect">Reconnect</button>`:''}<button class="btn" data-a="disconnect">Disconnect</button></div></div>`);
+ const W=allW(),mob=matchMedia('(pointer:coarse)').matches,names=W.map(w=>w.name);
+ const row=(w,i)=>`<button class="opt" data-a="sw" data-i="${i}"><span class="ico">${w.icon?`<img src="${esc(w.icon)}" alt="" width="28" height="28" style="border-radius:8px">`:'◆'}</span><div>${esc(w.name)}<span>Detected. Connect on Solana Devnet.</span></div></button>`;
+ const miss=KNOWN.filter(k=>!names.includes(k.name)).map(k=>mob&&k.deep?`<a class="opt" href="${k.deep(location.href)}"><span class="ico">↗</span><div>Open in ${k.name}<span>Opens this site inside the ${k.name} app.</span></div></a>`:`<a class="opt" href="${k.url}" target="_blank" rel="noopener"><span class="ico">＋</span><div>${k.name}<span>Not installed. Get it, then reload this page.</span></div></a>`).join('');
+ modal(`<div class="wl"><h2>Connect a wallet</h2><p>Stonk Wars runs on Solana Devnet. Phantom, Solflare, Backpack and other Solana wallets that support the Wallet Standard all work.</p>
+ ${W.map(row).join('')}${miss}
+ <button class="opt" data-a="demo"><span class="ico">🎮</span><div>Demo wallet<span>No extension needed: 500 play-money STONK and 3 starter cards, saved in this browser.</span></div></button>
+ <p class="mute" style="font-size:13px;margin-top:12px">Switch your wallet to Devnet first. In Phantom: Settings, Developer Settings, Testnet Mode, then Solana Devnet.</p>
+ <div class="btns"><button class="btn alt" data-a="close">Cancel</button></div></div>`)}
 function needWallet(){if(U.w)return true;walletModal();toast('Connect a wallet first');return false}
 function buyModal(key,s){if(!needWallet())return;const l=listings(key).find(x=>x.serial===s);if(!l)return toast('That listing is gone');const m=mk(key),fee=Math.round(l.price*FEE*100)/100,tot=Math.round((l.price+fee)*100)/100;
  modal(`<h2>Buy ${esc(m.c.name)}</h2><p>${ED[m.e].n} edition, serial #${s} of ${fmt(m.sup)}</p><div style="max-width:200px">${nft(m.c,m.e,{static:1,stats:false})}</div>
@@ -419,8 +452,10 @@ const A={
   <div class="btns"><button class="btn alt" data-a="close">Mint more</button><a class="btn" href="#/collection" data-a="close">View collection</a></div>`);$('.dlg').classList.add('wide');show.forEach((g,i)=>sfx('reveal',.35+i*.12));if(got.some(g=>g.c.r==='L'||g.c.r==='E'))sfx('rare',.4+show.length*.12);render()},
  menu:()=>$('#nav').classList.toggle('open'),
  wallet:walletModal,close:()=>modal(''),
- demo:()=>{U.w=addr('demo'+Date.now());U.bal=500;const r=rng(U.w),C=CARDS.filter(c=>c.r==='C');U.own=[];for(let i=0;i<3;i++){const c=C[Math.floor(r()*C.length)],key=c.id+':G';U.own.push({key,serial:1+Math.floor(r()*mk(key).sup),list:null})}save();modal('');toast('Demo wallet connected: 500 STONK');render()},
- disconnect:()=>{U.w=null;save();modal('');toast('Wallet disconnected');render()},
+ demo:()=>{disconnectW();U.real=0;U.wname=null;U.w=addr('demo'+Date.now());U.bal=500;const r=rng(U.w),C=CARDS.filter(c=>c.r==='C');U.own=[];for(let i=0;i<3;i++){const c=C[Math.floor(r()*C.length)],key=c.id+':G';U.own.push({key,serial:1+Math.floor(r()*mk(key).sup),list:null})}save();modal('');toast('Demo wallet connected: 500 STONK');render()},
+ disconnect:()=>{disconnectW();U.w=null;U.real=0;U.wname=null;save();modal('');toast('Wallet disconnected');render()},
+ sw:d=>{const w=allW()[+d.i];if(!w)return;connectW(w).then(()=>{modal('');toast(w.name+' connected');sfx('coin');render()}).catch(e=>{toast(/reject|denied|cancel/i.test(e&&e.message||'')?'Connection cancelled':'Could not connect to '+w.name);sfx('err')})},
+ reconnect:()=>{const w=allW().find(x=>x.name===U.wname);if(!w)return toast(U.wname+' not found in this browser');connectW(w).then(()=>{toast(w.name+' connected');walletModal()}).catch(()=>toast('Connection cancelled'))},
  reset:()=>{U={w:null,bal:0,own:[],gone:{},offers:[],act:[]};state.mint={q:1};save();toast('Demo wallet reset');render()},
  gome:()=>location.hash='#/collection',
  buy:d=>buyModal(d.key,+d.s),
@@ -458,7 +493,7 @@ let last='';
 function render(focus){const parts=(location.hash.replace(/^#\/?/,'')||'').split('/'),r=parts[0]||'home';
  const page={home,cards,mint,exchange,collection,how}[r];$('#app').innerHTML=r==='item'?item(parts[1],parts[2]||'G'):(page||home)();
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===(r==='item'?'exchange':r)));
- const w=$('#wal');w.innerHTML=U.w?`<b>${fmt(U.bal)}</b> STONK · ${short(U.w)}`:'Connect wallet';
+ const w=$('#wal');w.innerHTML=U.w?`<b>${fmt(U.bal)}</b> STONK · ${U.real?`<span class="wn">${esc(U.wname)} </span>`:''}${short(U.w)}`:'Connect wallet';
  document.title=(r==='item'&&BY[parts[1]]?BY[parts[1]].name+' · ':'')+'Stonk Wars';
  if(focus){const f=document.querySelector(`[data-in="${focus}"]`);if(f){f.focus();const v=f.value;f.value='';f.value=v}}
  if(location.hash!==last){if(!focus)window.scrollTo(0,0);last=location.hash;$('#nav').classList.remove('open')}}
