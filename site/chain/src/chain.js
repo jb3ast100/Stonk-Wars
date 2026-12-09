@@ -10,7 +10,7 @@ const D = {
   program: "FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg",
   mint: "6ANDaDLvSHzsjYgaVL3yjWqvFaSe54ivjnwDZEcVjdbq",
   decimals: 6,
-  treasury: "GCYhy4Zbq9VKNRNg1WTESQahPwPQyX9BqSiJMhuyP9FM",
+  treasury: "5jTCiahMidLWMoLGU2DVYcTEa8S4K5gq5pAMArXGKdZ7", // default only; the live value is read from Config (byte 105)
   config: "HRCSWFXAZCABEa8sCC6DK3cKwTTMdjwDbtepkHTngMyz",
   catalog: "2mTb2L9TYTnxiJV7ZToSgepoqB7LbxeJg37HyjBYvLWu",
     vrf: "VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y",
@@ -126,7 +126,7 @@ const u64r = (d, o) => d.readBigUInt64LE(o);
 const toUi = (raw) => Number(raw) / 10 ** D.decimals;
 function decodeConfig(d) {
   return {
-    starterPrice: toUi(u64r(d, 169)), boosterPrice: toUi(u64r(d, 177)), boxPrice: toUi(u64r(d, 185)), boxPacks: d[193],
+    treasury: key(d, 105), starterPrice: toUi(u64r(d, 169)), boosterPrice: toUi(u64r(d, 177)), boxPrice: toUi(u64r(d, 185)), boxPacks: d[193],
     mintBurnBps: d.readUInt16LE(194), tradeFeeBps: d.readUInt16LE(196), tradeFeeBurnBps: d.readUInt16LE(198),
     matchEntry: toUi(u64r(d, 200)), paused: !!d[220],
     burned: { total: toUi(u64r(d, 221)), mint: toUi(u64r(d, 229)), fees: toUi(u64r(d, 237)), matches: toUi(u64r(d, 245)), treasury: toUi(u64r(d, 253)) },
@@ -154,7 +154,8 @@ function decodeListing(addr, d) {
 }
 
 // ---------- reads ----------
-async function config() { const a = await account(D.config); return decodeConfig(a.data); }
+async function config() { const a = await account(D.config), c = decodeConfig(a.data); keys().treasury = pk(c.treasury); return c; }
+const syncTreasury = () => config();
 async function player(owner) { const a = await account(playerPda(owner)); return a ? decodePlayer(a.data) : null; }
 async function nameTaken(username) { return !!(await account(namePda(username))); }
 async function stonkBalance(owner) {
@@ -292,6 +293,7 @@ async function accountIxs(owner) {
 }
 // Starter deck: one transaction, the 35 cards land straight in the inventory. Returns the card ids.
 async function buyStarter(wallet) {
+  await syncTreasury();
   const me = pk(wallet.address), pre = await accountIxs(me), before = pre.length ? { cards: Array(200).fill(0) } : await player(wallet.address);
   await run(wallet, [[...pre, ixBuyStarter(me)]]);
   fresh(); const after = await player(wallet.address), ids = [];
@@ -300,6 +302,7 @@ async function buyStarter(wallet) {
 }
 // Boosters / box: pay (one approval), then open() reveals and closes each pack.
 async function buyPacks(wallet, kind, qty = 1, onStep) {
+  await syncTreasury();
   const buyer = pk(wallet.address), groups = [], packs = [];
   const vt = await vrfTreasury(), n = kind === "box" ? 1 : qty, base = newNonce(), pre = await accountIxs(buyer);
   for (let i = 0; i < n; i++) { const b = ixBuyPacks(buyer, base + i, kind === "box", vt); groups.push([cu(300000), ...(i ? [] : pre), b.ix]); packs.push(b.pack); }
@@ -344,7 +347,7 @@ async function list(wallet, card, qty, priceEach) {
   return run(wallet, [[ixList(pk(wallet.address), newNonce(), card, qty, raw)]]);
 }
 async function cancel(wallet, l) { return run(wallet, [[ixCancel(pk(wallet.address), l.listing)]]); }
-async function buyListing(wallet, l, qty = 1) { const me = pk(wallet.address); return run(wallet, [[cu(300000), ...(await accountIxs(me)), ixBuyListing(me, l, qty)]]); }
+async function buyListing(wallet, l, qty = 1) { await syncTreasury(); const me = pk(wallet.address); return run(wallet, [[cu(300000), ...(await accountIxs(me)), ixBuyListing(me, l, qty)]]); }
 
 // ---------- live PvP escrow (25 STONK each; the game server settles and updates W-L-D) ----------
 function decodeMatch(addr, d) {
