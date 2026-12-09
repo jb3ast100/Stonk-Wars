@@ -32,6 +32,33 @@ const me = wallet.publicKey;
 const myAta = getAssociatedTokenAddressSync(mint, me);
 const nonceBase = Date.now();
 
+import fs from "node:fs";
+import path from "node:path";
+import { contractsDir } from "./common.mjs";
+const catalog = JSON.parse(fs.readFileSync(path.join(contractsDir, "catalog.json"), "utf8"));
+const RARITY = ["Common", "Uncommon", "Rare", "Epic", "Legendary"];
+
+// Check every minted NFT: owned by `owner`, in our collection, name and URI match the expected card id.
+async function verifyCards(assets, cardIds, owner) {
+  const infos = [];
+  for (let i = 0; i < assets.length; i += 100) infos.push(...(await connection.getMultipleAccountsInfo(assets.slice(i, i + 100))));
+  const shown = [];
+  infos.forEach((info, i) => {
+    if (!info || !info.owner.equals(CORE_PROGRAM_ID)) throw new Error(`card ${i} not minted`);
+    const d = info.data;
+    if (!new PublicKey(d.subarray(1, 33)).equals(owner)) throw new Error(`card ${i} has wrong owner`);
+    if (d[33] !== 2 || !new PublicKey(d.subarray(34, 66)).equals(new PublicKey(dep.collection))) throw new Error(`card ${i} not in collection`);
+    const nameLen = d.readUInt32LE(66);
+    const name = d.subarray(70, 70 + nameLen).toString("utf8");
+    const uriLen = d.readUInt32LE(70 + nameLen);
+    const uri = d.subarray(74 + nameLen, 74 + nameLen + uriLen).toString("utf8");
+    const want = catalog.cards[cardIds[i]];
+    if (name !== want.name || !uri.endsWith(`/${want.id}.json`)) throw new Error(`card ${i}: got ${name} ${uri}, want ${want.name} #${want.id}`);
+    shown.push(`${want.name} (${RARITY[want.rarity]})`);
+  });
+  return shown;
+}
+
 async function claimAll(owner, signer, pack, total) {
   for (let i = 0; i < total; i += 5) {
     const n = Math.min(5, total - i);
@@ -54,8 +81,10 @@ await program.methods
   .accountsPartial({ buyer: me, config: A.config, catalog: A.catalog, pack: starterPack, stonkMint: mint, buyerToken: myAta, treasury, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId })
   .rpc();
 step("bought starter deck (100 STONK)");
+const starterIds = (await program.account.pack.fetch(starterPack)).cards;
 const starterCards = await claimAll(me, null, starterPack, 35);
-step("minted 35 starter cards", { first_card: starterCards[0].toBase58() });
+const starterShown = await verifyCards(starterCards, starterIds, me);
+step("minted and verified 35 starter cards", { cards: starterShown });
 
 // ---- booster with the real ORAO VRF
 const vrf = new Orao(provider);
@@ -85,8 +114,11 @@ for (let i = 0; i < 30 && !revealed; i++) {
 if (!revealed) throw new Error("VRF did not fulfil within 60s");
 const boosterCards = (await program.account.pack.fetch(boosterPack)).cards;
 step("revealed booster", { card_ids: boosterCards });
-await claimAll(me, null, boosterPack, 6);
-step("minted 6 booster cards");
+const boosterAssets = await claimAll(me, null, boosterPack, 6);
+const boosterShown = await verifyCards(boosterAssets, boosterCards, me);
+const r = boosterCards.map((id) => catalog.cards[id].rarity);
+if (!(r[0] === 0 && r[1] === 0 && r[2] === 0 && r[3] === 0 && r[4] === 1 && r[5] >= 1)) throw new Error("booster slot layout wrong: " + r);
+step("minted and verified 6 booster cards", { cards: boosterShown });
 
 // ---- exchange: list a starter card, sell it to a second wallet
 const buyer = Keypair.generate();
