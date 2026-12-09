@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stonk Wars</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M7%207l19%2019%22%20stroke%3D%22%23f2555a%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M37%2037l-3-15-12%2012z%22%20fill%3D%22%23f2555a%22/%3E%3Cpath%20d%3D%22M7%2033%2026%2014%22%20stroke%3D%22%230b1213%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M7%2033%2026%2014%22%20stroke%3D%22%233dd68c%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M37%203%2022%206l12%2012z%22%20fill%3D%22%233dd68c%22/%3E%3C/svg%3E">
 <meta name="claude:search" content="Stonk Wars is a one-on-one market card battler played in the browser against a bot. You pick five parody tickers, then each round a shared market die swings both portfolios while you play events, whales and face-down orders to pump your names and liquidate the rival's. Dark arcade trading-floor look with price cards, sparklines, a phase track and a big market die. Similar to a deckbuilding duel or a stock market board game.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -463,7 +464,7 @@ function newGame(){save();const picks=[...pick].map(i=>TK[i]),cap=capOf();let bp
 function spark(h){if(h.length<2)return'<svg class="spark"></svg>';const m=Math.max(...h,1),pts=h.map((v,i)=>`${(i/(h.length-1)*100).toFixed(1)},${(22-v/m*20).toFixed(1)}`).join(' ');const up=h[h.length-1]>=h[0];
  return`<svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${up?'#0b9a54':'#e02236'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
 const fmtB=b=>String(b).replace('-','−');
-const MARK='<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 13 31 5l4 7-22 8z" fill="#8fd0f5"/><path d="M6 23l22-8 4 7-22 8z" fill="#c4e8fb"/><path d="M3 33l22-8 4 7-22 8z" fill="#8fd0f5" opacity=".8"/></svg>';
+const MARK='<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 7l19 19" stroke="#f2555a" stroke-width="5" stroke-linecap="round"/><path d="M37 37l-3-15-12 12z" fill="#f2555a"/><path d="M7 33 26 14" stroke="#0b1213" stroke-width="10" stroke-linecap="round"/><path d="M7 33 26 14" stroke="#3dd68c" stroke-width="5" stroke-linecap="round"/><path d="M37 3 22 6l12 12z" fill="#3dd68c"/></svg>';
 const LOGO=`<div class="brand">${MARK}<span>Stonk Wars</span><span class="pill">on StonkFun</span></div>`;
 const LOGO_BIG=`<div class="brand big">${MARK}<span>Stonk Wars</span></div><span class="pill">A StonkFun community game</span>`;
 function tkHTML(t,tg,cls=''){const d=t.d,v=t.v??d.p;
