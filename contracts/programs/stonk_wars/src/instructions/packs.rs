@@ -48,7 +48,7 @@ fn take_payment<'info>(
     buyer: &AccountInfo<'info>,
     price: u64,
 ) -> Result<(u64, u64)> {
-    let (burned, to_treasury) = split_mint(price, cfg.mint_burn_bps).ok_or(error!(StonkError::MathOverflow))?;
+    let (burned, to_treasury) = split_mint(price, cfg.mint_burn_bps).ok_or_else(|| error!(StonkError::MathOverflow))?;
     burn(token_program, mint, buyer_token, buyer, None, burned)?;
     transfer(token_program, mint, buyer_token, treasury, buyer, None, to_treasury, cfg.stonk_decimals)?;
     cfg.record_burn(burned, BurnSource::Mint)?;
@@ -245,7 +245,7 @@ pub fn reveal(mut ctx: Context<Reveal>) -> Result<()> {
     let data = info.try_borrow_data()?;
     let acc = orao_solana_vrf::state::RandomnessAccountData::try_deserialize(&mut &data[..])
         .map_err(|_| error!(StonkError::RandomnessNotReady))?;
-    let randomness = *acc.fulfilled_randomness().ok_or(error!(StonkError::RandomnessNotReady))?;
+    let randomness = *acc.fulfilled_randomness().ok_or_else(|| error!(StonkError::RandomnessNotReady))?;
     drop(data);
     let a = &mut ctx.accounts;
     fill_pack(pack_key, &mut a.pack, &mut a.player, &mut a.config, &a.catalog, &randomness)

@@ -42,7 +42,7 @@ pub struct PlayerCreated {
 
 /// Create your Stonk Wars account. Needed before buying packs, trading or playing ranked matches.
 pub fn create_player(ctx: Context<CreatePlayer>, username: String) -> Result<()> {
-    normalize_username(&username).ok_or(error!(StonkError::BadUsername))?;
+    normalize_username(&username).ok_or_else(|| error!(StonkError::BadUsername))?;
     let owner = ctx.accounts.owner.key();
     let p = &mut ctx.accounts.player;
     p.owner = owner;

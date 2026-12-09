@@ -275,7 +275,7 @@ pub fn settle_match(mut ctx: Context<SettleMatch>, result: u8) -> Result<()> {
         (Pubkey::default(), 0, 0, 0)
     } else {
         let (payout, burned, to_treasury) =
-            split_match(entry, a.config.match_rake_bps, a.config.match_rake_burn_bps).ok_or(error!(StonkError::MathOverflow))?;
+            split_match(entry, a.config.match_rake_bps, a.config.match_rake_burn_bps).ok_or_else(|| error!(StonkError::MathOverflow))?;
         let (winner, winner_token) = if result == RESULT_PLAYER_A {
             (a.game.player_a, a.player_a_token.to_account_info())
         } else {

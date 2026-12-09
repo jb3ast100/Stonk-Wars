@@ -130,9 +130,9 @@ pub fn buy_listing(mut ctx: Context<BuyListing>, quantity: u16, expected_price: 
     let price_each = a.listing.price;
     require!(price_each == expected_price, StonkError::PriceChanged);
     require!(quantity <= a.listing.quantity, StonkError::ListingTooSmall);
-    let total = price_each.checked_mul(quantity as u64).ok_or(error!(StonkError::MathOverflow))?;
+    let total = price_each.checked_mul(quantity as u64).ok_or_else(|| error!(StonkError::MathOverflow))?;
     let (to_seller, burned, to_treasury) =
-        split_trade(total, a.config.trade_fee_bps, a.config.trade_fee_burn_bps).ok_or(error!(StonkError::MathOverflow))?;
+        split_trade(total, a.config.trade_fee_bps, a.config.trade_fee_burn_bps).ok_or_else(|| error!(StonkError::MathOverflow))?;
 
     let tp = a.token_program.to_account_info();
     let mint = a.stonk_mint.to_account_info();

@@ -111,13 +111,13 @@ impl Config {
         + 64; // headroom for future fields
 
     pub fn record_burn(&mut self, amount: u64, source: BurnSource) -> Result<()> {
-        self.total_burned = self.total_burned.checked_add(amount).ok_or(error!(crate::errors::StonkError::MathOverflow))?;
+        self.total_burned = self.total_burned.checked_add(amount).ok_or_else(|| error!(crate::errors::StonkError::MathOverflow))?;
         let bucket = match source {
             BurnSource::Mint => &mut self.burned_from_mints,
             BurnSource::Trade => &mut self.burned_from_trades,
             BurnSource::Match => &mut self.burned_from_matches,
         };
-        *bucket = bucket.checked_add(amount).ok_or(error!(crate::errors::StonkError::MathOverflow))?;
+        *bucket = bucket.checked_add(amount).ok_or_else(|| error!(crate::errors::StonkError::MathOverflow))?;
         Ok(())
     }
 
@@ -125,7 +125,7 @@ impl Config {
         self.total_to_treasury = self
             .total_to_treasury
             .checked_add(amount)
-            .ok_or(error!(crate::errors::StonkError::MathOverflow))?;
+            .ok_or_else(|| error!(crate::errors::StonkError::MathOverflow))?;
         Ok(())
     }
 }
@@ -213,23 +213,23 @@ impl Player {
 
     pub fn add_cards(&mut self, ids: &[u16]) -> Result<()> {
         for id in ids {
-            let slot = self.cards.get_mut(*id as usize).ok_or(error!(crate::errors::StonkError::UnknownCard))?;
-            *slot = slot.checked_add(1).ok_or(error!(crate::errors::StonkError::MathOverflow))?;
+            let slot = self.cards.get_mut(*id as usize).ok_or_else(|| error!(crate::errors::StonkError::UnknownCard))?;
+            *slot = slot.checked_add(1).ok_or_else(|| error!(crate::errors::StonkError::MathOverflow))?;
         }
         self.cards_owned = self.cards_owned.saturating_add(ids.len() as u32);
         Ok(())
     }
 
     pub fn add_card(&mut self, id: u16, qty: u16) -> Result<()> {
-        let slot = self.cards.get_mut(id as usize).ok_or(error!(crate::errors::StonkError::UnknownCard))?;
-        *slot = slot.checked_add(qty).ok_or(error!(crate::errors::StonkError::MathOverflow))?;
+        let slot = self.cards.get_mut(id as usize).ok_or_else(|| error!(crate::errors::StonkError::UnknownCard))?;
+        *slot = slot.checked_add(qty).ok_or_else(|| error!(crate::errors::StonkError::MathOverflow))?;
         self.cards_owned = self.cards_owned.saturating_add(qty as u32);
         Ok(())
     }
 
     pub fn remove_card(&mut self, id: u16, qty: u16) -> Result<()> {
-        let slot = self.cards.get_mut(id as usize).ok_or(error!(crate::errors::StonkError::UnknownCard))?;
-        *slot = slot.checked_sub(qty).ok_or(error!(crate::errors::StonkError::NotEnoughCards))?;
+        let slot = self.cards.get_mut(id as usize).ok_or_else(|| error!(crate::errors::StonkError::UnknownCard))?;
+        *slot = slot.checked_sub(qty).ok_or_else(|| error!(crate::errors::StonkError::NotEnoughCards))?;
         self.cards_owned = self.cards_owned.saturating_sub(qty as u32);
         Ok(())
     }
