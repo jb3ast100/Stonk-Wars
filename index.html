@@ -582,7 +582,7 @@ function walletModal(){
  ${U.real&&!SOL.active?`<p class="mute" style="font-size:13px">Your wallet isn't connected right now. Connect it again to sign.</p>`:''}
  <p class="mute" style="font-size:13px">STONK, mints and trades are simulated until the Stonk Wars contracts launch on Solana Devnet.</p>
  <div class="btns"><a class="btn alt" href="#/collection" data-a="close">My collection</a>${U.real&&!SOL.active?`<button class="btn alt" data-a="reconnect">Reconnect</button>`:''}<button class="btn" data-a="disconnect">Disconnect</button></div></div>`);
- const W=allW(),mob=matchMedia('(pointer:coarse)').matches,names=W.map(w=>w.name);
+ const W=allW(),mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)),names=W.map(w=>w.name);
  const row=(w,i)=>`<button class="opt" data-a="sw" data-i="${i}"><span class="ico">${w.icon?`<img src="${esc(w.icon)}" alt="" width="28" height="28" style="border-radius:8px">`:'◆'}</span><div>${esc(w.name)}<span>Detected. Connect on Solana Devnet.</span></div></button>`;
  const miss=KNOWN.filter(k=>!names.includes(k.name)).map(k=>mob&&k.deep?`<a class="opt" href="${k.deep(location.href)}"><span class="ico">↗</span><div>Open in ${k.name}<span>Opens this site inside the ${k.name} app.</span></div></a>`:`<a class="opt" href="${k.url}" target="_blank" rel="noopener"><span class="ico">＋</span><div>${k.name}<span>Not installed. Get it, then reload this page.</span></div></a>`).join('');
  modal(`<div class="wl"><h2>Connect a wallet</h2><p>Stonk Wars runs on Solana Devnet. Phantom, Solflare, Backpack and other Solana wallets that support the Wallet Standard all work.</p>
