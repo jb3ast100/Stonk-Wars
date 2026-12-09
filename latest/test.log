@@ -276,124 +276,18 @@
    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
    [1m[94m= [0m[1mnote[0m: this warning originates in the attribute macro `program` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/instructions/admin.rs:66:19
-   [1m[94m|[0m
-[1m[94m66[0m [1m[94m|[0m pub fn initialize(mut ctx: Context<Initialize>, params: ConfigParams) -> Result<()> {
-   [1m[94m|[0m                   [1m[94m----[0m[1m[33m^^^[0m
-   [1m[94m|[0m                   [1m[94m|[0m
-   [1m[94m|[0m                   [1m[94mhelp: remove this `mut`[0m
-   [1m[94m|[0m
-   [1m[94m= [0m[1mnote[0m: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
-
-[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/instructions/admin.rs:91:22
-   [1m[94m|[0m
-[1m[94m91[0m [1m[94m|[0m pub fn update_config(mut ctx: Context<AdminOnly>, params: ConfigParams) -> Result<()> {
-   [1m[94m|[0m                      [1m[94m----[0m[1m[33m^^^[0m
-   [1m[94m|[0m                      [1m[94m|[0m
-   [1m[94m|[0m                      [1m[94mhelp: remove this `mut`[0m
-
-[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/instructions/admin.rs:95:19
-   [1m[94m|[0m
-[1m[94m95[0m [1m[94m|[0m pub fn set_paused(mut ctx: Context<AdminOnly>, paused: bool) -> Result<()> {
-   [1m[94m|[0m                   [1m[94m----[0m[1m[33m^^^[0m
-   [1m[94m|[0m                   [1m[94m|[0m
-   [1m[94m|[0m                   [1m[94mhelp: remove this `mut`[0m
-
-[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/admin.rs:100:18
-    [1m[94m|[0m
-[1m[94m100[0m [1m[94m|[0m pub fn set_admin(mut ctx: Context<AdminOnly>, new_admin: Pubkey) -> Result<()> {
-    [1m[94m|[0m                  [1m[94m----[0m[1m[33m^^^[0m
-    [1m[94m|[0m                  [1m[94m|[0m
-    [1m[94m|[0m                  [1m[94mhelp: remove this `mut`[0m
-
-[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/admin.rs:114:21
-    [1m[94m|[0m
-[1m[94m114[0m [1m[94m|[0m pub fn set_treasury(mut ctx: Context<SetTreasury>) -> Result<()> {
-    [1m[94m|[0m                     [1m[94m----[0m[1m[33m^^^[0m
-    [1m[94m|[0m                     [1m[94m|[0m
-    [1m[94m|[0m                     [1m[94mhelp: remove this `mut`[0m
-
-[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/admin.rs:129:18
-    [1m[94m|[0m
-[1m[94m129[0m [1m[94m|[0m pub fn set_cards(mut ctx: Context<EditCatalog>, start_id: u16, cards: Vec<CardDef>) -> Result<()> {
-    [1m[94m|[0m                  [1m[94m----[0m[1m[33m^^^[0m
-    [1m[94m|[0m                  [1m[94m|[0m
-    [1m[94m|[0m                  [1m[94mhelp: remove this `mut`[0m
-
-[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/admin.rs:146:20
-    [1m[94m|[0m
-[1m[94m146[0m [1m[94m|[0m pub fn set_starter(mut ctx: Context<EditCatalog>, starter: Vec<u16>) -> Result<()> {
-    [1m[94m|[0m                    [1m[94m----[0m[1m[33m^^^[0m
-    [1m[94m|[0m                    [1m[94m|[0m
-    [1m[94m|[0m                    [1m[94mhelp: remove this `mut`[0m
-
-[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/admin.rs:156:22
-    [1m[94m|[0m
-[1m[94m156[0m [1m[94m|[0m pub fn set_wild_odds(mut ctx: Context<EditCatalog>, odds: [u16; 4]) -> Result<()> {
-    [1m[94m|[0m                      [1m[94m----[0m[1m[33m^^^[0m
-    [1m[94m|[0m                      [1m[94m|[0m
-    [1m[94m|[0m                      [1m[94mhelp: remove this `mut`[0m
-
-[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/admin.rs:178:26
-    [1m[94m|[0m
-[1m[94m178[0m [1m[94m|[0m pub fn create_collection(mut ctx: Context<CreateCollection>, name: String, uri: String) -> Result<()> {
-    [1m[94m|[0m                          [1m[94m----[0m[1m[33m^^^[0m
-    [1m[94m|[0m                          [1m[94m|[0m
-    [1m[94m|[0m                          [1m[94mhelp: remove this `mut`[0m
-
-[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/exchange.rs:119:23
-    [1m[94m|[0m
-[1m[94m119[0m [1m[94m|[0m pub fn cancel_listing(mut ctx: Context<CancelListing>) -> Result<()> {
-    [1m[94m|[0m                       [1m[94m----[0m[1m[33m^^^[0m
-    [1m[94m|[0m                       [1m[94m|[0m
-    [1m[94m|[0m                       [1m[94mhelp: remove this `mut`[0m
-
-[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:170:21
-    [1m[94m|[0m
-[1m[94m170[0m [1m[94m|[0m pub fn cancel_match(mut ctx: Context<CancelMatch>) -> Result<()> {
-    [1m[94m|[0m                     [1m[94m----[0m[1m[33m^^^[0m
-    [1m[94m|[0m                     [1m[94m|[0m
-    [1m[94m|[0m                     [1m[94mhelp: remove this `mut`[0m
-
-[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:313:22
-    [1m[94m|[0m
-[1m[94m313[0m [1m[94m|[0m pub fn claim_timeout(mut ctx: Context<ClaimTimeout>) -> Result<()> {
-    [1m[94m|[0m                      [1m[94m----[0m[1m[33m^^^[0m
-    [1m[94m|[0m                      [1m[94m|[0m
-    [1m[94m|[0m                      [1m[94mhelp: remove this `mut`[0m
-
-[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/packs.rs:235:15
-    [1m[94m|[0m
-[1m[94m235[0m [1m[94m|[0m pub fn reveal(mut ctx: Context<Reveal>) -> Result<()> {
-    [1m[94m|[0m               [1m[94m----[0m[1m[33m^^^[0m
-    [1m[94m|[0m               [1m[94m|[0m
-    [1m[94m|[0m               [1m[94mhelp: remove this `mut`[0m
-
-[1m[33mwarning[0m: `stonk_wars` (lib test) generated 36 warnings (17 duplicates) (run `cargo fix --lib -p stonk_wars --tests` to apply 11 suggestions)
-[1m[33mwarning[0m: `stonk_wars` (lib) generated 36 warnings (19 duplicates) (run `cargo fix --lib -p stonk_wars` to apply 2 suggestions)
-[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 2.57s
+[1m[33mwarning[0m: `stonk_wars` (lib test) generated 23 warnings
+[1m[33mwarning[0m: `stonk_wars` (lib) generated 23 warnings (23 duplicates)
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 2.63s
 [1m[92m     Running[0m unittests src/lib.rs (target/debug/deps/stonk_wars-5242eb5b8fd1984d)
 
 running 9 tests
 test fees::tests::match_pays_45_and_house_takes_5 ... ok
-test fees::tests::trade_fee_is_ten_percent_half_burned ... ok
-test rng::tests::box_is_24_packs ... ok
 test fees::tests::mint_splits_half_and_half ... ok
-test rng::tests::different_randomness_different_cards ... ok
+test fees::tests::trade_fee_is_ten_percent_half_burned ... ok
 test rng::tests::wild_boundaries ... ok
+test rng::tests::box_is_24_packs ... ok
+test rng::tests::different_randomness_different_cards ... ok
 test rng::tests::booster_layout ... ok
 test state::tests::total_burned_offset_is_stable ... ok
 test rng::tests::wild_odds_match_spec ... ok
@@ -411,7 +305,7 @@ test not_enough_stonk_fails_and_nothing_is_burned ... ok
 test pause_blocks_buying_but_admin_only ... ok
 test starter_deck_mint_burns_half_and_mints_35_cards ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s
 
 [1m[92m   Doc-tests[0m stonk_wars
 
