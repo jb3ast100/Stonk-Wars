@@ -1,0 +1,11 @@
+{
+  "name": "stonk-wars-site-chain",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/chain.js --bundle --format=iife --platform=browser --minify --define:global=globalThis --inject:./src/shim.js --outfile=../../chain.js",
+    "test": "node test-ix.mjs"
+  },
+  "dependencies": { "@solana/web3.js": "1.98.4", "buffer": "6.0.3" },
+  "devDependencies": { "esbuild": "0.25.0", "@anchor-lang/core": "1.2.2" }
+}

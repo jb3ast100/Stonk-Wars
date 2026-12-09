@@ -1,14 +1,16 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stonk Wars · The market card battler</title>
-<meta name="claude:search" content="Website for Stonk Wars, a 1v1 market card battler, with a gallery of all 100 cards and a preview NFT exchange. Visitors browse card editions, view floor-price charts, listings and offers, and buy, list or bid with a demo wallet of play-money STONK. Dark trading-terminal look with teal panels, white pill buttons and illustrated collectible cards. Similar to an NFT marketplace or trading card storefront.">
+<meta name="claude:search" content="Website for Stonk Wars, a 1v1 market card battler on Solana Devnet. Visitors connect Phantom, Solflare or Backpack, mint Starter Decks and Booster Packs as NFTs with STONK, and buy, list and cancel card listings on an on-chain exchange, with a live burn counter. Dark trading-terminal look with teal panels, white pill buttons and illustrated collectible cards.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M7%207l19%2019%22%20stroke%3D%22%23f2555a%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M37%2037l-3-15-12%2012z%22%20fill%3D%22%23f2555a%22/%3E%3Cpath%20d%3D%22M7%2033%2026%2014%22%20stroke%3D%22%230b1213%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M7%2033%2026%2014%22%20stroke%3D%22%233dd68c%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M37%203%2022%206l12%2012z%22%20fill%3D%22%233dd68c%22/%3E%3C/svg%3E">
-<meta name="description" content="Stonk Wars is a 1v1 market card battler. Run a 5-Ticker portfolio through a shared, swinging market and liquidate your rival. Play in the browser, browse all 100 cards and trade collectible editions on the exchange.">
+<meta name="description" content="Stonk Wars is a 1v1 market card battler. Run a 5-Ticker portfolio through a shared, swinging market and liquidate your rival. Play in the browser, browse all 100 cards, mint them as Solana NFTs and trade them on the exchange.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="chain.js?v=2a8b38cd32" defer></script>
 <!-- GENERATED FILE. Edit site/template.html, then run: python3 tools/build_site.py -->
 <style>
 :root{color-scheme:dark;--bg:#0b1213;--panel:#121b1d;--panel2:#182326;--line:#243336;--ink:#f1f6f6;--mute:#8da2a4;--up:#3dd68c;--dn:#f2555a;--rC:#8da2a4;--rU:#3dd68c;--rR:#5aa8ff;--rE:#b98bff;--rL:#f5c542}
 *{box-sizing:border-box;min-width:0}
+nav a{white-space:nowrap}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;min-height:100vh}
 a{color:inherit}
@@ -138,7 +140,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0 50px;colo
  <nav id="nav"><a href="#/" data-r="home">Home</a><a href="#/cards" data-r="cards">Cards</a><a href="#/mint" data-r="mint">Mint</a><a href="#/exchange" data-r="exchange">Exchange</a><a href="#/collection" data-r="collection">My collection</a><a href="#/how" data-r="how">How to play</a><div class="navsnd"><button class="btn sm alt" data-a="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/><path class="x" d="M3 3l18 18" stroke="currentColor" stroke-width="2.4"/></svg> Music</button><button class="btn sm alt" data-a="sfx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M3 3l18 18" stroke="currentColor" stroke-width="2.4"/></svg> Sound effects</button></div></nav>
  <span class="sp"></span>
  <div class="hdr"><button class="snd" data-a="music" aria-label="Music" title="Music on/off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/><path class="x" d="M3 3l18 18" stroke="currentColor" stroke-width="2.4"/></svg></button><button class="snd" data-a="sfx" aria-label="Sound effects" title="Sound effects on/off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M3 3l18 18" stroke="currentColor" stroke-width="2.4"/></svg></button><a class="btn sm play" href="play/">Play</a><button class="btn sm wal" id="wal" data-a="wallet">Connect wallet</button><button class="menu-btn" data-a="menu" aria-label="Menu">☰</button></div>
-</div><div class="demo">Devnet preview: connect Phantom, Solflare or Backpack. STONK, mints, listings and prices are simulated until the contracts launch.</div></header>
+</div><div class="demo">Live on Solana Devnet: connect Phantom, Solflare or Backpack. Every mint, trade and listing is a devnet transaction you approve, paid in test STONK.</div></header>
 <main id="app"></main>
 <footer><div class="wrap"><div><b style="color:var(--ink)">Stonk Wars</b> on StonkFun · a 1v1 market card battler.<br>Parody game. Real ticker symbols are used for fun; card art is original and no company logos are used. Not financial advice.</div><div><a href="play/">Play</a> · <a href="#/cards">Cards</a> · <a href="#/mint">Mint</a> · <a href="#/exchange">Exchange</a> · <a href="#/how">How to play</a></div></div></footer>
 <div class="toast" id="toast" role="status"></div>
@@ -341,65 +343,49 @@ function toast(m){if(/^(Not enough|Connect a wallet|That listing)/.test(m))sfx('
 const kwText=t=>esc(t).replace(/\b(Pump \d+|Dump \d+|Liquidated|Relist|Short Sells?|Flash|Pegged|Diamond Hands|Halving|Decay \d|Bankroll|Capital)\b/g,'<i>$1</i>');
 
 function art(c,e){const hue=e==='A'?(c.hue+150)%360:c.hue;return artSVG(c.art,hue,c.id+(e==='A'?'alt':''),c.extra?ART[c.extra]:'')}
-function nft(c,e='G',o={}){const m=o.price?mk(c.id+':'+e):null;
- return`<${o.static?'div':'a'} class="nft r${c.r} k-${c.kind}${e==='F'?' foil':''}${e==='A'?' alt':''}${o.cls?' '+o.cls:''}" ${o.static?'':`href="#/item/${c.id}/${e}"`}>
- <div class="artw">${art(c,e)}<i class="gem" title="${RN[c.r]}"></i>${c.cost!=null?`<span class="cost" title="Capital cost">${c.cost}</span>`:''}${e!=='G'||o.edtag?`<span class="edtag">${ED[e].n}</span>`:''}</div>
+function nft(c,e='G',o={}){const href=o.href||`#/item/${c.id}`;
+ return`<${o.static?'div':'a'} class="nft r${c.r} k-${c.kind}${o.cls?' '+o.cls:''}" ${o.static?'':`href="${href}"`}>
+ <div class="artw">${art(c,'G')}<i class="gem" title="${RN[c.r]}"></i>${c.cost!=null?`<span class="cost" title="Capital cost">${c.cost}</span>`:''}</div>
  <div class="nb"><span class="ty">${TYP[c.kind]}${c.flash?' · Flash':''}${c.swan?' · Black Swan':''}</span><b>${esc(c.name)}</b><span class="sub">${c.full?esc(c.full)+' · ':''}${RN[c.r]}</span>
  ${o.text?`<p>${c.kw?`<i>${esc(c.kw)}.</i> `:''}${kwText(c.text)}</p>`:''}
  ${o.stats!==false?stats(c):''}
- ${m?`<div class="pr"><div><small>Floor</small><b>${fmt(floorOf(m.key))}</b> <small style="display:inline">STONK</small></div><span class="${m.ch>=0?'up':'dn'}" style="font-weight:700;font-size:13px">${pct(m.ch)}</span></div>`:''}
+ ${o.lp!=null?`<div class="pr"><div><small>${o.lpl||'Price'}</small><b>${fmt(o.lp)}</b> <small style="display:inline">STONK</small></div>${o.lpr||''}</div>`:''}
  </div></${o.static?'div':'a'}>`}
 function stats(c){if(c.kind==='ticker')return`<div class="stats"><span><small>Price</small>${c.price}</span><span><small>Beta</small>${fmtB(c.beta)}</span></div>`;if(c.kind==='whale')return`<div class="stats"><span><small>Bankroll</small>${c.bank}</span></div>`;return''}
 
-// ---------- simulated market ----------
-const MK={};
-function mk(key){if(MK[key])return MK[key];const[id,e]=key.split(':'),c=BY[id],r=rng('mkt'+key);
- const sup=Math.max(5,Math.round(SUP[c.r]*ED[e].s));
- const floor0=BASE[c.r]*ED[e].m*(.6+r()*1.1)*(c.kind==='ticker'?1.25:1);
- const hist=[];let v=floor0*(.7+r()*.5);for(let i=0;i<30;i++){v=Math.max(1,v*(1+(r()-.48)*.12));hist.push(v)}
- const k=floor0/hist[29];for(let i=0;i<30;i++)hist[i]=Math.max(.5,Math.round(hist[i]*k*10)/10);
- const floor=Math.max(.5,r1(hist[29]));hist[29]=floor;
- const ch=(hist[29]-hist[28])/hist[28];
- const n=3+Math.floor(r()*9),used=new Set(),L=[];
- for(let i=0;i<n;i++){let s;do{s=1+Math.floor(r()*sup)}while(used.has(s)&&used.size<sup);used.add(s);L.push({key,serial:s,price:i===0?floor:r1(floor*(1+i*.05+r()*.06)),seller:addr(key+'s'+i),at:r()*96})}
- const B=[];for(let i=0;i<4;i++)B.push({price:Math.max(.5,r1(floor*(.72+r()*.24))),from:addr(key+'b'+i),exp:1+Math.floor(r()*7)});B.sort((a,b)=>b.price-a.price);
- const A=[];for(let i=0;i<9;i++){const h=i*6+r()*30;A.push({t:r()<.8?'Sale':'Listing',serial:1+Math.floor(r()*sup),price:r1(hist[Math.max(0,29-Math.floor(h/24))]*(.9+r()*.2)),from:addr(key+'f'+i),to:addr(key+'t'+i),h})}A.sort((a,b)=>a.h-b.h);
- return MK[key]={key,id,e,c,sup,floor,hist,ch,list:L,bids:B,act:A,holders:Math.round(sup*(.3+r()*.45)),vol:Math.round(floor*(4+r()*40))}}
-const KEYS=CARDS.flatMap(c=>['G','F','A'].map(e=>c.id+':'+e));
-
-// ---------- user (demo wallet) ----------
-const LS='stonkwars.site.v1';let U;try{U=JSON.parse(localStorage.getItem(LS))}catch(e){}
-U=U||{w:null,bal:0,own:[],gone:{},offers:[],act:[]};
+// ---------- this browser (only the wallet name and card addresses it has seen; everything else is read from the chain) ----------
+const LS='stonkwars.site.v2';let U;try{U=JSON.parse(localStorage.getItem(LS))}catch(e){}
+U=U&&U.v===2?U:{v:2,w:null,wname:null,known:[]};
+try{localStorage.removeItem('stonkwars.site.v1')}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(U))}catch(e){}};
-const myList=key=>U.own.filter(o=>o.key===key&&o.list).map(o=>({key,serial:o.serial,price:o.list,seller:U.w,at:0,mine:1}));
-function listings(key){const m=mk(key);return[...m.list.filter(l=>!U.gone[key+'#'+l.serial]),...myList(key)].sort((a,b)=>a.price-b.price)}
-function floorOf(key){const L=listings(key);return L.length?L[0].price:mk(key).floor}
-const FEE=.10,BURN=.05; // exchange fee 10%: 5% burned, 5% to the treasury
-// ---------- mint ----------
-const MINT_BURN=.5; // 50% of every mint is burned, 50% goes to the treasury
-// Rarity makeup: draft from the game design, not yet final. Change these two objects and everything else follows.
-const STARTER={tickers:{C:3,U:1,R:1},actions:{event:{C:13,U:4,R:1},whale:{C:4,U:2},order:{C:4,U:1,R:1}}}; // 35 cards: 5 Tickers + 18 Events, 6 Whales, 6 Orders (24 C, 8 U, 3 R)
-const BOOSTER={C:4,U:1,wild:{U:.54,R:.37,E:.05,L:.04},foil:.1,alt:.02}; // 6 cards of any type: 4 Common, 1 Uncommon, 1 wild
+const remember=a=>{for(const x of a)if(!U.known.includes(x))U.known.push(x);U.known=U.known.slice(-2000);save()};
+// ---------- Solana Devnet: contracts in contracts/deployments/devnet.json ----------
+// Card ids on chain index this list (contracts/catalog.json), the starter deck is fixed by the Catalog account.
+const CID=["HODL", "SATS", "MOON", "WOOF", "APE", "PEG", "RUG", "GAS", "YOLO", "BAG", "DEFI", "FUD", "PUMP", "BOND", "SPY", "SPCX", "ZEC", "GLD", "AAPL", "SH", "PEPE", "SHIB", "PLTR", "SOL", "MSFT", "META", "XRP", "AMZN", "BRKB", "STONK", "pump", "fudc", "rug", "squeeze", "panic", "tip", "air", "hype", "pivot", "breaker", "implode", "bail", "dcb", "contagion", "crackdown", "rate", "bagholder", "indexf", "copyt", "dipbuy", "paper", "mm", "earnbeat", "earnmiss", "dividend", "buydip", "headline", "dd", "coupon", "rumor", "halt", "split", "report", "buyback", "crunch", "rotation", "fedput", "spiral", "takeover", "whalehunt", "flashcrash", "hostile", "rally", "ape", "algo", "activist", "sovereign", "rumorbuy", "sellnews", "hedge", "shortcover", "countershort", "whalenet", "stoplimit", "accum", "shark", "duke", "infl", "baron", "stop", "limit", "harpoon", "beartrap", "trailing", "takeprofit", "whalealert", "rebalance", "iceberg", "circuit", "margin"];
+const STARTER_IDS=[3, 4, 18, 17, 12, 46, 47, 48, 49, 73, 50, 77, 78, 79, 89, 80, 81, 30, 31, 33, 35, 36, 37, 38, 52, 53, 54, 55, 56, 32, 34, 39, 41, 44, 66];
+const cardOf=i=>BY[CID[i]];
+const MINT_BURN=.5,FEE=.10,BURN=.05; // read from Config when it loads; these are the deployed values
 const PACKS={
- starter:{n:'Starter Deck',price:100,cards:35,one:1,hue:150,icon:'stack',d:'A ready-to-play deck: 5 Tickers plus a 30-card Action deck, all Genesis edition.',list:['5 Tickers: 3 Common, 1 Uncommon, 1 Rare','30 Action cards: 18 Events, 6 Whales, 6 Orders','24 Common, 8 Uncommon, 3 Rare, no Epic or Legendary','One per wallet']},
- booster:{n:'Booster Pack',price:20,cards:6,hue:45,icon:'burst',d:'Six random Genesis cards of any type, Tickers included, with a shot at Foil and Alt-Art pulls.',list:['4 Commons','1 Uncommon','1 wild card: Uncommon 54%, Rare 37%, Epic 5%, Legendary 4%','About 1 Epic every 20 packs and 1 Legendary every 25']},
+ starter:{n:'Starter Deck',price:100,cards:35,hue:150,icon:'stack',d:'A ready-to-play deck: 5 Tickers plus a 30-card Action deck. Every player gets the same 35 cards.',list:[]},
+ booster:{n:'Booster Pack',price:20,cards:6,hue:45,icon:'burst',d:'Six random cards of any type, Tickers included. The ORAO VRF oracle picks them on chain, so nobody can rig a pack.',list:['4 Commons','1 Uncommon','1 wild card: Uncommon 54%, Rare 37%, Epic 5%, Legendary 4%','About 1 Epic every 20 packs and 1 Legendary every 25']},
  box:{n:'Booster Box',price:432,cards:144,packs:24,hue:265,icon:'vault',d:'24 Booster Packs in one mint, 10% cheaper than buying them one at a time.',list:['24 Booster Packs (144 cards)','Same odds as single packs','Saves 48 STONK']}};
-const MSTAT={burned:184620,mints:31420};
-// Simulated burn totals until the Solana contracts are live; swap BURNED() for an on-chain read then.
-const FSTAT={burned:96410};
+{const s=STARTER_IDS.map(cardOf),n=f=>s.filter(f).length,tk=['C','U','R'].map(r=>[r,n(c=>c.kind==='ticker'&&c.r===r)]).filter(x=>x[1]);
+ PACKS.starter.list=[`5 Tickers: ${tk.map(([r,k])=>k+' '+RN[r]).join(', ')}`,`30 Action cards: ${n(c=>c.kind==='event')} Events, ${n(c=>c.kind==='whale')} Whales, ${n(c=>c.kind==='order')} Orders`,['C','U','R','E','L'].filter(r=>n(c=>c.r===r)).map(r=>n(c=>c.r===r)+' '+RN[r]).join(', ')]}
 const PVP={entry:25,prize:45,rounds:15}; // 50 STONK pot: winner 45, house 5 (10%)
-// On-chain burn counter: set CONFIG_ADDRESS to the Config PDA ["config"] of program FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg once it's on devnet.
-const CHAIN={program:'FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg',config:null,decimals:6,burn:null};
-const BURNED=()=>CHAIN.burn||({mint:MSTAT.burned+(U.burned||0),fees:FSTAT.burned+(U.feeBurn||0)});
-async function loadChainBurn(){if(!CHAIN.config)return;try{const r=await fetch('https://api.devnet.solana.com',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getAccountInfo',params:[CHAIN.config,{encoding:'base64'}]})}).then(r=>r.json());
- const b=Uint8Array.from(atob(r.result.value.data[0]),c=>c.charCodeAt(0)),v=new DataView(b.buffer),u=o=>Number(v.getBigUint64(o,true))/10**CHAIN.decimals;
- CHAIN.burn={total:u(221),mint:u(229),fees:u(237),matches:u(245),treasury:u(253),live:1};render()}catch(e){}}
-const pickR=(rr,f=()=>true)=>{let L=CARDS.filter(c=>c.r===rr&&f(c));if(!L.length)L=CARDS.filter(c=>c.r==='R'&&f(c));return L[Math.floor(Math.random()*L.length)]};
-function rollBooster(){const out=[];for(let i=0;i<BOOSTER.C;i++)out.push(pickR('C'));for(let i=0;i<BOOSTER.U;i++)out.push(pickR('U'));{const x=Math.random(),w=BOOSTER.wild;out.push(pickR(x<w.L?'L':x<w.L+w.E?'E':x<w.L+w.E+w.R?'R':'U'))}
- return out.map(c=>{const x=Math.random();return{c,e:x<BOOSTER.alt?'A':x<BOOSTER.alt+BOOSTER.foil?'F':'G'}})}
-function rollStarter(){let t,tries=0;const tk=r=>TK.filter(d=>d.r===r).sort(()=>Math.random()-.5);
- do{t=Object.entries(STARTER.tickers).flatMap(([r,n])=>tk(r).slice(0,n));tries++}while(t.reduce((s,d)=>s+d.p,0)>100&&tries<500);
- const n={},ok=t=>c=>c.kind===t&&(n[c.id]||0)<(t==='whale'?1:3),out=t.map(d=>({c:BY[d.id],e:'G'}));for(const[ty,q]of Object.entries(STARTER.actions))for(const[r,k]of Object.entries(q))for(let i=0;i<k;i++){const c=pickR(r,ok(ty));n[c.id]=(n[c.id]||0)+1;out.push({c,e:'G'})}return out}
+const CHAIN={program:'FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg',config:'HRCSWFXAZCABEa8sCC6DK3cKwTTMdjwDbtepkHTngMyz',explorer:s=>'https://explorer.solana.com/'+s+'?cluster=devnet'};
+// Live state, all read from devnet. null = not loaded yet.
+const CH={cfg:null,listings:null,mine:null,packs:[],stonk:null,err:null,busy:0};
+function lib(){if(window.StonkChain)return Promise.resolve(window.StonkChain);return new Promise((res,rej)=>{addEventListener('stonkchain-ready',()=>res(window.StonkChain),{once:true});setTimeout(()=>window.StonkChain?res(window.StonkChain):rej(new Error('Could not load the Solana client')),20000)})}
+const ON=()=>!!(SOL.active&&U.w);
+function W(){const w=SOL.active;if(!w)throw new Error('Connect your wallet first');return w.legacy?{address:U.w,legacy:w.legacy}:{address:U.w,wallet:w,account:(w.accounts||[]).find(a=>a.address===U.w)||(w.accounts||[])[0]}}
+async function loadMarket(){try{const C=await lib();const[cfg,L]=await Promise.all([C.config(),C.listings()]);CH.cfg=cfg;CH.listings=L.map(l=>({...l,c:cardOf(l.card)})).filter(l=>l.c).sort((a,b)=>b.createdAt-a.createdAt);CH.err=null;
+ PACKS.starter.price=cfg.starterPrice;PACKS.booster.price=cfg.boosterPrice;PACKS.box.price=cfg.boxPrice}catch(e){CH.err=e.message||'Could not reach Solana Devnet';if(!CH.listings)CH.listings=[]}render()}
+async function loadMe(){if(!U.w)return;const me=U.w;try{const C=await lib();const[st,sol,mine,packs]=await Promise.all([C.stonkBalance(me),C.solBalance(me),C.myCards(me,U.known),C.myPacks(me).catch(()=>[])]);if(U.w!==me)return;
+ CH.stonk=st;SOL.sol=sol;CH.mine=mine.map(a=>({...a,c:cardOf(a.card)})).filter(a=>a.c);CH.packs=packs;remember(mine.map(a=>a.asset))}catch(e){CH.err=e.message}render();if($('#modal .wme'))walletModal()}
+const refresh=()=>{loadMarket();loadMe()};
+const myListings=()=>(CH.listings||[]).filter(l=>l.seller===U.w);
+const tx=s=>`<a href="${CHAIN.explorer('tx/'+s)}" target="_blank" rel="noopener">view on explorer</a>`;
+const BURNED=()=>CH.cfg&&CH.cfg.burned;
 
 // ---------- audio: generated with Web Audio, no files. Settings are shared with the game. ----------
 const AK={m:'stonkwars.audio.music',s:'stonkwars.audio.sfx'};
@@ -442,7 +428,7 @@ addEventListener('pointerdown',()=>{if(AU.music&&!AU.timer)musicOn()},{once:true
 addEventListener('keydown',()=>{if(AU.music&&!AU.timer)musicOn()},{once:true});
 document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()});
 addEventListener('storage',e=>{if(e.key===AK.m){AU.music=e.newValue==='1';AU.music?(AU.ctx&&musicOn()):musicOff();sndUI()}if(e.key===AK.s){AU.sfx=e.newValue==='1';sndUI()}});
-const SND={xf:'tick',music:0,sfx:0,demo:'coin',confirmbuy:'buy',confirmmint:'mint',cf:'tick',xt:'tick',mq:'tick',more:'tick',wallet:'open',buy:'open',offer:'open',list:'open',mint:'open',close:'click'};
+const SND={xf:'tick',music:0,sfx:0,confirmbuy:'open',confirmmint:'open',cf:'tick',mq:'tick',more:'tick',wallet:'open',buy:'open',list:'open',mint:'open',unlist:'click',openpacks:'open',refresh:'tick',close:'click'};
 
 // ---------- Solana wallets: Wallet Standard discovery (Phantom, Solflare, Backpack and any compliant wallet),
 // with a fallback to older injected providers. The game runs on Solana Devnet.
@@ -457,33 +443,35 @@ try{addEventListener('wallet-standard:register-wallet',e=>{try{e.detail(wsApi)}c
 function legacyW(){const L=[],add=(name,p)=>{if(p&&typeof p.connect==='function'&&!SOL.wallets.some(w=>w.name===name))L.push({name,legacy:p})};
  add('Phantom',window.phantom&&window.phantom.solana);add('Solflare',window.solflare&&window.solflare.isSolflare&&window.solflare);add('Backpack',window.backpack&&window.backpack.isBackpack&&window.backpack);return L}
 const allW=()=>[...SOL.wallets,...legacyW()];
-async function solBalance(a){try{const r=await fetch(SOL.rpc,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getBalance',params:[a]})}).then(r=>r.json());SOL.sol=r.result.value/1e9}catch(e){SOL.sol=null}render();if($('#modal .wl,#modal .wme'))walletModal()}
 async function connectW(w,silent){let a;
  if(w.legacy){const r=await w.legacy.connect(silent?{onlyIfTrusted:true}:undefined);a=String((r&&r.publicKey)||w.legacy.publicKey||'')}
  else{const r=await w.features['standard:connect'].connect(silent?{silent:true}:undefined);const acc=((r&&r.accounts)||w.accounts||[])[0];a=acc&&acc.address}
  if(!a)throw new Error('No account');
- SOL.active=w;const fresh=U.w!==a;U.w=a;U.wname=w.name;U.real=1;if(fresh&&!U.bal){U.bal=500}save();solBalance(a);return a}
+ SOL.active=w;if(U.w!==a){CH.mine=null;CH.packs=[];CH.stonk=null;SOL.sol=null}U.w=a;U.wname=w.name;save();loadMe();return a}
 async function disconnectW(){const w=SOL.active;SOL.active=null;SOL.sol=null;try{if(w&&w.legacy)await w.legacy.disconnect();else if(w&&w.features['standard:disconnect'])await w.features['standard:disconnect'].disconnect()}catch(e){}}
 // reconnect quietly to a wallet the visitor already approved
-setTimeout(()=>{if(!U.real||!U.wname)return;const w=allW().find(x=>x.name===U.wname);if(w)connectW(w,true).catch(()=>{})},700);
-// hook for the on-chain client code (mint, exchange, burn counter)
+setTimeout(()=>{if(!U.wname)return;const w=allW().find(x=>x.name===U.wname);if(w)connectW(w,true).catch(()=>{})},700);
+// hook for other pages (the game) that want the connected wallet; the chain client is window.StonkChain (chain.js)
 window.StonkWallet={get address(){return SOL.active?U.w:null},get name(){return SOL.active?U.wname:null},get wallet(){return SOL.active},get account(){const w=SOL.active;return w&&!w.legacy?(w.accounts||[]).find(a=>a.address===U.w):null},chain:SOL.chain,rpc:SOL.rpc};
 
 // ---------- pages ----------
-const state={cards:{kind:'all',r:'all',q:''},ex:{tab:'browse',kinds:new Set(),rs:new Set(),eds:new Set(['G','F','A']),min:'',max:'',sort:'trend',q:''}};
-const tape=()=>{const items=KEYS.filter(k=>k.endsWith(':G')).map(mk).sort((a,b)=>Math.abs(b.ch)-Math.abs(a.ch)).slice(0,24);const h=items.map(m=>`<a href="#/item/${m.id}/G">${esc(m.c.name)} <span class="mute">${fmt(m.floor)}</span><span class="${m.ch>=0?'up':'dn'}">${m.ch>=0?'▲':'▼'} ${pct(m.ch)}</span></a>`).join('');return`<div class="tape" aria-label="Exchange movers"><div>${h}${h}</div></div>`};
+const state={cards:{kind:'all',r:'all',q:''},ex:{kinds:new Set(),rs:new Set(),min:'',max:'',sort:'new',q:''}};
+const tape=()=>{const L=(CH.listings||[]).slice(0,24);if(L.length<4)return'';const h=L.map(l=>`<a href="#/item/${l.c.id}">${esc(l.c.name)} <span class="mute">${fmt(l.price)} STONK</span></a>`).join('');return`<div class="tape" aria-label="Latest listings"><div>${h}${h}</div></div>`};
+const loading=t=>`<div class="empty"><b>${t||'Reading Solana Devnet…'}</b></div>`;
+const chainErr=()=>CH.err?`<p class="mute" style="font-size:13px;color:var(--dn)">Couldn't reach Solana Devnet: ${esc(CH.err)}. <a href="#" data-a="refresh">Try again</a></p>`:'';
 
-function burnBand(){const b=BURNED(),t=b.live?b.total:b.mint+b.fees;
- return`<div class="wrap"><div class="burn"><svg viewBox="0 0 48 48" aria-hidden="true">${ART.flame}</svg><div class="bt"><small>STONK burned through the dApp</small><b data-count="${Math.round(t)}">${fmt(t)}</b></div>
- <div class="bs"><div><small>From mints</small><b>${fmt(b.mint)}</b><span class="mute">50% of every mint</span></div><div><small>From trading fees</small><b>${fmt(b.fees)}</b><span class="mute">5% of every trade</span></div></div>
- <p class="bn">${b.live?`Live from Solana Devnet${b.matches?`, including ${fmt(b.matches)} from PvP matches`:''}.`:'Simulated until the Solana contracts go live, then read straight from the chain.'}</p></div></div>`}
-function home(){const trend=KEYS.map(mk).sort((a,b)=>b.vol*(1+b.ch)-a.vol*(1+a.ch)).slice(0,6);
+function burnBand(){const b=BURNED();
+ return`<div class="wrap"><div class="burn"><svg viewBox="0 0 48 48" aria-hidden="true">${ART.flame}</svg><div class="bt"><small>STONK burned through the dApp</small><b>${b?fmt(b.total):'…'}</b></div>
+ <div class="bs"><div><small>From mints</small><b>${b?fmt(b.mint):'…'}</b><span class="mute">50% of every mint</span></div><div><small>From trading fees</small><b>${b?fmt(b.fees):'…'}</b><span class="mute">5% of every trade</span></div></div>
+ <p class="bn">${b?`Live from the Stonk Wars program on Solana Devnet${b.matches?`, including ${fmt(b.matches)} from PvP matches`:''}. <a href="${CHAIN.explorer('address/'+CHAIN.config)}" target="_blank" rel="noopener">Config account</a>`:CH.err?'Solana Devnet is not answering right now.':'Reading the burn counter from Solana Devnet…'}</p></div></div>`}
+
+function home(){const latest=(CH.listings||[]).slice(0,6);
  return`<div class="wrap hero"><div><span class="pill">1v1 market card battler</span>
  <h1 class="brand big" style="margin:16px 0 0"><span>Liquidate Your Opponent</span></h1>
  <p class="lede">Run a 5-Ticker portfolio through one shared, swinging market. Pump your names, dump theirs, and push the phase that hurts them most. Send all five of their Tickers to zero and the round is yours.</p>
  <div class="btns"><a class="btn big" href="${GAME_URL}">Play</a><a class="btn big alt" href="#/mint">Mint a Starter Deck</a></div>
  <p class="mute" style="font-size:14px;margin-top:16px">Mint a Starter Deck with STONK to start playing. Games run in the browser.</p></div>
- <div class="fan">${nft(BY.STONK,'F',{text:1})}${nft(BY.SATS,'G',{text:1})}${nft(BY.sovereign,'A',{text:1})}</div></div>
+ <div class="fan">${nft(BY.STONK,'G',{text:1})}${nft(BY.SATS,'G',{text:1})}${nft(BY.sovereign,'G',{text:1})}</div></div>
  ${burnBand()}
  ${tape()}
  <section class="wrap"><div class="sh"><div><h2>How a duel works</h2><p>One market, two portfolios, a fixed number of rounds. Every card bends the same dice you're both riding.</p></div><a class="btn alt" href="#/how">Full rules</a></div>
@@ -495,78 +483,68 @@ function home(){const trend=KEYS.map(mk).sort((a,b)=>b.vol*(1+b.ch)-a.vol*(1+a.c
  <div class="fair" style="margin-top:14px;background:linear-gradient(120deg,#13233a,#121b1d);border-color:#2b4a72"><svg viewBox="0 0 48 48" aria-hidden="true" style="color:#8fb6ff">${ART.target}</svg><div><b>Online PvP: winner takes 45 STONK</b><p>Each player pays a ${PVP.entry} STONK entry fee. The winner gets ${PVP.prize} STONK from the 50 STONK pot, and the house keeps 10% (5 STONK). Online matches last up to ${PVP.rounds} rounds.</p></div></div></section>
  <section class="wrap" style="padding-top:0"><div class="sh"><div><h2>The market has moods</h2><p>Phases change the dice. Over a cycle the market drifts up, so Capitulation is where portfolios die.</p></div></div>
  <div class="phases">${PH.map(p=>`<div class="ph" style="--c:${p.c}"><b>${p.n}</b><small>${esc(p.rule)}</small><div class="dice">${p.d.map(f=>`<span>${f==='POP'?'POP':f>0?'+'+f:fmtB(f)}</span>`).join('')}</div></div>`).join('')}</div></section>
- <section class="wrap"><div class="sh"><div><h2>Collect the Genesis set</h2><p>All 100 cards come in three collectible editions. Foil and Alt-Art change how a card looks, never how it plays.</p></div><div class="btns"><a class="btn" href="#/mint">Mint packs</a><a class="btn alt" href="#/exchange">Browse the exchange</a></div></div>
- <div class="eds">${[['G','Genesis','The first print of every card, numbered. Commons run 1,000 deep, Legendaries just 50.'],['F','Foil','A holo-sheen print at a quarter of the Genesis supply.'],['A','Alt-Art','Recoloured art with its own pattern. One tenth of the Genesis supply.']].map(([e,n,d],i)=>`<div class="tile ed">${nft([BY.PEPE,BY.rug,BY.duke][i],e,{static:1,stats:false,edtag:1})}<div><h3>${n}</h3><p>${d}</p></div></div>`).join('')}</div>
+ <section class="wrap"><div class="sh"><div><h2>Collect the Genesis set</h2><p>All 100 cards are NFTs on Solana. Mint them from packs or buy them from other players, and every move is a transaction you sign.</p></div><div class="btns"><a class="btn" href="#/mint">Mint packs</a><a class="btn alt" href="#/exchange">Browse the exchange</a></div></div>
+ <div class="eds">${[[BY.PEPE,'Metaplex Core NFTs','Every card is a Metaplex Core NFT in the Stonk Wars collection, held in your own wallet.'],[BY.rug,'Fair packs','Booster cards are drawn by the program from ORAO VRF randomness. Nobody can pick what you pull.'],[BY.duke,'Burned on every move','Half of every mint and half of the 10% trading fee is burned on chain, live in the counter above.']].map(([c,n,d])=>`<div class="tile ed">${nft(c,'G',{static:1,stats:false})}<div><h3>${n}</h3><p>${d}</p></div></div>`).join('')}</div>
  <div class="fair"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 41 9v13c0 11-7 19-17 23C14 41 7 33 7 22V9z" fill="#3dd68c"/><path d="M16 23l6 6 11-12" stroke="#0b1213" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg><div><b>Own your deck</b><p>To start playing, mint a Starter Deck NFT with STONK: 5 Tickers and a 30-card Action deck that you own and can trade. Grow your collection with Booster Packs or on the exchange. Mints and trades are paid in STONK. Half of every mint and half of the 10% trading fee is burned, and the rest goes to the treasury.</p></div></div></section>
- <section class="wrap"><div class="sh"><div><h2>Trending on the exchange</h2><p>Most traded editions in the last 24 hours.</p></div><a class="btn alt" href="#/exchange">See all</a></div>
- <div class="grid">${trend.map(m=>nft(m.c,m.e,{price:1})).join('')}</div></section>`}
-
+ <section class="wrap"><div class="sh"><div><h2>Latest listings</h2><p>Cards for sale on the exchange right now, read from Solana Devnet.</p></div><a class="btn alt" href="#/exchange">See all</a></div>
+ ${!CH.listings?loading():latest.length?`<div class="grid">${latest.map(l=>nft(l.c,'G',{lp:l.price})).join('')}</div>`:`<div class="empty"><b>No cards listed yet</b>Mint a deck, then list cards from <a href="#/collection">My collection</a>.</div>`}</section>`}
 function packArt(k){const P=PACKS[k];return`<div class="packart" style="--g1:hsl(${P.hue} 70% 45% / .8);--g2:hsl(${P.hue} 40% 18%)"><svg viewBox="0 0 48 48" style="color:hsl(${P.hue} 85% 65%)" aria-hidden="true">${ART[P.icon]}</svg>${k==='box'?'<span class="edtag">24 packs</span>':''}</div>`}
-function mint(){const st=state.mint||(state.mint={q:1});const totB=MSTAT.burned+(U.burned||0),totT=totB,mints=MSTAT.mints+(U.mints||0);
- const card=k=>{const P=PACKS[k],q=k==='booster'?st.q:1,cost=P.price*q,done=P.one&&U.starter;
+function mint(){const st=state.mint||(state.mint={q:1}),cfg=CH.cfg;
+ const card=k=>{const P=PACKS[k],q=k==='booster'?st.q:1,cost=P.price*q;
   return`<div class="pack">${packArt(k)}<h3>${P.n}</h3><p>${P.d}</p><ul>${P.list.map(x=>`<li>${x}</li>`).join('')}</ul>
   <div style="display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap"><div class="cost2">${fmt(cost)} <small>STONK</small></div>${k==='booster'?`<div class="qty" aria-label="Quantity"><button data-a="mq" data-v="-1" aria-label="One fewer">−</button><b>${st.q}</b><button data-a="mq" data-v="1" aria-label="One more">+</button></div>`:''}</div>
   <small class="mute">${fmt(cost*MINT_BURN)} STONK burned · ${fmt(cost*(1-MINT_BURN))} STONK to treasury</small>
-  <button class="btn" data-a="mint" data-k="${k}" ${done?'disabled':''}>${done?'Already minted':'Mint '+(k==='booster'&&st.q>1?st.q+' packs':P.n)}</button></div>`};
- return`<section class="wrap"><div class="sh"><div><h2>Mint</h2><p>Mint Genesis cards with STONK. Every mint burns 50% of the STONK you pay, and the other 50% goes to the Stonk Wars treasury, which funds prizes and operations.</p></div>${U.w?`<span class="pill">Balance ${fmt(U.bal)} STONK</span>`:`<button class="btn alt" data-a="wallet">Connect wallet to mint</button>`}</div>
- <div class="kpis"><div class="kpi"><small>STONK burned by mints</small><b>${fmt(totB)}</b><span class="mute">gone for good</span></div><div class="kpi"><small>Sent to treasury</small><b>${fmt(totT)}</b><span class="mute">STONK</span></div><div class="kpi"><small>Mints so far</small><b>${fmt(mints)}</b><span class="mute">decks, packs and boxes</span></div><div class="kpi"><small>Every mint</small><div class="split" aria-hidden="true"><i></i><i></i></div><span><span class="dn">50% burned</span> · <span style="color:#8fd0f5">50% treasury</span></span></div></div>
+  <button class="btn" data-a="mint" data-k="${k}" ${CH.busy||(cfg&&cfg.paused)?'disabled':''}>${'Mint '+(k==='booster'&&st.q>1?st.q+' packs':P.n)}</button></div>`};
+ const packs=ON()?CH.packs:[];
+ return`<section class="wrap"><div class="sh"><div><h2>Mint</h2><p>Mint cards as NFTs on Solana Devnet with STONK. Every mint burns 50% of the STONK you pay, and the other 50% goes to the Stonk Wars treasury. Each mint is signed in your wallet.</p></div>${ON()?`<span class="pill">Balance ${CH.stonk==null?'…':fmt(CH.stonk)} STONK</span>`:`<button class="btn alt" data-a="wallet">Connect wallet to mint</button>`}</div>
+ ${cfg&&cfg.paused?`<div class="box" style="border-color:var(--dn)"><b>Minting is paused by the admin right now.</b></div>`:''}${chainErr()}
+ ${packs.length?`<div class="box" style="border-color:var(--up)"><h3>Unopened packs <span class="mute" style="font-size:14px">${packs.length}</span></h3><p class="mute" style="margin:0 0 12px">You paid for these but their cards aren't minted yet. Opening them mints the cards to your wallet.</p><button class="btn" data-a="openpacks" ${CH.busy?'disabled':''}>Open ${packs.length>1?'all '+packs.length+' packs':'pack'}</button></div>`:''}
+ <div class="kpis"><div class="kpi"><small>STONK burned by mints</small><b>${cfg?fmt(cfg.burned.mint):'…'}</b><span class="mute">gone for good</span></div><div class="kpi"><small>Sent to treasury</small><b>${cfg?fmt(cfg.burned.treasury):'…'}</b><span class="mute">STONK, all sources</span></div><div class="kpi"><small>Mints so far</small><b>${cfg?fmt(cfg.starters+cfg.boosters+cfg.boxes):'…'}</b><span class="mute">${cfg?fmt(cfg.cardsMinted)+' cards minted':'decks, packs and boxes'}</span></div><div class="kpi"><small>Every mint</small><div class="split" aria-hidden="true"><i></i><i></i></div><span><span class="dn">50% burned</span> · <span style="color:#8fd0f5">50% treasury</span></span></div></div>
  <div class="packs">${['starter','booster','box'].map(card).join('')}</div>
- <div class="box"><h3>Booster odds</h3><div style="overflow:auto"><table><thead><tr><th>Slot</th><th>Cards</th><th>Odds</th></tr></thead><tbody><tr><td>Common</td><td>4</td><td class="mute">Always</td></tr><tr><td>Uncommon</td><td>1</td><td class="mute">Always</td></tr><tr><td>Wild</td><td>1</td><td class="mute">Uncommon 54%, Rare 37%, Epic 5%, Legendary 4%. About 1 Epic every 20 packs and 1 Legendary every 25 packs.</td></tr><tr><td>Edition, per card</td><td>6</td><td class="mute">Genesis 88%, Foil 10%, Alt-Art 2%</td></tr></tbody></table></div>
- <p class="mute" style="font-size:13px;margin:12px 0 0">Every edition of a card has the same rules text. Foil and Alt-Art are cosmetic and never change ranked power. Minting moves to Solana Devnet next; until then mints use play-money STONK from the demo wallet.</p></div></section>`}
+ <div class="box"><h3>Booster odds</h3><div style="overflow:auto"><table><thead><tr><th>Slot</th><th>Cards</th><th>Odds</th></tr></thead><tbody><tr><td>Common</td><td>4</td><td class="mute">Always</td></tr><tr><td>Uncommon</td><td>1</td><td class="mute">Always</td></tr><tr><td>Wild</td><td>1</td><td class="mute">Uncommon 54%, Rare 37%, Epic 5%, Legendary 4%. About 1 Epic every 20 packs and 1 Legendary every 25 packs.</td></tr></tbody></table></div>
+ <p class="mute" style="font-size:13px;margin:12px 0 0">Booster cards are drawn by the program from ORAO VRF randomness, so neither you nor the team can pick them. You'll approve one transaction to pay, then the minting transactions (about one for every 5 cards). Minting also needs a little devnet SOL for account rent: about 0.003 SOL per card, so roughly 0.1 SOL for a Starter Deck. Free devnet SOL: <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a>.</p></div></section>`}
 function cards(){const f=state.cards;const L=CARDS.filter(c=>(f.kind==='all'||c.kind===f.kind)&&(f.r==='all'||c.r===f.r)&&(!f.q||(c.name+' '+(c.full||'')+' '+c.text).toLowerCase().includes(f.q.toLowerCase())));
  const tabs=(k,opts)=>`<div class="tabs">${opts.map(([v,n])=>`<button class="${f[k]===v?'on':''}" data-a="cf" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
  return`<section class="wrap"><div class="sh"><div><h2>The card pool</h2><p>All 100 Genesis cards: 30 Tickers, plus Events, Whales and Orders. You start playing by minting a Starter Deck, and add cards from Booster Packs or the exchange.</p></div><a class="btn" href="${GAME_URL}">Build a deck in game</a></div>
  <div class="bar">${tabs('kind',[['all','All'],['ticker','Tickers'],['event','Events'],['whale','Whales'],['order','Orders']])}${tabs('r',[['all','Any rarity'],['C','Common'],['U','Uncommon'],['R','Rare'],...(RARS.includes('E')?[['E','Epic']]:[]),['L','Legendary']])}<input type="search" placeholder="Search cards" value="${esc(f.q)}" data-in="cq" aria-label="Search cards"><span class="count">${L.length} cards</span></div>
  ${L.length?`<div class="grid">${L.map(c=>nft(c,'G',{text:1})).join('')}</div>`:`<div class="empty"><b>No cards match</b>Try a different filter.</div>`}</section>`}
 
-function exchange(){const f=state.ex;
- const all=KEYS.map(mk);const vol=all.reduce((s,m)=>s+m.vol,0),lst=KEYS.reduce((s,k)=>s+listings(k).length,0);
- const gen=all.filter(m=>m.e==='G'),avg=gen.reduce((s,m)=>s+m.ch,0)/gen.length;
- const kp=`<div class="kpis"><div class="kpi"><small>24h volume</small><b>${fmt(vol)}</b><span class="mute">STONK</span></div><div class="kpi"><small>Active listings</small><b>${fmt(lst)}</b><span class="mute">across 300 editions</span></div><div class="kpi"><small>Genesis index, 24h</small><b class="${avg>=0?'up':'dn'}">${pct(avg)}</b><span class="mute">average floor move</span></div><div class="kpi"><small>Fees burned, 24h</small><b>${fmt(vol*BURN)}</b><span class="mute">STONK (5% of volume)</span></div></div>`;
- const tb=`<div class="tabs" style="margin-bottom:16px"><button class="${f.tab==='browse'?'on':''}" data-a="xt" data-v="browse">Browse</button><button class="${f.tab==='activity'?'on':''}" data-a="xt" data-v="activity">Activity</button></div>`;
- if(f.tab==='activity'){const A=all.flatMap(m=>m.act.map(a=>({...a,m}))).concat(U.act.map(a=>({...a,m:mk(a.key),mine:1,h:(Date.now()-a.at)/36e5}))).sort((a,b)=>a.h-b.h).slice(0,80);
-  return`<section class="wrap"><div class="sh"><div><h2>Exchange</h2><p>Trade collectible editions of every Stonk Wars card. Every listing is priced in STONK, with a 10% fee on each trade: half burned, half to the treasury.</p></div></div>${kp}${tb}
-  <div class="box" style="margin:0"><div style="overflow:auto"><table><thead><tr><th>Event</th><th>Card</th><th>Edition</th><th class="r">Price</th><th>From</th><th>To</th><th class="r">When</th></tr></thead><tbody>${A.map(a=>`<tr><td>${a.t}${a.mine?'<span class="you">You</span>':''}</td><td><a href="#/item/${a.m.id}/${a.m.e}">${esc(a.m.c.name)}</a> <span class="mute">#${a.serial}</span></td><td>${ED[a.m.e].n}</td><td class="r"><b>${fmt(a.price)}</b></td><td class="mute">${a.from?short(a.from):'—'}</td><td class="mute">${a.to?short(a.to):'—'}</td><td class="r mute">${ago(a.h)}</td></tr>`).join('')}</tbody></table></div></div></section>`}
- let L=all.filter(m=>(!f.kinds.size||f.kinds.has(m.c.kind))&&(!f.rs.size||f.rs.has(m.c.r))&&f.eds.has(m.e)&&(!f.q||(m.c.name+' '+(m.c.full||'')).toLowerCase().includes(f.q.toLowerCase())));
- L=L.map(m=>({m,fl:floorOf(m.key)})).filter(x=>(f.min===''||x.fl>=+f.min)&&(f.max===''||x.fl<=+f.max));
- const S={trend:(a,b)=>b.m.vol-a.m.vol,low:(a,b)=>a.fl-b.fl,high:(a,b)=>b.fl-a.fl,gain:(a,b)=>b.m.ch-a.m.ch,loss:(a,b)=>a.m.ch-b.m.ch,rar:(a,b)=>RORD[a.m.c.r]-RORD[b.m.c.r]||b.fl-a.fl};L.sort(S[f.sort]);
+function exchange(){const f=state.ex,cfg=CH.cfg,all=CH.listings;
+ const kp=`<div class="kpis"><div class="kpi"><small>Active listings</small><b>${all?fmt(all.length):'…'}</b><span class="mute">on Solana Devnet</span></div><div class="kpi"><small>Trades</small><b>${cfg?fmt(cfg.trades):'…'}</b><span class="mute">all time</span></div><div class="kpi"><small>Volume</small><b>${cfg?fmt(cfg.volume):'…'}</b><span class="mute">STONK, all time</span></div><div class="kpi"><small>Fees burned</small><b>${cfg?fmt(cfg.burned.fees):'…'}</b><span class="mute">STONK (5% of every trade)</span></div></div>`;
+ const head=`<div class="sh"><div><h2>Exchange</h2><p>Buy and sell Stonk Wars card NFTs on Solana Devnet. Listings are priced in STONK and every trade is signed in your wallet. A 10% fee comes out of each sale: half is burned and half goes to the treasury.</p></div><div class="btns"><button class="btn alt" data-a="refresh">Refresh</button><button class="btn" data-a="${ON()?'gome':'wallet'}">${ON()?'List a card':'Connect wallet to trade'}</button></div></div>`;
+ if(!all)return`<section class="wrap">${head}${kp}${loading()}</section>`;
+ let L=all.filter(l=>(!f.kinds.size||f.kinds.has(l.c.kind))&&(!f.rs.size||f.rs.has(l.c.r))&&(!f.q||(l.c.name+' '+(l.c.full||'')).toLowerCase().includes(f.q.toLowerCase()))&&(f.min===''||l.price>=+f.min)&&(f.max===''||l.price<=+f.max));
+ const S={new:(a,b)=>b.createdAt-a.createdAt,low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,rar:(a,b)=>RORD[a.c.r]-RORD[b.c.r]||a.price-b.price};L=[...L].sort(S[f.sort]||S.new);
  const ck=(set,v,label,extra='')=>`<label class="chk"><input type="checkbox" data-a="xf" data-set="${set}" data-v="${v}" ${f[set].has(v)?'checked':''}>${extra}${label}</label>`;
- return`<section class="wrap"><div class="sh"><div><h2>Exchange</h2><p>Trade collectible editions of every Stonk Wars card. Every listing is priced in STONK, with a 10% fee on each trade: half burned, half to the treasury.</p></div><button class="btn alt" data-a="${U.w?'gome':'wallet'}">${U.w?'My collection':'Connect wallet to trade'}</button></div>${kp}${tb}
+ return`<section class="wrap">${head}${chainErr()}${kp}
  <div class="ex"><aside class="side"><h4>Card type</h4>${['ticker','event','whale','order'].map(k=>ck('kinds',k,TYP[k]+'s')).join('')}
  <h4>Rarity</h4>${RARS.map(r=>ck('rs',r,RN[r],`<i style="--rc:var(--r${r})"></i>`)).join('')}
- <h4>Edition</h4>${['G','F','A'].map(e=>ck('eds',e,ED[e].n)).join('')}
- <h4>Floor price (STONK)</h4><div class="range"><input inputmode="numeric" placeholder="Min" value="${esc(f.min)}" data-in="min" aria-label="Minimum price"><input inputmode="numeric" placeholder="Max" value="${esc(f.max)}" data-in="max" aria-label="Maximum price"></div>
+ <h4>Price (STONK)</h4><div class="range"><input inputmode="numeric" placeholder="Min" value="${esc(f.min)}" data-in="min" aria-label="Minimum price"><input inputmode="numeric" placeholder="Max" value="${esc(f.max)}" data-in="max" aria-label="Maximum price"></div>
  <button class="btn sm alt" style="margin-top:14px;width:100%" data-a="xreset">Clear filters</button></aside>
- <div><div class="bar"><input type="search" placeholder="Search editions" value="${esc(f.q)}" data-in="xq" aria-label="Search editions"><select data-in="sort" aria-label="Sort">${[['trend','Trending'],['low','Price: low to high'],['high','Price: high to low'],['gain','Top gainers 24h'],['loss','Top losers 24h'],['rar','Rarity']].map(([v,n])=>`<option value="${v}" ${f.sort===v?'selected':''}>${n}</option>`).join('')}</select><span class="count">${L.length} editions</span></div>
- ${L.length?`<div class="grid">${L.slice(0,state.more||60).map(x=>nft(x.m.c,x.m.e,{price:1})).join('')}</div>${L.length>(state.more||60)?`<div style="text-align:center;margin-top:18px"><button class="btn alt" data-a="more">Show more</button></div>`:''}`:`<div class="empty"><b>Nothing listed here</b>Loosen a filter to see more editions.</div>`}</div></div></section>`}
+ <div><div class="bar"><input type="search" placeholder="Search listings" value="${esc(f.q)}" data-in="xq" aria-label="Search listings"><select data-in="sort" aria-label="Sort">${[['new','Newest'],['low','Price: low to high'],['high','Price: high to low'],['rar','Rarity']].map(([v,n])=>`<option value="${v}" ${f.sort===v?'selected':''}>${n}</option>`).join('')}</select><span class="count">${L.length} listing${L.length===1?'':'s'}</span></div>
+ ${L.length?`<div class="grid">${L.slice(0,state.more||60).map(lTile).join('')}</div>${L.length>(state.more||60)?`<div style="text-align:center;margin-top:18px"><button class="btn alt" data-a="more">Show more</button></div>`:''}`:`<div class="empty"><b>${all.length?'No listings match':'No cards listed yet'}</b>${all.length?'Loosen a filter to see more.':`Mint cards, then list them from <a href="#/collection">My collection</a>.`}</div>`}</div></div></section>`}
+function lTile(l){const mine=l.seller===U.w;return`<div>${nft(l.c,'G',{lp:l.price})}<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><span class="mute" style="font-size:13px;flex:1">${mine?'Your listing':'Seller '+short(l.seller)}</span>${mine?`<button class="btn sm alt" data-a="unlist" data-asset="${l.asset}" ${CH.busy?'disabled':''}>Cancel</button>`:`<button class="btn sm" data-a="buy" data-asset="${l.asset}" ${CH.busy?'disabled':''}>Buy</button>`}</div></div>`}
 
-function chart(m){const h=m.hist,W=600,Hh=200,p=18,mn=Math.min(...h),mx=Math.max(...h),sp=(mx-mn)||1,X=i=>p+i*(W-2*p)/(h.length-1),Y=v=>p+(1-(v-mn)/sp)*(Hh-2*p-14);
- const up=h[h.length-1]>=h[0],col=up?'var(--up)':'var(--dn)',pts=h.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
- const grid=[mx,(mx+mn)/2,mn].map(v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#243336" vector-effect="non-scaling-stroke"/>`).join(''),labs=[mx,(mx+mn)/2,mn].map(v=>`<span class="yl" style="top:${Y(v)/Hh*100}%">${fmt(v)}</span>`).join('')+`<span class="xl" style="left:2px">30d ago</span><span class="xl" style="left:50%;transform:translateX(-50%)">15d</span><span class="xl" style="right:2px">Today</span>`;
- return`<div class="chart" data-hist="${h.join(',')}"><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="Floor price over 30 days, from ${fmt(h[0])} to ${fmt(h[h.length-1])} STONK">${grid}<polyline points="${p},${Hh-14} ${pts} ${W-p},${Hh-14}" fill="${col}" opacity=".08"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><line class="cx" y1="0" y2="${Hh-14}" stroke="#f1f6f6" stroke-opacity=".5" visibility="hidden" vector-effect="non-scaling-stroke"/><circle class="cd" r="4" vector-effect="non-scaling-stroke" fill="${col}" stroke="#121b1d" stroke-width="2" visibility="hidden"/></svg>${labs}<div class="tip"></div></div>`}
-
-function item(id,e){const c=BY[id];if(!c||!ED[e])return`<section class="wrap"><div class="empty"><b>Card not found</b><a href="#/exchange">Back to the exchange</a></div></section>`;
- const key=id+':'+e,m=mk(key),L=listings(key),fl=L.length?L[0]:null,mine=U.own.filter(o=>o.key===key),bids=[...U.offers.filter(o=>o.key===key).map(o=>({...o,from:U.w,mine:1})),...m.bids].sort((a,b)=>b.price-a.price);
- const act=[...U.act.filter(a=>a.key===key).map(a=>({...a,h:(Date.now()-a.at)/36e5,mine:1})),...m.act].sort((a,b)=>a.h-b.h);
+function item(id){const c=BY[id];if(!c)return`<section class="wrap"><div class="empty"><b>Card not found</b><a href="#/exchange">Back to the exchange</a></div></section>`;
+ const L=(CH.listings||[]).filter(l=>l.c.id===id).sort((a,b)=>a.price-b.price),fl=L[0],mine=ON()&&CH.mine?CH.mine.filter(a=>a.c.id===id):[];
  return`<div class="wrap"><div class="crumb"><a href="#/exchange">Exchange</a> / ${TYP[c.kind]}s / ${esc(c.name)}</div><div class="item">
- <div>${nft(c,e,{text:1,static:1,cls:'big'})}<div class="edsw">${['G','F','A'].map(x=>`<a class="${x===e?'on':''}" href="#/item/${id}/${x}">${ED[x].n}</a>`).join('')}</div>
- <p class="mute" style="font-size:13px;margin-top:12px">Every edition has the same rules text. Foil and Alt-Art are cosmetic and never change ranked power.</p></div>
- <div><span class="pill">${ED[e].n} edition · ${RN[c.r]} ${TYP[c.kind]}</span><h1>${esc(c.name)}${c.full?` <span class="mute" style="font-size:22px;font-weight:600">${esc(c.full)}</span>`:''}</h1>
- <div class="meta"><div><small>Supply</small><b>${fmt(m.sup)}</b></div><div><small>Holders</small><b>${fmt(m.holders)}</b></div><div><small>24h volume</small><b>${fmt(m.vol)}</b></div><div><small>24h change</small><b class="${m.ch>=0?'up':'dn'}">${pct(m.ch)}</b></div></div>
- <div class="box"><div class="buy"><div><small class="mute">${fl?'Lowest listing'+(fl.mine?'':' · #'+fl.serial):'No listings'}</small><div class="p">${fl?fmt(fl.price):'—'} <small>STONK</small></div></div><span class="sp"></span>
- ${fl&&!fl.mine?`<button class="btn big" data-a="buy" data-key="${key}" data-s="${fl.serial}">Buy now</button>`:''}<button class="btn big alt" data-a="offer" data-key="${key}">Make offer</button></div>
- ${mine.length?`<p style="margin:14px 0 0">You own ${mine.length}: ${mine.map(o=>`#${o.serial}${o.list?` (listed at ${fmt(o.list)})`:''}`).join(', ')}. <a href="#/collection">Manage in your collection</a></p>`:''}</div>
- <div class="box"><h3>Floor price, 30 days <span style="font-size:14px;font-weight:700" class="${m.hist[29]>=m.hist[0]?'up':'dn'}">${pct((m.hist[29]-m.hist[0])/m.hist[0])} <span class="mute" style="font-weight:600">in STONK</span></span></h3>${chart(m)}</div>
- <div class="cols"><div class="box"><h3>Listings <span class="mute" style="font-size:14px">${L.length}</span></h3><div class="scroll"><table><thead><tr><th>Serial</th><th class="r">Price</th><th>Seller</th><th></th></tr></thead><tbody>${L.map(l=>`<tr><td>#${l.serial}</td><td class="r"><b>${fmt(l.price)}</b></td><td class="mute">${short(l.seller)}${l.mine?'<span class="you">You</span>':''}</td><td class="r">${l.mine?`<button class="btn sm alt" data-a="unlist" data-key="${key}" data-s="${l.serial}">Cancel</button>`:`<button class="btn sm" data-a="buy" data-key="${key}" data-s="${l.serial}">Buy</button>`}</td></tr>`).join('')||'<tr><td colspan="4" class="mute">No listings right now.</td></tr>'}</tbody></table></div></div>
- <div class="box"><h3>Offers <span class="mute" style="font-size:14px">${bids.length}</span></h3><div class="scroll"><table><thead><tr><th class="r">Price</th><th>From</th><th class="r">Expires</th><th></th></tr></thead><tbody>${bids.map(b=>`<tr><td class="r"><b>${fmt(b.price)}</b></td><td class="mute">${short(b.from)}${b.mine?'<span class="you">You</span>':''}</td><td class="r mute">${b.exp}d</td><td class="r">${b.mine?`<button class="btn sm alt" data-a="unoffer" data-key="${key}" data-at="${b.at}">Cancel</button>`:''}</td></tr>`).join('')}</tbody></table></div></div></div>
- <div class="box"><h3>Activity</h3><div class="scroll"><table><thead><tr><th>Event</th><th>Serial</th><th class="r">Price</th><th>From</th><th>To</th><th class="r">When</th></tr></thead><tbody>${act.map(a=>`<tr><td>${a.t}${a.mine?'<span class="you">You</span>':''}</td><td>#${a.serial}</td><td class="r"><b>${fmt(a.price)}</b></td><td class="mute">${a.from?short(a.from):'—'}</td><td class="mute">${a.to?short(a.to):'—'}</td><td class="r mute">${ago(a.h)}</td></tr>`).join('')}</tbody></table></div></div>
+ <div>${nft(c,'G',{text:1,static:1,cls:'big'})}</div>
+ <div><span class="pill">${RN[c.r]} ${TYP[c.kind]}</span><h1>${esc(c.name)}${c.full?` <span class="mute" style="font-size:22px;font-weight:600">${esc(c.full)}</span>`:''}</h1>
+ <div class="box"><div class="buy"><div><small class="mute">${fl?'Lowest listing':'No listings'}</small><div class="p">${fl?fmt(fl.price):'—'} <small>STONK</small></div></div><span class="sp"></span>
+ ${fl&&fl.seller!==U.w?`<button class="btn big" data-a="buy" data-asset="${fl.asset}" ${CH.busy?'disabled':''}>Buy now</button>`:''}</div>
+ ${mine.length?`<p style="margin:14px 0 0">You own ${mine.length}. ${mine.map(a=>`<button class="btn sm" data-a="list" data-asset="${a.asset}" ${CH.busy?'disabled':''}>List ${short(a.asset)}</button>`).join(' ')}</p>`:''}</div>
+ <div class="box"><h3>Listings <span class="mute" style="font-size:14px">${CH.listings?L.length:'…'}</span></h3><div class="scroll"><table><thead><tr><th>NFT</th><th class="r">Price</th><th>Seller</th><th class="r">Listed</th><th></th></tr></thead><tbody>${L.map(l=>`<tr><td><a href="${CHAIN.explorer('address/'+l.asset)}" target="_blank" rel="noopener">${short(l.asset)}</a></td><td class="r"><b>${fmt(l.price)}</b></td><td class="mute">${short(l.seller)}${l.seller===U.w?'<span class="you">You</span>':''}</td><td class="r mute">${ago((Date.now()/1e3-l.createdAt)/3600)}</td><td class="r">${l.seller===U.w?`<button class="btn sm alt" data-a="unlist" data-asset="${l.asset}" ${CH.busy?'disabled':''}>Cancel</button>`:`<button class="btn sm" data-a="buy" data-asset="${l.asset}" ${CH.busy?'disabled':''}>Buy</button>`}</td></tr>`).join('')||`<tr><td colspan="5" class="mute">${CH.listings?'Nobody is selling this card right now.':'Loading…'}</td></tr>`}</tbody></table></div></div>
+ <div class="box"><h3>Card text</h3><p style="margin:0">${c.kw?`<i>${esc(c.kw)}.</i> `:''}${kwText(c.text)}</p></div>
  </div></div></div>`}
 
-function collection(){if(!U.w)return`<section class="wrap"><div class="sh"><div><h2>My collection</h2></div></div><div class="empty"><b>Connect a wallet to see your cards</b><p>The demo wallet gives you play-money STONK and three starter cards to try the exchange.</p><button class="btn" data-a="wallet">Connect wallet</button></div></section>`;
- const val=U.own.reduce((s,o)=>s+floorOf(o.key),0);
- return`<section class="wrap"><div class="sh"><div><h2>My collection</h2><p>${U.real?esc(U.wname)+" wallet":"Demo wallet"} ${short(U.w)}. Cards and STONK here are simulated and saved in this browser until the contracts launch.</p></div><button class="btn alt" data-a="reset">Reset demo wallet</button></div>
- <div class="kpis"><div class="kpi"><small>Balance</small><b>${fmt(U.bal)}</b><span class="mute">STONK (play money)</span></div><div class="kpi"><small>Cards owned</small><b>${U.own.length}</b><span class="mute">${new Set(U.own.map(o=>o.key)).size} editions</span></div><div class="kpi"><small>Collection value</small><b>${fmt(val)}</b><span class="mute">STONK at floor</span></div><div class="kpi"><small>Listed for sale</small><b>${U.own.filter(o=>o.list).length}</b><span class="mute">${U.offers.length} open offers</span></div></div>
- ${U.own.length?`<div class="grid">${U.own.map(o=>{const m=mk(o.key);return`<div>${nft(m.c,m.e,{price:1})}<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><span class="mute" style="font-size:13px;flex:1">#${o.serial}${o.list?` · listed ${fmt(o.list)}`:''}</span>${o.list?`<button class="btn sm alt" data-a="unlist" data-key="${o.key}" data-s="${o.serial}">Cancel</button>`:`<button class="btn sm" data-a="list" data-key="${o.key}" data-s="${o.serial}">List</button>`}</div></div>`}).join('')}</div>`:`<div class="empty"><b>No cards yet</b><a class="btn" href="#/exchange">Browse the exchange</a></div>`}</section>`}
+function collection(){if(!ON())return`<section class="wrap"><div class="sh"><div><h2>My collection</h2></div></div><div class="empty"><b>Connect a wallet to see your cards</b><p>Your cards are NFTs in your Solana wallet. Connect Phantom, Solflare or Backpack on Devnet.</p><button class="btn" data-a="wallet">Connect wallet</button></div></section>`;
+ const mine=CH.mine,listed=myListings();
+ return`<section class="wrap"><div class="sh"><div><h2>My collection</h2><p>${esc(U.wname||'Wallet')} ${short(U.w)} on Solana Devnet. <a href="${CHAIN.explorer('address/'+U.w)}" target="_blank" rel="noopener">View on explorer</a></p></div><button class="btn alt" data-a="refresh">Refresh</button></div>${chainErr()}
+ <div class="kpis"><div class="kpi"><small>STONK</small><b>${CH.stonk==null?'…':fmt(CH.stonk)}</b><span class="mute">devnet test token</span></div><div class="kpi"><small>SOL</small><b>${SOL.sol==null?'…':fmt(SOL.sol)}</b><span class="mute">for fees and rent</span></div><div class="kpi"><small>Cards in wallet</small><b>${mine?mine.length:'…'}</b><span class="mute">${mine?new Set(mine.map(a=>a.c.id)).size+' different':'NFTs'}</span></div><div class="kpi"><small>Listed for sale</small><b>${CH.listings?listed.length:'…'}</b><span class="mute">held by the exchange</span></div></div>
+ ${CH.packs.length?`<div class="box" style="border-color:var(--up)"><b>You have ${CH.packs.length} unopened pack${CH.packs.length>1?'s':''}.</b> <button class="btn sm" data-a="openpacks" ${CH.busy?'disabled':''}>Open now</button></div>`:''}
+ ${listed.length?`<h3 class="rvh">Listed <span class="mute">${listed.length}</span></h3><div class="grid">${listed.map(lTile).join('')}</div>`:''}
+ <h3 class="rvh">In your wallet <span class="mute">${mine?mine.length:''}</span></h3>
+ ${!mine?loading('Reading your cards from Solana Devnet…'):mine.length?`<div class="grid">${[...mine].sort((a,b)=>RORD[a.c.r]-RORD[b.c.r]||a.c.name.localeCompare(b.c.name)).map(a=>`<div>${nft(a.c,'G',{})}<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><a class="mute" style="font-size:13px;flex:1" href="${CHAIN.explorer('address/'+a.asset)}" target="_blank" rel="noopener">${short(a.asset)}</a><button class="btn sm" data-a="list" data-asset="${a.asset}" ${CH.busy?'disabled':''}>List</button></div></div>`).join('')}</div>`:`<div class="empty"><b>No cards yet</b><div class="btns" style="justify-content:center"><a class="btn" href="#/mint">Mint a Starter Deck</a><a class="btn alt" href="#/exchange">Browse the exchange</a></div></div>`}</section>`}
 
 function how(){const kws=[['Pump X','Raise a Price or Bankroll by X.'],['Dump X','Lower a Price or Bankroll by X.'],['Liquidated','Price 0 or less. Flipped face down, ability off.'],['Relist','Bring a Liquidated Ticker back at the stated Price.'],['Short Sell','Free once a turn: Dump 2 (Dump 4 in Capitulation).'],['Flash','Playable on the rival\'s turn or before the Market Roll.'],['Black Swan','When one of your Tickers is Liquidated, play it from hand for free.'],['Pegged','Immune to Pump and Dump.'],['Diamond Hands','The first time it would be Liquidated, it stays at 1.'],['Halving','Gains doubled during Bull Run.'],['Decay X','Dump X at the end of each round.']];
  return`<section class="wrap rules"><div class="sh"><div><h2>How to play</h2><p>The short version of the rules. The game teaches the rest as you go.</p></div><a class="btn" href="${GAME_URL}">Play</a></div>
@@ -577,103 +555,104 @@ function how(){const kws=[['Pump X','Raise a Price or Bankroll by X.'],['Dump X'
  <h3>Card types</h3><table><thead><tr><th>Type</th><th>Role</th></tr></thead><tbody><tr><td><b>Ticker</b></td><td>Your permanent portfolio. Price is health, Beta scales the market, each has one ability. Never drawn.</td></tr><tr><td><b>Whale</b></td><td>A temporary boss with a Bankroll. Max 2 in play. Can be Short Sold or Dumped.</td></tr><tr><td><b>Event</b></td><td>A one-shot effect. Flash Events can be played on the rival's turn.</td></tr><tr><td><b>Order</b></td><td>A trap set face down that triggers on a condition.</td></tr></tbody></table>
  <h3>Market phases</h3><div class="phases">${PH.map(p=>`<div class="ph" style="--c:${p.c}"><b>${p.n}</b><small>${esc(p.rule)}</small><div class="dice">${p.d.map(f=>`<span>${f==='POP'?'POP':f>0?'+'+f:fmtB(f)}</span>`).join('')}</div></div>`).join('')}</div>
  <h3>Keywords</h3><div class="kw">${kws.map(([k,d])=>`<div><b>${k}</b>${d}</div>`).join('')}</div>
- <h3>Getting cards</h3><p>To start playing, mint a Starter Deck NFT with STONK on the Mint page. Add cards from Booster Packs or buy them from other players on the exchange. Every card comes in Genesis, Foil and Alt-Art editions with the same rules text, so Foil and Alt-Art never affect ranked play. The exchange on this site is a preview: the wallet, balances, listings and prices are simulated and saved only in your browser.</p></section>`}
+ <h3>Getting cards</h3><p>To start playing, mint a Starter Deck NFT with STONK on the Mint page. Add cards from Booster Packs or buy them from other players on the exchange. Every card is an NFT on Solana Devnet held in your own wallet, and every mint, purchase and listing is a transaction you approve.</p></section>`}
 
 // ---------- modals ----------
 const modal=h=>{$('#modal').innerHTML=h?`<div class="ov" data-a="close"><div class="dlg" role="dialog" aria-modal="true">${h}</div></div>`:'';const f=$('#modal input');if(f)f.focus()};
 function walletModal(){
- if(U.w)return modal(`<div class="wme"><h2>${U.real?esc(U.wname)+' wallet':'Demo wallet'}</h2><p style="word-break:break-all">${esc(U.w)}</p>
- <div class="lines">${U.real?`<div><span>Devnet SOL</span><span>${SOL.sol==null?(SOL.active?'…':'Reconnect to load'):fmt(SOL.sol)+' SOL'}</span></div>`:''}<div><span>STONK (play money)</span><span>${fmt(U.bal)}</span></div></div>
- ${U.real&&!SOL.active?`<p class="mute" style="font-size:13px">Your wallet isn't connected right now. Connect it again to sign.</p>`:''}
- <p class="mute" style="font-size:13px">STONK, mints and trades are simulated until the Stonk Wars contracts launch on Solana Devnet.</p>
- <div class="btns"><a class="btn alt" href="#/collection" data-a="close">My collection</a>${U.real&&!SOL.active?`<button class="btn alt" data-a="reconnect">Reconnect</button>`:''}<button class="btn" data-a="disconnect">Disconnect</button></div></div>`);
- const W=allW(),mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)),names=W.map(w=>w.name);
+ if(ON())return modal(`<div class="wme"><h2>${esc(U.wname)} wallet</h2><p style="word-break:break-all">${esc(U.w)}</p>
+ <div class="lines"><div><span>Devnet SOL</span><span>${SOL.sol==null?'…':fmt(SOL.sol)+' SOL'}</span></div><div><span>STONK (devnet test token)</span><span>${CH.stonk==null?'…':fmt(CH.stonk)}</span></div><div><span>Stonk Wars cards</span><span>${CH.mine?CH.mine.length:'…'}</span></div></div>
+ <p class="mute" style="font-size:13px">Everything here runs on Solana Devnet, and every mint, purchase, listing and cancel asks your wallet to approve it. Need devnet SOL for fees? <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a></p>
+ <div class="btns"><a class="btn alt" href="#/collection" data-a="close">My collection</a><button class="btn" data-a="disconnect">Disconnect</button></div></div>`);
+ const Wl=allW(),mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)),names=Wl.map(w=>w.name);
  const row=(w,i)=>`<button class="opt" data-a="sw" data-i="${i}"><span class="ico">${w.icon?`<img src="${esc(w.icon)}" alt="" width="28" height="28" style="border-radius:8px">`:'◆'}</span><div>${esc(w.name)}<span>Detected. Connect on Solana Devnet.</span></div></button>`;
  const miss=KNOWN.filter(k=>!names.includes(k.name)).map(k=>mob&&k.deep?`<a class="opt" href="${k.deep(location.href)}"><span class="ico">↗</span><div>Open in ${k.name}<span>Opens this site inside the ${k.name} app.</span></div></a>`:`<a class="opt" href="${k.url}" target="_blank" rel="noopener"><span class="ico">＋</span><div>${k.name}<span>Not installed. Get it, then reload this page.</span></div></a>`).join('');
  modal(`<div class="wl"><h2>Connect a wallet</h2><p>Stonk Wars runs on Solana Devnet. Phantom, Solflare, Backpack and other Solana wallets that support the Wallet Standard all work.</p>
- ${W.map(row).join('')}${miss}
- <button class="opt" data-a="demo"><span class="ico">🎮</span><div>Demo wallet<span>No extension needed: 500 play-money STONK and 3 starter cards, saved in this browser.</span></div></button>
+ ${Wl.map(row).join('')}${miss}
  <p class="mute" style="font-size:13px;margin-top:12px">Switch your wallet to Devnet first. In Phantom: Settings, Developer Settings, Testnet Mode, then Solana Devnet.</p>
  <div class="btns"><button class="btn alt" data-a="close">Cancel</button></div></div>`)}
-function needWallet(){if(U.w)return true;walletModal();toast('Connect a wallet first');return false}
-function buyModal(key,s){if(!needWallet())return;const l=listings(key).find(x=>x.serial===s);if(!l)return toast('That listing is gone');const m=mk(key),fee=Math.round(l.price*FEE*100)/100,tot=Math.round((l.price+fee)*100)/100;
- modal(`<h2>Buy ${esc(m.c.name)}</h2><p>${ED[m.e].n} edition, serial #${s} of ${fmt(m.sup)}</p><div style="max-width:200px">${nft(m.c,m.e,{static:1,stats:false})}</div>
- <div class="lines"><div><span>Price</span><span>${fmt(l.price)} STONK</span></div><div><span>Exchange fee 10%<br><small class="mute">5% burned, 5% to treasury</small></span><span>${fee} STONK</span></div><div><span>Total</span><span>${tot.toLocaleString('en-US')} STONK</span></div></div>
- <p class="mute" style="font-size:13px">Your balance: ${fmt(U.bal)} STONK. Demo purchase, no real tokens move.</p>
- <div class="btns"><button class="btn alt" data-a="close">Cancel</button><button class="btn" data-a="confirmbuy" data-key="${key}" data-s="${s}" ${U.bal<tot?'disabled':''}>${U.bal<tot?'Not enough STONK':'Confirm purchase'}</button></div>`)}
-function priceModal(kind,key,s){if(!needWallet())return;const m=mk(key),fl=floorOf(key);
- modal(`<h2>${kind==='offer'?'Make an offer':'List for sale'}</h2><p>${esc(m.c.name)}, ${ED[m.e].n}${s?` #${s}`:''}. Current floor ${fmt(fl)} STONK.</p>
- <form data-f="${kind}" data-key="${key}" data-s="${s||''}"><label>Price in STONK<input name="p" type="number" min="0.1" step="0.1" required value="${Math.max(.5,r1(kind==='offer'?fl*.9:fl))}"></label>
- ${kind==='list'?`<p class="mute" style="font-size:13px">When it sells you receive the price minus the 10% fee (half burned, half to the treasury).</p>`:`<p class="mute" style="font-size:13px">Offers last 7 days. In the demo, your STONK is held until you cancel.</p>`}
- <div class="btns"><button type="button" class="btn alt" data-a="close">Cancel</button><button class="btn">${kind==='offer'?'Place offer':'List it'}</button></div></form>`)}
+function needWallet(){if(ON())return true;walletModal();toast('Connect a wallet first');return false}
+const findL=a=>(CH.listings||[]).find(l=>l.asset===a);
+function buyModal(asset){if(!needWallet())return;const l=findL(asset);if(!l)return toast('That listing is gone');const fee=l.price*FEE,short_=CH.stonk!=null&&CH.stonk<l.price;
+ modal(`<h2>Buy ${esc(l.c.name)}</h2><p>NFT ${short(l.asset)} from ${short(l.seller)}</p><div style="max-width:200px">${nft(l.c,'G',{static:1,stats:false})}</div>
+ <div class="lines"><div><span>You pay</span><span>${fmt(l.price)} STONK</span></div><div><span>Exchange fee 10%, taken from the price<br><small class="mute">5% burned, 5% to treasury</small></span><span>${fmt(fee)} STONK</span></div><div><span>Seller receives</span><span>${fmt(l.price-fee)} STONK</span></div></div>
+ <p class="mute" style="font-size:13px">Your balance: ${CH.stonk==null?'…':fmt(CH.stonk)} STONK. Your wallet will ask you to approve the purchase on Solana Devnet.</p>
+ <div class="btns"><button class="btn alt" data-a="close">Cancel</button><button class="btn" data-a="confirmbuy" data-asset="${l.asset}" ${short_?'disabled':''}>${short_?'Not enough STONK':'Buy in wallet'}</button></div>`)}
+function listModal(asset){if(!needWallet())return;const a=(CH.mine||[]).find(x=>x.asset===asset);if(!a)return toast('That card is not in your wallet');
+ const L=(CH.listings||[]).filter(l=>l.c.id===a.c.id).sort((x,y)=>x.price-y.price),fl=L[0];
+ modal(`<h2>List for sale</h2><p>${esc(a.c.name)}, NFT ${short(a.asset)}.${fl?` Lowest listing now: ${fmt(fl.price)} STONK.`:' Nobody else is selling this card.'}</p>
+ <form data-f="list" data-asset="${a.asset}"><label>Price in STONK<input name="p" type="number" min="0.000001" step="any" required value="${fl?fl.price:{C:2,U:4,R:8,E:24,L:45}[a.c.r]}"></label>
+ <p class="mute" style="font-size:13px">The exchange program holds the card until it sells or you cancel. When it sells you receive the price minus the 10% fee (half burned, half to the treasury). Listing costs a little devnet SOL for rent, which comes back when the listing closes.</p>
+ <div class="btns"><button type="button" class="btn alt" data-a="close">Cancel</button><button class="btn">List in wallet</button></div></form>`)}
+// progress dialog for multi-step chain actions
+function prog(title,steps,note=''){modal(`<h2>${title}</h2><div class="lines">${steps.map(([t,s])=>`<div><span>${t}</span><span class="${s==='done'?'up':s==='err'?'dn':'mute'}">${s==='done'?'✓ Done':s==='err'?'Failed':s==='now'?'Waiting…':s||''}</span></div>`).join('')}</div>${note}`);$('.dlg').classList.add('wide')}
+async function chainDo(label,fn,okMsg){if(CH.busy)return toast('Finish the current transaction first');CH.busy=1;render();
+ try{prog(label,[['Approve in your wallet','now']]);const C=await lib();const sigs=await fn(C,W());modal('');sfx('buy');toast(okMsg);setTimeout(refresh,1500);return sigs}
+ catch(e){const C=window.StonkChain,m=C?C.friendly(e):(e.message||String(e));prog(label,[['Approve in your wallet','err']],`<p class="dn">${esc(m)}</p><div class="btns"><button class="btn" data-a="close">Close</button></div>`);sfx('err')}
+ finally{CH.busy=0;render()}}
+function showReveal(kind,q,res){const P=PACKS[kind]||{n:'Opened packs'},groups=[],multi=res.length>1;
+ res.forEach((r,pi)=>{const cs=r.cards.map((id,i)=>({c:cardOf(id),asset:r.assets[i]})).filter(g=>g.c);
+  if(cs.length===35&&cs.filter(g=>g.c.kind==='ticker').length===5){groups.push({t:'Tickers',cards:cs.filter(g=>g.c.kind==='ticker')},{t:'Action cards',cards:cs.filter(g=>g.c.kind!=='ticker')})}
+  else for(let i=0;i<cs.length;i+=6)groups.push({t:cs.length>6||multi?'Pack '+(groups.length+1):'Your pack',cards:cs.slice(i,i+6)})});
+ const all=groups.flatMap(g=>g.cards),cnt=r=>all.filter(g=>g.c.r===r).length,sum=['C','U','R','E','L'].filter(r=>cnt(r)).map(r=>`${cnt(r)} ${RN[r]}`).join(', ');let k=0;
+ modal(`<h2>Minted: ${q>1?q+' × ':''}${P.n}</h2><p>All ${all.length} cards are NFTs in your wallet now: ${sum}.</p>
+ ${groups.map(g=>`<h3 class="rvh">${g.t} <span class="mute">${g.cards.length} cards</span></h3><div class="reveal">${g.cards.map(x=>nft(x.c,'G',{static:1,stats:false}).replace('class="nft','style="animation-delay:'+Math.min(2.4,(k++)*.06).toFixed(2)+'s" class="nft')).join('')}</div>`).join('')}
+ <div class="btns"><button class="btn alt" data-a="close">Mint more</button><a class="btn" href="#/collection" data-a="close">View collection</a></div>`);$('.dlg').classList.add('wide');all.slice(0,12).forEach((g,i)=>sfx('reveal',.35+i*.06));if(all.some(g=>g.c.r==='L'||g.c.r==='E'))sfx('rare',.5+Math.min(12,all.length)*.06)}
+async function mintFlow(kind,q,packs){if(CH.busy)return toast('Finish the current transaction first');CH.busy=1;render();const P=PACKS[kind]||{n:'your packs',price:0};
+ const S={pay:packs?'done':'now',vrf:'',claim:''},T=()=>[[packs?'Paid':`Approve the ${fmt(P.price*q)} STONK payment`,S.pay],...(kind!=='starter'?[['Randomness from the ORAO VRF oracle',S.vrf]]:[]),['Approve and mint the cards',S.claim]];
+ const draw=(note='')=>prog(`${packs?'Opening':'Minting'} ${q>1?q+' × ':''}${P.n}`,T(),note||`<p class="mute" style="font-size:13px">Keep this tab open until the cards are minted. If you close it, open the rest from the Mint page.</p>`);draw();
+ try{const C=await lib(),w=W();
+  if(!packs){packs=await C.buy(w,kind,q,(s,i,n)=>{if(n&&i<n){S.pay=n>1?`Sending ${i+1} of ${n}…`:'Sending…';draw()}});S.pay='done';sfx('coin');draw();loadMe()}
+  const res=await C.open(w,packs,(s,i,n)=>{if(s==='vrf'){S.vrf='Waiting…'}else{S.vrf=S.vrf&&'done';S.claim=i<n?(i?`Minted ${i} of ${n} transactions…`:'Approve in your wallet…'):'done'}draw()});
+  remember(res.flatMap(r=>r.assets));CH.busy=0;showReveal(kind,q,res)}
+ catch(e){const m=window.StonkChain?window.StonkChain.friendly(e):e.message;for(const k in S)if(S[k]&&S[k]!=='done')S[k]='err';draw(`<p class="dn">${esc(m)}</p>${packs?'<p class="mute" style="font-size:13px">Your payment went through. Open the rest of your cards from the Mint page.</p>':''}<div class="btns"><button class="btn" data-a="close">Close</button></div>`);sfx('err')}
+ finally{CH.busy=0;loadMe();loadMarket()}}
 
 // ---------- actions ----------
-function act(t,key,serial,price){U.act.unshift({t,key,serial,price,from:t==='Sale'?null:U.w,to:t==='Sale'?U.w:null,at:Date.now()});U.act.length=Math.min(U.act.length,50)}
 const A={
  mq:d=>{const st=state.mint||(state.mint={q:1});st.q=Math.max(1,Math.min(10,st.q+ +d.v));render()},
- mint:d=>{if(!needWallet())return;const P=PACKS[d.k],q=d.k==='booster'?(state.mint?.q||1):1,cost=P.price*q;
-  modal(`<h2>Mint ${q>1?q+' × ':''}${P.n}</h2><p>${fmt(P.cards*q)} Genesis cards straight into your collection.</p><div class="lines"><div><span>Price</span><span>${fmt(cost)} STONK</span></div><div><span>Burned (50%)</span><span class="dn">${fmt(cost*MINT_BURN)} STONK</span></div><div><span>To treasury (50%)</span><span>${fmt(cost*(1-MINT_BURN))} STONK</span></div><div><span>You pay</span><span>${fmt(cost)} STONK</span></div></div>
-  <p class="mute" style="font-size:13px">Your balance: ${fmt(U.bal)} STONK. Demo mint with play money.</p><div class="btns"><button class="btn alt" data-a="close">Cancel</button><button class="btn" data-a="confirmmint" data-k="${d.k}" data-q="${q}" ${U.bal<cost?'disabled':''}>${U.bal<cost?'Not enough STONK':'Confirm mint'}</button></div>`)},
- confirmmint:d=>{const P=PACKS[d.k],q=+d.q,cost=P.price*q;if(U.bal<cost||(P.one&&U.starter))return;
-  let groups;if(d.k==='starter'){const st=rollStarter();groups=[{t:'Tickers',cards:st.slice(0,5)},{t:'Action cards',cards:st.slice(5)}]}
-  else{groups=[];const n=(P.packs||1)*q;for(let i=0;i<n;i++)groups.push({t:n>1?'Pack '+(i+1):'Your pack',cards:rollBooster()})}
-  const got=groups.flatMap(g=>g.cards);
-  U.bal-=cost;U.burned=(U.burned||0)+cost*MINT_BURN;U.mints=(U.mints||0)+q;if(P.one)U.starter=1;
-  got.forEach(g=>{const key=g.c.id+':'+g.e;U.own.push({key,serial:1+Math.floor(Math.random()*mk(key).sup),list:null})});
-  save();
-  const cnt=r=>got.filter(g=>g.c.r===r).length,ed=e=>got.filter(g=>g.e===e).length,show=got;let k=0;
-  const sum=['C','U','R','E','L'].filter(r=>cnt(r)).map(r=>`${cnt(r)} ${RN[r]}`).join(', ')+(ed('F')?`, ${ed('F')} Foil`:'')+(ed('A')?`, ${ed('A')} Alt-Art`:'');
-  modal(`<h2>Minted: ${q>1?q+' × ':''}${P.n}</h2><p>All ${got.length} cards are now in your collection: ${sum}. ${fmt(cost*MINT_BURN)} STONK burned.</p>
-  ${groups.map(g=>`<h3 class="rvh">${g.t} <span class="mute">${g.cards.length} cards</span></h3><div class="reveal">${g.cards.map(c=>nft(c.c,c.e,{static:1,stats:false}).replace('class="nft','style="animation-delay:'+Math.min(2.4,(k++)*.06).toFixed(2)+'s" class="nft')).join('')}</div>`).join('')}
-  <div class="btns"><button class="btn alt" data-a="close">Mint more</button><a class="btn" href="#/collection" data-a="close">View collection</a></div>`);$('.dlg').classList.add('wide');show.slice(0,12).forEach((g,i)=>sfx('reveal',.35+i*.06));if(got.some(g=>g.c.r==='L'||g.c.r==='E'))sfx('rare',.5+Math.min(12,show.length)*.06);render()},
+ mint:d=>{if(!needWallet())return;const P=PACKS[d.k],q=d.k==='booster'?(state.mint?.q||1):1,cost=P.price*q,low=CH.stonk!=null&&CH.stonk<cost,ntx=1+Math.ceil(P.cards*q/5);
+  modal(`<h2>Mint ${q>1?q+' × ':''}${P.n}</h2><p>${fmt(P.cards*q)} card NFTs minted to your wallet on Solana Devnet.</p><div class="lines"><div><span>Price</span><span>${fmt(cost)} STONK</span></div><div><span>Burned (50%)</span><span class="dn">${fmt(cost*MINT_BURN)} STONK</span></div><div><span>To treasury (50%)</span><span>${fmt(cost*(1-MINT_BURN))} STONK</span></div><div><span>Rent for the NFTs</span><span>about ${fmt(r1(P.cards*q*.0031*100)/100)} SOL</span></div></div>
+  <p class="mute" style="font-size:13px">Your balance: ${CH.stonk==null?'…':fmt(CH.stonk)} STONK, ${SOL.sol==null?'…':fmt(SOL.sol)} SOL. Your wallet will ask you to approve the payment, then about ${ntx-1} minting transaction${ntx>2?'s':''} (in ${Math.max(1,Math.ceil((ntx-1)/10))} approval${ntx>11?'s':''}).</p><div class="btns"><button class="btn alt" data-a="close">Cancel</button><button class="btn" data-a="confirmmint" data-k="${d.k}" data-q="${q}" ${low?'disabled':''}>${low?'Not enough STONK':'Mint in wallet'}</button></div>`)},
+ confirmmint:d=>mintFlow(d.k,+d.q),
+ openpacks:()=>{if(!needWallet()||!CH.packs.length)return;const ks=new Set(CH.packs.map(p=>p.kind));mintFlow(ks.size===1?['starter','booster','box'][[...ks][0]]:'open',1,CH.packs.map(p=>p.address))},
  menu:()=>$('#nav').classList.toggle('open'),
  wallet:walletModal,close:()=>modal(''),
- demo:()=>{disconnectW();U.real=0;U.wname=null;U.w=addr('demo'+Date.now());U.bal=500;const r=rng(U.w),C=CARDS.filter(c=>c.r==='C');U.own=[];for(let i=0;i<3;i++){const c=C[Math.floor(r()*C.length)],key=c.id+':G';U.own.push({key,serial:1+Math.floor(r()*mk(key).sup),list:null})}save();modal('');toast('Demo wallet connected: 500 STONK');render()},
- disconnect:()=>{disconnectW();U.w=null;U.real=0;U.wname=null;save();modal('');toast('Wallet disconnected');render()},
+ disconnect:()=>{disconnectW();U.w=null;U.wname=null;CH.mine=null;CH.packs=[];CH.stonk=null;save();modal('');toast('Wallet disconnected');render()},
  sw:d=>{const w=allW()[+d.i];if(!w)return;connectW(w).then(()=>{modal('');toast(w.name+' connected');sfx('coin');render()}).catch(e=>{toast(/reject|denied|cancel/i.test(e&&e.message||'')?'Connection cancelled':'Could not connect to '+w.name);sfx('err')})},
- reconnect:()=>{const w=allW().find(x=>x.name===U.wname);if(!w)return toast(U.wname+' not found in this browser');connectW(w).then(()=>{toast(w.name+' connected');walletModal()}).catch(()=>toast('Connection cancelled'))},
- reset:()=>{U={w:null,bal:0,own:[],gone:{},offers:[],act:[]};state.mint={q:1};save();toast('Demo wallet reset');render()},
+ refresh:()=>{CH.err=null;refresh();toast('Reading Solana Devnet…')},
  gome:()=>location.hash='#/collection',
- buy:d=>buyModal(d.key,+d.s),
- confirmbuy:d=>{const key=d.key,s=+d.s,l=listings(key).find(x=>x.serial===s);if(!l)return;const tot=l.price*(1+FEE);if(U.bal<tot)return;U.bal=Math.round((U.bal-tot)*100)/100;U.feeBurn=(U.feeBurn||0)+l.price*BURN;U.gone[key+'#'+s]=1;U.own.push({key,serial:s,list:null});act('Sale',key,s,l.price);U.act[0].from=l.seller;save();modal('');toast(`You bought ${mk(key).c.name} #${s}`);render()},
- offer:d=>priceModal('offer',d.key),
- list:d=>priceModal('list',d.key,+d.s),
- unlist:d=>{const o=U.own.find(o=>o.key===d.key&&o.serial===+d.s);if(o){o.list=null;save();toast('Listing cancelled');render()}},
- unoffer:d=>{const i=U.offers.findIndex(o=>o.key===d.key&&String(o.at)===d.at);if(i>=0){U.bal+=U.offers[i].price;U.offers.splice(i,1);save();toast('Offer cancelled, STONK returned');render()}},
+ buy:d=>buyModal(d.asset),
+ confirmbuy:d=>{const l=findL(d.asset);if(!l)return;chainDo(`Buying ${esc(l.c.name)}`,(C,w)=>C.buyListing(w,l).then(s=>{remember([l.asset]);return s}),`You bought ${l.c.name}`)},
+ list:d=>listModal(d.asset),
+ unlist:d=>{const l=findL(d.asset);if(!l)return;chainDo(`Cancelling your ${esc(l.c.name)} listing`,(C,w)=>C.cancel(w,l.asset),'Listing cancelled, the card is back in your wallet')},
  cf:d=>{state.cards[d.k]=d.v;render()},
- xt:d=>{state.ex.tab=d.v;render()},
- xreset:()=>{Object.assign(state.ex,{kinds:new Set(),rs:new Set(),eds:new Set(['G','F','A']),min:'',max:'',q:''});render()},
+ xreset:()=>{Object.assign(state.ex,{kinds:new Set(),rs:new Set(),min:'',max:'',q:''});render()},
  more:()=>{state.more=(state.more||60)+60;render()}};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.classList.contains('ov')&&e.target!==el)return;const a=el.dataset.a;
+ if(a==='close'&&el.classList.contains('ov')&&CH.busy)return; // keep the progress dialog up while a transaction is in flight
  if(a==='music'){AU.music=!AU.music;lss(AK.m,AU.music?'1':'0');AU.music?musicOn():musicOff();sndUI();return}
  if(a==='sfx'){AU.sfx=!AU.sfx;lss(AK.s,AU.sfx?'1':'0');sndUI();if(AU.sfx)sfx('tick');return}
  if(a!=='close'||e.target===el)sfx(SND[a]??'click');
  if(a==='xf'){const s=state.ex[el.dataset.set];el.checked?s.add(el.dataset.v):s.delete(el.dataset.v);state.more=0;render();return}
  if(A[a]){if(el.tagName!=='A')e.preventDefault();A[a](el.dataset)}});
-document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const p=r1(+f.p.value),key=f.dataset.key;if(!(p>0))return;
- if(f.dataset.f==='offer'){if(p>U.bal)return toast('Not enough STONK for that offer');U.bal-=p;U.offers.push({key,price:p,exp:7,at:Date.now()});act('Offer',key,'—',p);toast('Offer placed')}
- else{const o=U.own.find(o=>o.key===key&&o.serial===+f.dataset.s);if(o){o.list=p;act('Listing',key,o.serial,p);toast('Listed for '+fmt(p)+' STONK')}}
- save();modal('');render()});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const p=+f.p.value,asset=f.dataset.asset;if(!(p>0))return;
+ const a=(CH.mine||[]).find(x=>x.asset===asset);if(!a)return;chainDo(`Listing ${esc(a.c.name)} for ${fmt(p)} STONK`,(C,w)=>C.list(w,asset,p),`Listed for ${fmt(p)} STONK`)});
 let qT;document.addEventListener('input',e=>{const k=e.target.dataset.in;if(!k)return;const v=e.target.value;
  if(k==='sort'){state.ex.sort=v;render();return}
- clearTimeout(qT);qT=setTimeout(()=>{if(k==='cq')state.cards.q=v;if(k==='xq')state.ex.q=v;if(k==='min'||k==='max')state.ex[k]=v.replace(/\D/g,'');state.more=0;render(k)},200)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')modal('')});
-document.addEventListener('pointermove',e=>{const ch=e.target.closest('.chart');if(!ch)return;const h=ch.dataset.hist.split(',').map(Number),svg=ch.querySelector('svg'),b=svg.getBoundingClientRect(),W=600,Hh=200,p=18;
- const i=Math.max(0,Math.min(h.length-1,Math.round(((e.clientX-b.left)/b.width*W-p)/((W-2*p)/(h.length-1))))),mn=Math.min(...h),mx=Math.max(...h),sp=(mx-mn)||1,x=p+i*(W-2*p)/(h.length-1),y=p+(1-(h[i]-mn)/sp)*(Hh-2*p-14);
- const cx=ch.querySelector('.cx'),cd=ch.querySelector('.cd'),tip=ch.querySelector('.tip');cx.setAttribute('x1',x);cx.setAttribute('x2',x);cx.setAttribute('visibility','visible');cd.setAttribute('cx',x);cd.setAttribute('cy',y);cd.setAttribute('visibility','visible');
- tip.innerHTML=`${fmt(h[i])} STONK<small>${h.length-1-i?h.length-1-i+' days ago':'Today'}</small>`;tip.style.left=Math.max(50,Math.min(b.width-50,x/W*b.width))+'px';tip.style.top=(y/Hh*b.height)+'px';tip.style.opacity=1});
-document.addEventListener('pointerout',e=>{const ch=e.target.closest('.chart');if(ch&&!ch.contains(e.relatedTarget)){ch.querySelector('.tip').style.opacity=0;ch.querySelector('.cx').setAttribute('visibility','hidden');ch.querySelector('.cd').setAttribute('visibility','hidden')}});
+ clearTimeout(qT);qT=setTimeout(()=>{if(k==='cq')state.cards.q=v;if(k==='xq')state.ex.q=v;if(k==='min'||k==='max')state.ex[k]=v.replace(/[^\d.]/g,'');state.more=0;render(k)},200)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!CH.busy)modal('')});
 
 // ---------- router ----------
 let last='';
 function render(focus){const parts=(location.hash.replace(/^#\/?/,'')||'').split('/'),r=parts[0]||'home';
- const page={home,cards,mint,exchange,collection,how}[r];$('#app').innerHTML=r==='item'?item(parts[1],parts[2]||'G'):(page||home)();
+ const page={home,cards,mint,exchange,collection,how}[r];$('#app').innerHTML=r==='item'?item(parts[1]):(page||home)();
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===(r==='item'?'exchange':r)));
- const w=$('#wal');w.innerHTML=U.w?`<b>${fmt(U.bal)}</b> STONK · ${U.real?`<span class="wn">${esc(U.wname)} </span>`:''}${short(U.w)}`:'Connect wallet';
+ const w=$('#wal');w.innerHTML=ON()?`<b>${CH.stonk==null?'…':fmt(CH.stonk)}</b> STONK · ${short(U.w)}`:U.w&&U.wname?`Reconnect ${esc(U.wname)}`:'Connect wallet';
  document.title=(r==='item'&&BY[parts[1]]?BY[parts[1]].name+' · ':'')+'Stonk Wars';
  if(focus){const f=document.querySelector(`[data-in="${focus}"]`);if(f){f.focus();const v=f.value;f.value='';f.value=v}}
  if(location.hash!==last){if(!focus)window.scrollTo(0,0);last=location.hash;$('#nav').classList.remove('open')}}
 addEventListener('hashchange',()=>{state.more=0;render()});
-render();sndUI();loadChainBurn();
+render();sndUI();loadMarket();setInterval(()=>{if(!CH.busy&&!document.hidden)loadMarket()},60000);
 }
 </script></body></html>
