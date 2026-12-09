@@ -1,8 +1,114 @@
+[1m[92m   Compiling[0m solana-program-error v3.0.1
+[1m[92m   Compiling[0m solana-hash v4.6.0
+[1m[92m   Compiling[0m syn v1.0.109
+[1m[92m   Compiling[0m solana-instruction-error v2.5.0
+[1m[92m   Compiling[0m solana-program-pack v3.1.0
+[1m[92m   Compiling[0m solana-sha256-hasher v3.1.0
+[1m[92m   Compiling[0m solana-transaction-error v3.4.0
+[1m[92m   Compiling[0m solana-bincode v3.1.0
+[1m[92m   Compiling[0m solana-blake3-hasher v3.1.0
+[1m[92m   Compiling[0m solana-address v2.8.0
+[1m[92m   Compiling[0m spl-discriminator v0.5.2
+[1m[92m   Compiling[0m solana-keccak-hasher v3.1.0
+[1m[92m   Compiling[0m solana-pubkey v4.4.0
+[1m[92m   Compiling[0m solana-sdk-ids v3.1.0
+[1m[92m   Compiling[0m solana-instruction v4.0.0
+[1m[92m   Compiling[0m solana-get-sysvar v1.0.0
+[1m[92m   Compiling[0m solana-sysvar-id v3.1.0
+[1m[92m   Compiling[0m solana-account-info v3.2.0
+[1m[92m   Compiling[0m solana-clock v4.0.0
+[1m[92m   Compiling[0m solana-instruction v3.5.1
+[1m[92m   Compiling[0m solana-signer v3.0.1
+[1m[92m   Compiling[0m solana-clock v3.2.1
+[1m[92m   Compiling[0m solana-epoch-schedule v3.3.0
+[1m[92m   Compiling[0m solana-slot-hashes v3.2.0
+[1m[92m   Compiling[0m solana-program-entrypoint v3.1.1
+[1m[92m   Compiling[0m solana-last-restart-slot v3.2.0
+[1m[92m   Compiling[0m solana-epoch-rewards v3.2.0
+[1m[92m   Compiling[0m solana-slot-history v3.2.0
+[1m[92m   Compiling[0m solana-serialize-utils v3.1.2
+[1m[92m   Compiling[0m solana-system-interface v3.3.0
+[1m[92m   Compiling[0m solana-rent v4.4.0
+[1m[92m   Compiling[0m solana-stake-history v1.1.0
+[1m[92m   Compiling[0m solana-stable-layout v3.0.1
+[1m[92m   Compiling[0m solana-sysvar v4.2.0
+[1m[92m   Compiling[0m solana-address v1.1.0
+[1m[92m   Compiling[0m solana-pubkey v3.0.0
+[1m[92m   Compiling[0m solana-message v4.6.0
+[1m[92m   Compiling[0m solana-account v4.7.0
+[1m[92m   Compiling[0m solana-instructions-sysvar v4.0.0
+[1m[92m   Compiling[0m solana-transaction-context v4.3.2
+[1m[92m   Compiling[0m solana-svm-callback v4.3.2
+[1m[92m   Compiling[0m solana-loader-v3-interface v7.0.0
+[1m[92m   Compiling[0m solana-transaction v4.3.0
+[1m[92m   Compiling[0m solana-svm-transaction v5.0.0
+[1m[92m   Compiling[0m solana-svm-timings v4.3.2
+[1m[92m   Compiling[0m solana-cpi v3.1.0
+[1m[92m   Compiling[0m solana-program-runtime v4.3.2
+[1m[92m   Compiling[0m solana-keypair v3.1.2
+[1m[92m   Compiling[0m agave-feature-set v4.3.2
+[1m[92m   Compiling[0m solana-zk-sdk v4.0.0
+[1m[92m   Compiling[0m solana-rent v3.1.0
+[1m[92m   Compiling[0m solana-packet v4.5.0
+[1m[92m   Compiling[0m solana-sysvar v3.1.1
+[1m[92m   Compiling[0m ark-serialize-derive v0.4.2
+[1m[92m   Compiling[0m ark-ff-asm v0.4.2
+[1m[92m   Compiling[0m ark-serialize v0.4.2
+[1m[92m   Compiling[0m derivative v2.2.0
+[1m[92m   Compiling[0m ark-ff-macros v0.4.2
+[1m[92m   Compiling[0m solana-instructions-sysvar v3.0.1
+[1m[92m   Compiling[0m solana-system-interface v2.0.0
+[1m[92m   Compiling[0m solana-invoke v0.5.1
+[1m[92m   Compiling[0m solana-loader-v3-interface v6.1.1
+[1m[92m   Compiling[0m solana-stake-interface v2.0.2
+[1m[92m   Compiling[0m anchor-lang-error v1.2.2
+[1m[92m   Compiling[0m ark-ff v0.4.2
+[1m[92m   Compiling[0m solana-zk-elgamal-proof-interface v0.1.3
+[1m[92m   Compiling[0m spl-type-length-value v0.9.1
+[1m[92m   Compiling[0m solana-feature-gate-interface v3.1.0
+[1m[92m   Compiling[0m solana-nonce v3.3.0
+[1m[92m   Compiling[0m anchor-lang v1.2.2
+[1m[92m   Compiling[0m solana-nonce-account v4.3.0
+[1m[92m   Compiling[0m spl-pod v0.7.4
+[1m[92m   Compiling[0m spl-token-confidential-transfer-proof-generation v0.5.1
+[1m[92m   Compiling[0m spl-token-metadata-interface v0.8.0
+[1m[92m   Compiling[0m spl-token-confidential-transfer-proof-extraction v0.5.1
+[1m[92m   Compiling[0m solana-zk-sdk v7.0.1
+[1m[92m   Compiling[0m solana-compute-budget v4.3.2
+[1m[92m   Compiling[0m solana-builtins-default-costs v4.3.2
+[1m[92m   Compiling[0m solana-vote-interface v6.1.0
+[1m[92m   Compiling[0m spl-token-group-interface v0.7.2
+[1m[92m   Compiling[0m solana-compute-budget-interface v3.1.0
+[1m[92m   Compiling[0m solana-compute-budget-instruction v4.3.2
+[1m[92m   Compiling[0m spl-token-2022-interface v2.1.0
+[1m[92m   Compiling[0m solana-vote-program v4.3.2
+[1m[92m   Compiling[0m solana-zk-elgamal-proof-program v4.3.2
+[1m[92m   Compiling[0m solana-system-program v4.3.2
+[1m[92m   Compiling[0m ark-poly v0.4.2
+[1m[92m   Compiling[0m agave-transaction-view v6.1.0
+[1m[92m   Compiling[0m solana-compute-budget-program v4.3.2
+[1m[92m   Compiling[0m solana-zk-token-proof-program v4.3.2
+[1m[92m   Compiling[0m spl-token-interface v2.0.0
+[1m[92m   Compiling[0m spl-associated-token-account-interface v2.0.0
+[1m[92m   Compiling[0m solana-runtime-transaction v4.3.2
+[1m[92m   Compiling[0m ark-ec v0.4.2
+[1m[92m   Compiling[0m anchor-spl v1.2.2
+[1m[92m   Compiling[0m orao-solana-vrf v0.8.1
+[1m[92m   Compiling[0m agave-reserved-account-keys v4.3.2
+[1m[92m   Compiling[0m solana-fee v4.3.2
+[1m[92m   Compiling[0m solana-feature-gate-interface v4.0.0
+[1m[92m   Compiling[0m solana-loader-v3-interface v8.1.1
+[1m[92m   Compiling[0m solana-loader-v4-interface v3.1.0
+[1m[92m   Compiling[0m solana-address-lookup-table-interface v3.2.0
+[1m[92m   Compiling[0m solana-message v3.1.0
+[1m[92m   Compiling[0m ark-bn254 v0.4.0
+[1m[92m   Compiling[0m light-poseidon v0.2.0
 [1m[92m   Compiling[0m stonk_wars v0.1.0 (/home/runner/work/Stonk-Wars/Stonk-Wars/contracts/programs/stonk_wars)
+[1m[92m   Compiling[0m solana-poseidon v4.0.0
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `custom-heap`[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:23:1
+  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:24:1
    [1m[94m|[0m
-[1m[94m23[0m [1m[94m|[0m #[program]
+[1m[94m24[0m [1m[94m|[0m #[program]
    [1m[94m|[0m [1m[33m^^^^^^^^^^[0m
    [1m[94m|[0m
    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -13,9 +119,9 @@
    [1m[94m= [0m[1mnote[0m: this warning originates in the macro `$crate::custom_heap_default` which comes from the expansion of the attribute macro `program` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `solana`[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:23:1
+  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:24:1
    [1m[94m|[0m
-[1m[94m23[0m [1m[94m|[0m #[program]
+[1m[94m24[0m [1m[94m|[0m #[program]
    [1m[94m|[0m [1m[33m^^^^^^^^^^[0m
    [1m[94m|[0m
    [1m[94m= [0m[1mnote[0m: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 14 more
@@ -25,9 +131,9 @@
    [1m[94m= [0m[1mnote[0m: this warning originates in the macro `$crate::custom_heap_default` which comes from the expansion of the attribute macro `program` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `custom-panic`[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:23:1
+  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:24:1
    [1m[94m|[0m
-[1m[94m23[0m [1m[94m|[0m #[program]
+[1m[94m24[0m [1m[94m|[0m #[program]
    [1m[94m|[0m [1m[33m^^^^^^^^^^[0m
    [1m[94m|[0m
    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -37,9 +143,9 @@
    [1m[94m= [0m[1mnote[0m: this warning originates in the macro `$crate::custom_panic_default` which comes from the expansion of the attribute macro `program` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `solana`[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:23:1
+  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:24:1
    [1m[94m|[0m
-[1m[94m23[0m [1m[94m|[0m #[program]
+[1m[94m24[0m [1m[94m|[0m #[program]
    [1m[94m|[0m [1m[33m^^^^^^^^^^[0m
    [1m[94m|[0m
    [1m[94m= [0m[1mnote[0m: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 14 more
@@ -97,21 +203,9 @@
     [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/admin.rs:163:10
-    [1m[94m|[0m
-[1m[94m163[0m [1m[94m|[0m #[derive(Accounts)]
-    [1m[94m|[0m          [1m[33m^^^^^^^^[0m
-    [1m[94m|[0m
-    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
-    [1m[94m= [0m[1mnote[0m: using a cfg inside a derive macro will use the cfgs from the destination crate and not the ones from the defining crate
-    [1m[94m= [0m[1mhelp[0m: try referring to `Accounts` crate for guidance on how handle this unexpected cfg
-    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
-    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-[1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/instructions/exchange.rs:34:10
+  [1m[94m--> [0mprograms/stonk_wars/src/instructions/exchange.rs:10:10
    [1m[94m|[0m
-[1m[94m34[0m [1m[94m|[0m #[derive(Accounts)]
+[1m[94m10[0m [1m[94m|[0m #[derive(Accounts)]
    [1m[94m|[0m          [1m[33m^^^^^^^^[0m
    [1m[94m|[0m
    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -121,9 +215,9 @@
    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/instructions/exchange.rs:95:10
+  [1m[94m--> [0mprograms/stonk_wars/src/instructions/exchange.rs:57:10
    [1m[94m|[0m
-[1m[94m95[0m [1m[94m|[0m #[derive(Accounts)]
+[1m[94m57[0m [1m[94m|[0m #[derive(Accounts)]
    [1m[94m|[0m          [1m[33m^^^^^^^^[0m
    [1m[94m|[0m
    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -133,16 +227,16 @@
    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/exchange.rs:136:10
-    [1m[94m|[0m
-[1m[94m136[0m [1m[94m|[0m #[derive(Accounts)]
-    [1m[94m|[0m          [1m[33m^^^^^^^^[0m
-    [1m[94m|[0m
-    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
-    [1m[94m= [0m[1mnote[0m: using a cfg inside a derive macro will use the cfgs from the destination crate and not the ones from the defining crate
-    [1m[94m= [0m[1mhelp[0m: try referring to `Accounts` crate for guidance on how handle this unexpected cfg
-    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
-    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
+  [1m[94m--> [0mprograms/stonk_wars/src/instructions/exchange.rs:77:10
+   [1m[94m|[0m
+[1m[94m77[0m [1m[94m|[0m #[derive(Accounts)]
+   [1m[94m|[0m          [1m[33m^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
+   [1m[94m= [0m[1mnote[0m: using a cfg inside a derive macro will use the cfgs from the destination crate and not the ones from the defining crate
+   [1m[94m= [0m[1mhelp[0m: try referring to `Accounts` crate for guidance on how handle this unexpected cfg
+   [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
   [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:11:10
@@ -157,9 +251,9 @@
    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:78:10
+  [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:81:10
    [1m[94m|[0m
-[1m[94m78[0m [1m[94m|[0m #[derive(Accounts)]
+[1m[94m81[0m [1m[94m|[0m #[derive(Accounts)]
    [1m[94m|[0m          [1m[33m^^^^^^^^[0m
    [1m[94m|[0m
    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -169,9 +263,9 @@
    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:148:10
+   [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:153:10
     [1m[94m|[0m
-[1m[94m148[0m [1m[94m|[0m #[derive(Accounts)]
+[1m[94m153[0m [1m[94m|[0m #[derive(Accounts)]
     [1m[94m|[0m          [1m[33m^^^^^^^^[0m
     [1m[94m|[0m
     [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -181,9 +275,9 @@
     [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:191:10
+   [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:196:10
     [1m[94m|[0m
-[1m[94m191[0m [1m[94m|[0m #[derive(Accounts)]
+[1m[94m196[0m [1m[94m|[0m #[derive(Accounts)]
     [1m[94m|[0m          [1m[33m^^^^^^^^[0m
     [1m[94m|[0m
     [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -193,9 +287,9 @@
     [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:287:10
+   [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:316:10
     [1m[94m|[0m
-[1m[94m287[0m [1m[94m|[0m #[derive(Accounts)]
+[1m[94m316[0m [1m[94m|[0m #[derive(Accounts)]
     [1m[94m|[0m          [1m[33m^^^^^^^^[0m
     [1m[94m|[0m
     [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -205,9 +299,9 @@
     [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/instructions/packs.rs:12:10
+  [1m[94m--> [0mprograms/stonk_wars/src/instructions/packs.rs:10:10
    [1m[94m|[0m
-[1m[94m12[0m [1m[94m|[0m #[derive(Accounts)]
+[1m[94m10[0m [1m[94m|[0m #[derive(Accounts)]
    [1m[94m|[0m          [1m[33m^^^^^^^^[0m
    [1m[94m|[0m
    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -217,57 +311,69 @@
    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/packs.rs:106:10
-    [1m[94m|[0m
-[1m[94m106[0m [1m[94m|[0m #[derive(Accounts)]
-    [1m[94m|[0m          [1m[33m^^^^^^^^[0m
-    [1m[94m|[0m
-    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
-    [1m[94m= [0m[1mnote[0m: using a cfg inside a derive macro will use the cfgs from the destination crate and not the ones from the defining crate
-    [1m[94m= [0m[1mhelp[0m: try referring to `Accounts` crate for guidance on how handle this unexpected cfg
-    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
-    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-[1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/packs.rs:208:10
-    [1m[94m|[0m
-[1m[94m208[0m [1m[94m|[0m #[derive(Accounts)]
-    [1m[94m|[0m          [1m[33m^^^^^^^^[0m
-    [1m[94m|[0m
-    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
-    [1m[94m= [0m[1mnote[0m: using a cfg inside a derive macro will use the cfgs from the destination crate and not the ones from the defining crate
-    [1m[94m= [0m[1mhelp[0m: try referring to `Accounts` crate for guidance on how handle this unexpected cfg
-    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
-    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-[1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/packs.rs:250:10
-    [1m[94m|[0m
-[1m[94m250[0m [1m[94m|[0m #[derive(Accounts)]
-    [1m[94m|[0m          [1m[33m^^^^^^^^[0m
-    [1m[94m|[0m
-    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
-    [1m[94m= [0m[1mnote[0m: using a cfg inside a derive macro will use the cfgs from the destination crate and not the ones from the defining crate
-    [1m[94m= [0m[1mhelp[0m: try referring to `Accounts` crate for guidance on how handle this unexpected cfg
-    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
-    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-[1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/packs.rs:273:10
-    [1m[94m|[0m
-[1m[94m273[0m [1m[94m|[0m #[derive(Accounts)]
-    [1m[94m|[0m          [1m[33m^^^^^^^^[0m
-    [1m[94m|[0m
-    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
-    [1m[94m= [0m[1mnote[0m: using a cfg inside a derive macro will use the cfgs from the destination crate and not the ones from the defining crate
-    [1m[94m= [0m[1mhelp[0m: try referring to `Accounts` crate for guidance on how handle this unexpected cfg
-    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
-    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-[1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:23:1
+  [1m[94m--> [0mprograms/stonk_wars/src/instructions/packs.rs:93:10
    [1m[94m|[0m
-[1m[94m23[0m [1m[94m|[0m #[program]
+[1m[94m93[0m [1m[94m|[0m #[derive(Accounts)]
+   [1m[94m|[0m          [1m[33m^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
+   [1m[94m= [0m[1mnote[0m: using a cfg inside a derive macro will use the cfgs from the destination crate and not the ones from the defining crate
+   [1m[94m= [0m[1mhelp[0m: try referring to `Accounts` crate for guidance on how handle this unexpected cfg
+   [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+[1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
+   [1m[94m--> [0mprograms/stonk_wars/src/instructions/packs.rs:197:10
+    [1m[94m|[0m
+[1m[94m197[0m [1m[94m|[0m #[derive(Accounts)]
+    [1m[94m|[0m          [1m[33m^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
+    [1m[94m= [0m[1mnote[0m: using a cfg inside a derive macro will use the cfgs from the destination crate and not the ones from the defining crate
+    [1m[94m= [0m[1mhelp[0m: try referring to `Accounts` crate for guidance on how handle this unexpected cfg
+    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+[1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
+   [1m[94m--> [0mprograms/stonk_wars/src/instructions/packs.rs:254:10
+    [1m[94m|[0m
+[1m[94m254[0m [1m[94m|[0m #[derive(Accounts)]
+    [1m[94m|[0m          [1m[33m^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
+    [1m[94m= [0m[1mnote[0m: using a cfg inside a derive macro will use the cfgs from the destination crate and not the ones from the defining crate
+    [1m[94m= [0m[1mhelp[0m: try referring to `Accounts` crate for guidance on how handle this unexpected cfg
+    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+[1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
+   [1m[94m--> [0mprograms/stonk_wars/src/instructions/packs.rs:280:10
+    [1m[94m|[0m
+[1m[94m280[0m [1m[94m|[0m #[derive(Accounts)]
+    [1m[94m|[0m          [1m[33m^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
+    [1m[94m= [0m[1mnote[0m: using a cfg inside a derive macro will use the cfgs from the destination crate and not the ones from the defining crate
+    [1m[94m= [0m[1mhelp[0m: try referring to `Accounts` crate for guidance on how handle this unexpected cfg
+    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+[1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
+  [1m[94m--> [0mprograms/stonk_wars/src/instructions/players.rs:18:10
+   [1m[94m|[0m
+[1m[94m18[0m [1m[94m|[0m #[derive(Accounts)]
+   [1m[94m|[0m          [1m[33m^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
+   [1m[94m= [0m[1mnote[0m: using a cfg inside a derive macro will use the cfgs from the destination crate and not the ones from the defining crate
+   [1m[94m= [0m[1mhelp[0m: try referring to `Accounts` crate for guidance on how handle this unexpected cfg
+   [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+[1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
+  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:24:1
+   [1m[94m|[0m
+[1m[94m24[0m [1m[94m|[0m #[program]
    [1m[94m|[0m [1m[33m^^^^^^^^^^[0m
    [1m[94m|[0m
    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -276,40 +382,61 @@
    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
    [1m[94m= [0m[1mnote[0m: this warning originates in the attribute macro `program` (in Nightly builds, run with -Z macro-backtrace for more info)
 
+[1m[92m   Compiling[0m solana-syscalls v4.3.2
+[1m[92m   Compiling[0m solana-bpf-loader-program v4.3.2
+[1m[92m   Compiling[0m solana-builtins v4.3.2
+[1m[92m   Compiling[0m litesvm v0.18.3
 [1m[33mwarning[0m: `stonk_wars` (lib) generated 23 warnings
 [1m[33mwarning[0m: `stonk_wars` (lib test) generated 23 warnings (23 duplicates)
-[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 3.10s
-[1m[92m     Running[0m unittests src/lib.rs (target/debug/deps/stonk_wars-5242eb5b8fd1984d)
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 17.41s
+[1m[92m     Running[0m unittests src/lib.rs (target/debug/deps/stonk_wars-2201d4a9605b0824)
 
-running 9 tests
-test fees::tests::mint_splits_half_and_half ... ok
-test fees::tests::trade_fee_is_ten_percent_half_burned ... ok
+running 11 tests
 test fees::tests::match_pays_45_and_house_takes_5 ... ok
+test fees::tests::trade_fee_is_ten_percent_half_burned ... ok
+test instructions::players::tests::usernames ... ok
+test fees::tests::mint_splits_half_and_half ... ok
 test rng::tests::box_is_24_packs ... ok
 test rng::tests::different_randomness_different_cards ... ok
 test rng::tests::wild_boundaries ... ok
 test rng::tests::booster_layout ... ok
+test state::tests::player_offsets_are_stable ... ok
 test state::tests::total_burned_offset_is_stable ... ok
 test rng::tests::wild_odds_match_spec ... ok
 
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
 
-[1m[92m     Running[0m tests/integration.rs (target/debug/deps/integration-9ca2ba12d700edb5)
+[1m[92m     Running[0m tests/integration.rs (target/debug/deps/integration-16a56b2879f43da2)
 
-running 7 tests
-test match_cancel_and_timeout_refund ... ok
-test booster_and_box_follow_the_slot_layout ... ok
-test live_match_pays_winner_45_and_treasury_5 ... ok
-test exchange_takes_10_percent_half_burned ... ok
-test not_enough_stonk_fails_and_nothing_is_burned ... ok
+running 8 tests
+test buying_needs_an_account ... ok
+test booster_and_box_follow_the_slot_layout ... FAILED
+test accounts_have_unique_usernames ... ok
+test exchange_moves_cards_and_takes_10_percent_half_burned ... ok
 test pause_blocks_buying_but_admin_only ... ok
-test starter_deck_mint_burns_half_and_mints_35_cards ... ok
+test match_cancel_and_timeout_refund ... ok
+test starter_deck_goes_into_inventory_and_burns_half ... ok
+test live_match_pays_winner_45_and_records_w_l_d ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.00s
+failures:
 
-[1m[92m   Doc-tests[0m stonk_wars
+---- booster_and_box_follow_the_slot_layout stdout ----
 
-running 0 tests
+thread 'booster_and_box_follow_the_slot_layout' (4207) panicked at programs/stonk_wars/tests/integration.rs:84:13:
+transaction failed: InstructionError(1, ProgramFailedToComplete)
+Program ComputeBudget111111111111111111111111111111 invoke [1]
+Program ComputeBudget111111111111111111111111111111 success
+Program FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg invoke [1]
+Program log: Instruction: RevealTest
+Program log: Error: memory allocation failed, out of memory
+Program FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg consumed 103321 of 1399850 compute units
+Program FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg failed: SBF program panicked
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
+failures:
+    booster_and_box_follow_the_slot_layout
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+
+[1m[91merror[0m: test failed, to rerun pass `-p stonk_wars --test integration`
