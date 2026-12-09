@@ -67,13 +67,41 @@ const vrfRequest = (seed) => PublicKey.findProgramAddressSync([Buffer.from("orao
 const cu = (units) => ComputeBudgetProgram.setComputeUnitLimit({ units });
 
 // ---------- JSON-RPC ----------
-let rid = 0;
-async function rpc(method, params) {
-  const r = await fetch(D.rpc, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: ++rid, method, params }) });
-  const j = await r.json();
-  if (j.error) { const e = new Error(j.error.message || "RPC error"); e.rpc = j.error; throw e; }
-  return j.result;
+// The endpoint can be swapped without rebuilding: window.STONK_RPC (set by the page) or localStorage "stonkwars.rpc".
+const rpcUrl = () => { try { return (typeof window !== "undefined" && (window.STONK_RPC || localStorage.getItem("stonkwars.rpc"))) || D.rpc; } catch (e) { return D.rpc; } };
+// Public devnet RPC rate-limits hard, so: at most 3 requests in flight, short cache for identical reads,
+// and retry with exponential backoff on 429 / 5xx / network errors.
+let rid = 0, inflight = 0;
+const queue = [], cache = new Map();
+const CACHEABLE = new Set(["getAccountInfo", "getMultipleAccounts", "getProgramAccounts", "getTokenAccountsByOwner", "getBalance"]);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function slot() { if (inflight < 3) { inflight++; return; } await new Promise((r) => queue.push(r)); inflight++; }
+function release() { inflight--; const n = queue.shift(); if (n) n(); }
+async function rawRpc(method, params) {
+  for (let attempt = 0; ; attempt++) {
+    await slot();
+    let r, j;
+    try { r = await fetch(rpcUrl(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: ++rid, method, params }) }); j = r.status === 429 || r.status >= 500 ? null : await r.json(); }
+    catch (e) { r = null; }
+    finally { release(); }
+    const limited = !r || r.status === 429 || r.status >= 500 || (j && j.error && (j.error.code === 429 || /rate|too many/i.test(j.error.message || "")));
+    if (limited && attempt < 6) { const ra = r && +r.headers.get("retry-after"); await sleep(ra ? ra * 1000 : Math.min(8000, 400 * 2 ** attempt) + Math.random() * 300); continue; }
+    if (!r) throw new Error("Can't reach Solana Devnet");
+    if (!j) throw new Error("Solana Devnet is rate-limiting this site. Try again in a moment");
+    if (j.error) { const e = new Error(j.error.message || "RPC error"); e.rpc = j.error; throw e; }
+    return j.result;
+  }
 }
+async function rpc(method, params, ttl = 4000) {
+  if (!CACHEABLE.has(method)) return rawRpc(method, params);
+  const k = method + JSON.stringify(params), hit = cache.get(k);
+  if (hit && Date.now() - hit.t < ttl) return hit.p;
+  const p = rawRpc(method, params); cache.set(k, { t: Date.now(), p });
+  p.catch(() => cache.delete(k));
+  if (cache.size > 300) cache.delete(cache.keys().next().value);
+  return p;
+}
+const fresh = () => cache.clear(); // after a transaction lands
 const b64 = (s) => Buffer.from(s, "base64");
 async function account(addr) { const r = await rpc("getAccountInfo", [String(addr), { encoding: "base64", commitment: "confirmed" }]); return r.value ? { ...r.value, data: b64(r.value.data[0]) } : null; }
 async function accounts(addrs) {
@@ -194,7 +222,7 @@ async function confirm(sig, ms = 75000) {
     const s = r.value[0];
     if (s && s.err) { const e = new Error("Transaction failed: " + JSON.stringify(s.err)); e.txErr = s.err; const c = s.err.InstructionError && s.err.InstructionError[1] && s.err.InstructionError[1].Custom; if (c != null) e.message = "custom program error: 0x" + c.toString(16); throw e; }
     if (s && (s.confirmationStatus === "confirmed" || s.confirmationStatus === "finalized")) return sig;
-    await new Promise((r) => setTimeout(r, 1000));
+    await sleep(Date.now() - t0 < 6000 ? 1200 : 2500);
   }
   throw new Error("Timed out waiting for confirmation of " + sig);
 }
@@ -206,7 +234,7 @@ async function run(wallet, ixGroups, onSent) {
   for (let i = 0; i < ixGroups.length; i += 10) {
     const part = ixGroups.slice(i, i + 10), bh = await blockhash();
     const signed = await signAll(wallet, part.map((g) => tx(payer, g, bh)));
-    for (const raw of signed) { const sig = await send(raw); await confirm(sig); sigs.push(sig); onSent && onSent(sigs.length, ixGroups.length, sig); }
+    for (const raw of signed) { const sig = await send(raw); await confirm(sig); fresh(); sigs.push(sig); onSent && onSent(sigs.length, ixGroups.length, sig); }
   }
   return sigs;
 }
@@ -263,11 +291,11 @@ async function waitRandomness(wallet, pack, ms = 90000) {
       const a = await account(p); const d = a && decodePack(pack, a.data); if (d && d.revealed) return true;
       throw Object.assign(new Error("Reveal check failed"), { logs: s.logs });
     }
-    await new Promise((r) => setTimeout(r, 2500));
+    await sleep(3500);
   }
   throw new Error("The randomness oracle is slow right now. Your pack is paid for; open it again from the Mint page in a minute.");
 }
-async function readPack(pack) { const a = await account(pack); return a ? decodePack(pack, a.data) : null; }
+async function readPack(pack) { fresh(); const a = await account(pack); return a ? decodePack(pack, a.data) : null; }
 // Reveal (if needed) and mint every card in the packs. Returns [{pack, cards:[card ids], assets:[addresses]}].
 async function open(wallet, packAddrs, onStep) {
   const owner = pk(wallet.address), groups = [], meta = [];
@@ -364,6 +392,6 @@ async function claimTimeout(wallet, matchId) {
     m(me, false, true), m(configPda()), m(g, true), m(A, true), m(vaultPda(g), true), m(k.mint), m(ataOf(A), true), m(ataOf(B), true), m(k.token)] })]]);
 }
 
-window.StonkChain = { createMatch, joinMatch, cancelMatch, claimTimeout, readMatch, openMatches, D, config, stonkBalance, solBalance, myPacks, myCards, listings, buy, open, readPack, list, cancel, buyListing, friendly,
+window.StonkChain = { fresh, rpcUrl, createMatch, joinMatch, cancelMatch, claimTimeout, readMatch, openMatches, D, config, stonkBalance, solBalance, myPacks, myCards, listings, buy, open, readPack, list, cancel, buyListing, friendly,
   _test: { matchPda, vaultPda, decodeMatch, ixBuyStarter, ixBuyPacks, ixReveal, ixClaim, packPda, cardPda, listingPda, ataOf, vrfNetwork, vrfRequest, configPda, decodeConfig, decodePack, decodeListing, decodeAsset, enc58, tx } };
 window.dispatchEvent(new Event("stonkchain-ready"));

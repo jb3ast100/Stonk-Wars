@@ -37,6 +37,8 @@ out = out.replace("__CID__", json.dumps(keys)).replace("__STARTER__", json.dumps
 chain_js = ROOT / "chain.js"
 if not chain_js.exists():
     sys.exit("build_site: chain.js is missing; build it with: cd site/chain && npm run build")
+rpc = json.loads((ROOT / "site" / "chain" / "rpc.json").read_text(encoding="utf-8"))["devnet"]
+out = out.replace("__RPC__", rpc)
 out = out.replace("__CHAINV__", hashlib.sha256(chain_js.read_bytes()).hexdigest()[:10])
 OUT.write_text(out, encoding="utf-8")
 print(f"wrote {OUT.relative_to(ROOT)} ({len(out)//1024} KB)")

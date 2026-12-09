@@ -5,7 +5,7 @@
 <meta name="description" content="Stonk Wars is a 1v1 market card battler. Run a 5-Ticker portfolio through a shared, swinging market and liquidate your rival. Play in the browser, browse all 100 cards, mint them as Solana NFTs and trade them on the exchange.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="chain.js?v=__CHAINV__" defer></script>
+<script>window.STONK_RPC="__RPC__"</script><script src="chain.js?v=__CHAINV__" defer></script>
 <!-- GENERATED FILE. Edit site/template.html, then run: python3 tools/build_site.py -->
 <style>
 :root{color-scheme:dark;--bg:#0b1213;--panel:#121b1d;--panel2:#182326;--line:#243336;--ink:#f1f6f6;--mute:#8da2a4;--up:#3dd68c;--dn:#f2555a;--rC:#8da2a4;--rU:#3dd68c;--rR:#5aa8ff;--rE:#b98bff;--rL:#f5c542}
@@ -206,14 +206,15 @@ const PVP={entry:25,prize:45,rounds:15}; // 50 STONK pot: winner 45, house 5 (10
 const CHAIN={program:'FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg',config:'HRCSWFXAZCABEa8sCC6DK3cKwTTMdjwDbtepkHTngMyz',explorer:s=>'https://explorer.solana.com/'+s+'?cluster=devnet'};
 // Live state, all read from devnet. null = not loaded yet.
 const CH={cfg:null,listings:null,mine:null,packs:[],stonk:null,err:null,busy:0};
+try{const c=JSON.parse(sessionStorage.getItem('stonkwars.market')||'null');if(c&&Date.now()-c.t<300000){CH.cfg=c.cfg;CH.listings=c.listings.map(l=>({...l,c:BY[CID[l.card]]})).filter(l=>l.c)}}catch(e){}
 function lib(){if(window.StonkChain)return Promise.resolve(window.StonkChain);return new Promise((res,rej)=>{addEventListener('stonkchain-ready',()=>res(window.StonkChain),{once:true});setTimeout(()=>window.StonkChain?res(window.StonkChain):rej(new Error('Could not load the Solana client')),20000)})}
 const ON=()=>!!(SOL.active&&U.w);
 function W(){const w=SOL.active;if(!w)throw new Error('Connect your wallet first');return w.legacy?{address:U.w,legacy:w.legacy}:{address:U.w,wallet:w,account:(w.accounts||[]).find(a=>a.address===U.w)||(w.accounts||[])[0]}}
 async function loadMarket(){try{const C=await lib();const[cfg,L]=await Promise.all([C.config(),C.listings()]);CH.cfg=cfg;CH.listings=L.map(l=>({...l,c:cardOf(l.card)})).filter(l=>l.c).sort((a,b)=>b.createdAt-a.createdAt);CH.err=null;
- PACKS.starter.price=cfg.starterPrice;PACKS.booster.price=cfg.boosterPrice;PACKS.box.price=cfg.boxPrice}catch(e){CH.err=e.message||'Could not reach Solana Devnet';if(!CH.listings)CH.listings=[]}render()}
+ PACKS.starter.price=cfg.starterPrice;PACKS.booster.price=cfg.boosterPrice;PACKS.box.price=cfg.boxPrice;try{sessionStorage.setItem('stonkwars.market',JSON.stringify({t:Date.now(),cfg,listings:L}))}catch(e){}}catch(e){CH.err=e.message||'Could not reach Solana Devnet';if(!CH.listings)CH.listings=[]}render()}
 async function loadMe(){if(!U.w)return;const me=U.w;try{const C=await lib();const[st,sol,mine,packs]=await Promise.all([C.stonkBalance(me),C.solBalance(me),C.myCards(me,U.known),C.myPacks(me).catch(()=>[])]);if(U.w!==me)return;
  CH.stonk=st;SOL.sol=sol;CH.mine=mine.map(a=>({...a,c:cardOf(a.card)})).filter(a=>a.c);CH.packs=packs;remember(mine.map(a=>a.asset))}catch(e){CH.err=e.message}render();if($('#modal .wme'))walletModal()}
-const refresh=()=>{loadMarket();loadMe()};
+const refresh=()=>{if(window.StonkChain)window.StonkChain.fresh();loadMarket();loadMe()};
 const myListings=()=>(CH.listings||[]).filter(l=>l.seller===U.w);
 const tx=s=>`<a href="${CHAIN.explorer('tx/'+s)}" target="_blank" rel="noopener">view on explorer</a>`;
 const BURNED=()=>CH.cfg&&CH.cfg.burned;
@@ -263,7 +264,7 @@ const SND={xf:'tick',music:0,sfx:0,confirmbuy:'open',confirmmint:'open',cf:'tick
 
 // ---------- Solana wallets: Wallet Standard discovery (Phantom, Solflare, Backpack and any compliant wallet),
 // with a fallback to older injected providers. The game runs on Solana Devnet.
-const SOL={wallets:[],active:null,sol:null,chain:'solana:devnet',rpc:'https://api.devnet.solana.com'};
+const SOL={wallets:[],active:null,sol:null,chain:'solana:devnet',rpc:window.STONK_RPC||'https://api.devnet.solana.com'};
 const KNOWN=[{name:'Phantom',url:'https://phantom.app/download',deep:u=>'https://phantom.app/ul/browse/'+encodeURIComponent(u)+'?ref='+encodeURIComponent(location.origin)},
  {name:'Solflare',url:'https://solflare.com/download',deep:u=>'https://solflare.com/ul/v1/browse/'+encodeURIComponent(u)+'?ref='+encodeURIComponent(location.origin)},
  {name:'Backpack',url:'https://backpack.app/download'}];
@@ -484,6 +485,6 @@ function render(focus){const parts=(location.hash.replace(/^#\/?/,'')||'').split
  if(focus){const f=document.querySelector(`[data-in="${focus}"]`);if(f){f.focus();const v=f.value;f.value='';f.value=v}}
  if(location.hash!==last){if(!focus)window.scrollTo(0,0);last=location.hash;$('#nav').classList.remove('open')}}
 addEventListener('hashchange',()=>{state.more=0;render()});
-render();sndUI();loadMarket();setInterval(()=>{if(!CH.busy&&!document.hidden)loadMarket()},60000);
+render();sndUI();loadMarket();setInterval(()=>{if(!CH.busy&&!document.hidden)loadMarket()},120000);
 }
 </script></body></html>
