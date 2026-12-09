@@ -1,7 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stonk Wars · The market card battler</title>
 <meta name="claude:search" content="Website for Stonk Wars, a 1v1 market card battler, with a gallery of all 100 cards and a preview NFT exchange. Visitors browse card editions, view floor-price charts, listings and offers, and buy, list or bid with a demo wallet of play-money STONK. Dark trading-terminal look with teal panels, white pill buttons and illustrated collectible cards. Similar to an NFT marketplace or trading card storefront.">
-<meta name="description" content="Stonk Wars is a 1v1 market card battler. Run a 5-Ticker portfolio through a shared, swinging market and liquidate your rival. Play free, browse all 100 cards and trade collectible editions on the exchange.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M7%207l19%2019%22%20stroke%3D%22%23f2555a%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M37%2037l-3-15-12%2012z%22%20fill%3D%22%23f2555a%22/%3E%3Cpath%20d%3D%22M7%2033%2026%2014%22%20stroke%3D%22%230b1213%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M7%2033%2026%2014%22%20stroke%3D%22%233dd68c%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M37%203%2022%206l12%2012z%22%20fill%3D%22%233dd68c%22/%3E%3C/svg%3E">
+<meta name="description" content="Stonk Wars is a 1v1 market card battler. Run a 5-Ticker portfolio through a shared, swinging market and liquidate your rival. Play in the browser, browse all 100 cards and trade collectible editions on the exchange.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <!-- GENERATED FILE. Edit site/template.html, then run: python3 tools/build_site.py -->
@@ -125,10 +126,10 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0 50px;colo
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><div class="wrap hd">
- <a class="brand" href="#/"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 13 31 5l4 7-22 8z" fill="#8fd0f5"/><path d="M6 23l22-8 4 7-22 8z" fill="#c4e8fb"/><path d="M3 33l22-8 4 7-22 8z" fill="#8fd0f5" opacity=".8"/></svg><span>Stonk Wars</span></a>
+ <a class="brand" href="#/"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 7l19 19" stroke="#f2555a" stroke-width="5" stroke-linecap="round"/><path d="M37 37l-3-15-12 12z" fill="#f2555a"/><path d="M7 33 26 14" stroke="#0b1213" stroke-width="10" stroke-linecap="round"/><path d="M7 33 26 14" stroke="#3dd68c" stroke-width="5" stroke-linecap="round"/><path d="M37 3 22 6l12 12z" fill="#3dd68c"/></svg><span>Stonk Wars</span></a>
  <nav id="nav"><a href="#/" data-r="home">Home</a><a href="#/cards" data-r="cards">Cards</a><a href="#/exchange" data-r="exchange">Exchange</a><a href="#/collection" data-r="collection">My collection</a><a href="#/how" data-r="how">How to play</a></nav>
  <span class="sp"></span>
- <div class="hdr"><a class="btn sm play" href="__GAME_URL__">Play free</a><button class="btn sm wal" id="wal" data-a="wallet">Connect wallet</button><button class="menu-btn" data-a="menu" aria-label="Menu">☰</button></div>
+ <div class="hdr"><a class="btn sm play" href="__GAME_URL__">Play</a><button class="btn sm wal" id="wal" data-a="wallet">Connect wallet</button><button class="menu-btn" data-a="menu" aria-label="Menu">☰</button></div>
 </div><div class="demo">Exchange preview: listings, prices and the wallet are simulated. No blockchain, no real money.</div></header>
 <main id="app"></main>
 <footer><div class="wrap"><div><b style="color:var(--ink)">Stonk Wars</b> on StonkFun · a 1v1 market card battler.<br>Parody game. Real ticker symbols are used for fun; card art is original and no company logos are used. Not financial advice.</div><div><a href="__GAME_URL__">Play</a> · <a href="#/cards">Cards</a> · <a href="#/exchange">Exchange</a> · <a href="#/how">How to play</a></div></div></footer>
@@ -202,10 +203,10 @@ const state={cards:{kind:'all',r:'all',q:''},ex:{tab:'browse',kinds:new Set(),rs
 const tape=()=>{const items=KEYS.filter(k=>k.endsWith(':G')).map(mk).sort((a,b)=>Math.abs(b.ch)-Math.abs(a.ch)).slice(0,24);const h=items.map(m=>`<a href="#/item/${m.id}/G">${esc(m.c.name)} <span class="mute">${fmt(m.floor)}</span><span class="${m.ch>=0?'up':'dn'}">${m.ch>=0?'▲':'▼'} ${pct(m.ch)}</span></a>`).join('');return`<div class="tape" aria-label="Exchange movers"><div>${h}${h}</div></div>`};
 
 function home(){const trend=KEYS.map(mk).sort((a,b)=>b.vol*(1+b.ch)-a.vol*(1+a.ch)).slice(0,6);
- return`<div class="wrap hero"><div><span class="pill">1v1 market card battler · free to play</span>
+ return`<div class="wrap hero"><div><span class="pill">1v1 market card battler</span>
  <h1 class="brand big" style="margin:16px 0 0"><span>Liquidate the rival.</span></h1>
  <p class="lede">Run a 5-Ticker portfolio through one shared, swinging market. Pump your names, dump theirs, and push the phase that hurts them most. Send all five of their Tickers to zero and the round is yours.</p>
- <div class="btns"><a class="btn big" href="${GAME_URL}">Play free now</a><a class="btn big alt" href="#/exchange">Open the exchange</a></div>
+ <div class="btns"><a class="btn big" href="${GAME_URL}">Play</a><a class="btn big alt" href="#/exchange">Open the exchange</a></div>
  <p class="mute" style="font-size:14px;margin-top:16px">Plays in the browser against a bot. No sign-up, no wallet needed.</p></div>
  <div class="fan">${nft(BY.STONK,'F',{text:1})}${nft(BY.SATS,'G',{text:1})}${nft(BY.sovereign,'A',{text:1})}</div></div>
  ${tape()}
@@ -279,7 +280,7 @@ function collection(){if(!U.w)return`<section class="wrap"><div class="sh"><div>
  ${U.own.length?`<div class="grid">${U.own.map(o=>{const m=mk(o.key);return`<div>${nft(m.c,m.e,{price:1})}<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><span class="mute" style="font-size:13px;flex:1">#${o.serial}${o.list?` · listed ${fmt(o.list)}`:''}</span>${o.list?`<button class="btn sm alt" data-a="unlist" data-key="${o.key}" data-s="${o.serial}">Cancel</button>`:`<button class="btn sm" data-a="list" data-key="${o.key}" data-s="${o.serial}">List</button>`}</div></div>`}).join('')}</div>`:`<div class="empty"><b>No cards yet</b><a class="btn" href="#/exchange">Browse the exchange</a></div>`}</section>`}
 
 function how(){const kws=[['Pump X','Raise a Price or Bankroll by X.'],['Dump X','Lower a Price or Bankroll by X.'],['Liquidated','Price 0 or less. Flipped face down, ability off.'],['Relist','Bring a Liquidated Ticker back at the stated Price.'],['Short Sell','Free once a turn: Dump 2 (Dump 4 in Capitulation).'],['Flash','Playable on the rival\'s turn or before the Market Roll.'],['Black Swan','When one of your Tickers is Liquidated, play it from hand for free.'],['Pegged','Immune to Pump and Dump.'],['Diamond Hands','The first time it would be Liquidated, it stays at 1.'],['Halving','Gains doubled during Bull Run.'],['Decay X','Dump X at the end of each round.']];
- return`<section class="wrap rules"><div class="sh"><div><h2>How to play</h2><p>The short version of the rules. The game teaches the rest as you go.</p></div><a class="btn" href="${GAME_URL}">Play free now</a></div>
+ return`<section class="wrap rules"><div class="sh"><div><h2>How to play</h2><p>The short version of the rules. The game teaches the rest as you go.</p></div><a class="btn" href="${GAME_URL}">Play</a></div>
  <h3>Goal</h3><p>Liquidate your rival: send all 5 of their Tickers to Price 0. If neither side is liquidated by the end of Round 12, the higher total portfolio value wins at Market Close.</p>
  <h3>Setup</h3><ul><li>Choose 5 Tickers. Starting Prices must total 100 or less. Every full 10 points under the cap gives you 1 extra opening card.</li><li>Build a 30-card Action deck of Events, Whales and Orders. Max 3 copies of a card, max 1 of each Whale.</li><li>Draw 5. The market starts in Accumulation. The second player draws 1 extra card.</li></ul>
  <h3>Each round</h3><ol><li><b>Market Roll.</b> Roll the current phase die. Every Ticker on both sides changes by Roll × Beta, rounded toward zero.</li><li><b>Turns.</b> Refill Capital (1 on turn 1, +1 each turn, max 8) and draw 1. Play cards, Short Sell once, then resolve end-of-turn effects.</li><li><b>Phase check.</b> Every 2 rounds the market moves to the next phase. Cards can advance, reverse or freeze it.</li></ol>
