@@ -51,6 +51,29 @@ export type StonkWars = {
           }
         },
         {
+          "name": "buyerPlayer",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  121,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "buyer"
+              }
+            ]
+          }
+        },
+        {
           "name": "listing",
           "writable": true,
           "pda": {
@@ -69,7 +92,12 @@ export type StonkWars = {
               },
               {
                 "kind": "account",
-                "path": "asset"
+                "path": "seller"
+              },
+              {
+                "kind": "account",
+                "path": "listing.nonce",
+                "account": "listing"
               }
             ]
           }
@@ -80,17 +108,6 @@ export type StonkWars = {
           "relations": [
             "listing"
           ]
-        },
-        {
-          "name": "asset",
-          "writable": true,
-          "relations": [
-            "listing"
-          ]
-        },
-        {
-          "name": "collection",
-          "writable": true
         },
         {
           "name": "stonkMint",
@@ -162,10 +179,6 @@ export type StonkWars = {
           "writable": true
         },
         {
-          "name": "coreProgram",
-          "address": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"
-        },
-        {
           "name": "tokenProgram"
         },
         {
@@ -178,6 +191,10 @@ export type StonkWars = {
         }
       ],
       "args": [
+        {
+          "name": "quantity",
+          "type": "u16"
+        },
         {
           "name": "expectedPrice",
           "type": "u64"
@@ -217,6 +234,31 @@ export type StonkWars = {
                   105,
                   103
                 ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "player",
+          "docs": [
+            "Must exist: you need an account to buy."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  121,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "buyer"
               }
             ]
           }
@@ -350,7 +392,7 @@ export type StonkWars = {
           }
         },
         {
-          "name": "pack",
+          "name": "player",
           "writable": true,
           "pda": {
             "seeds": [
@@ -358,18 +400,16 @@ export type StonkWars = {
                 "kind": "const",
                 "value": [
                   112,
+                  108,
                   97,
-                  99,
-                  107
+                  121,
+                  101,
+                  114
                 ]
               },
               {
                 "kind": "account",
                 "path": "buyer"
-              },
-              {
-                "kind": "arg",
-                "path": "nonce"
               }
             ]
           }
@@ -394,12 +434,7 @@ export type StonkWars = {
           "address": "11111111111111111111111111111111"
         }
       ],
-      "args": [
-        {
-          "name": "nonce",
-          "type": "u64"
-        }
-      ]
+      "args": []
     },
     {
       "name": "cancelListing",
@@ -423,19 +458,24 @@ export type StonkWars = {
           ]
         },
         {
-          "name": "config",
+          "name": "sellerPlayer",
+          "writable": true,
           "pda": {
             "seeds": [
               {
                 "kind": "const",
                 "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
+                  112,
+                  108,
+                  97,
+                  121,
+                  101,
+                  114
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "seller"
               }
             ]
           }
@@ -459,29 +499,15 @@ export type StonkWars = {
               },
               {
                 "kind": "account",
-                "path": "asset"
+                "path": "seller"
+              },
+              {
+                "kind": "account",
+                "path": "listing.nonce",
+                "account": "listing"
               }
             ]
           }
-        },
-        {
-          "name": "asset",
-          "writable": true,
-          "relations": [
-            "listing"
-          ]
-        },
-        {
-          "name": "collection",
-          "writable": true
-        },
-        {
-          "name": "coreProgram",
-          "address": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
         }
       ],
       "args": []
@@ -584,89 +610,6 @@ export type StonkWars = {
       "args": []
     },
     {
-      "name": "claimCards",
-      "discriminator": [
-        54,
-        174,
-        156,
-        216,
-        198,
-        199,
-        206,
-        110
-      ],
-      "accounts": [
-        {
-          "name": "owner",
-          "writable": true,
-          "signer": true,
-          "relations": [
-            "pack"
-          ]
-        },
-        {
-          "name": "config",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "catalog",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  97,
-                  116,
-                  97,
-                  108,
-                  111,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "pack",
-          "writable": true
-        },
-        {
-          "name": "collection",
-          "writable": true
-        },
-        {
-          "name": "coreProgram",
-          "address": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "count",
-          "type": "u16"
-        }
-      ]
-    },
-    {
       "name": "claimTimeout",
       "discriminator": [
         130,
@@ -729,6 +672,54 @@ export type StonkWars = {
           "writable": true
         },
         {
+          "name": "playerAAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  121,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "game.playerA",
+                "account": "match"
+              }
+            ]
+          }
+        },
+        {
+          "name": "playerBAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  121,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "game.playerB",
+                "account": "match"
+              }
+            ]
+          }
+        },
+        {
           "name": "vault",
           "writable": true,
           "pda": {
@@ -768,72 +759,32 @@ export type StonkWars = {
       "args": []
     },
     {
-      "name": "createCollection",
+      "name": "closePack",
       "discriminator": [
-        156,
-        251,
-        92,
-        54,
-        233,
-        2,
-        16,
-        82
+        228,
+        184,
+        178,
+        163,
+        87,
+        242,
+        15,
+        71
       ],
       "accounts": [
         {
-          "name": "admin",
+          "name": "owner",
           "writable": true,
           "signer": true,
           "relations": [
-            "config"
+            "pack"
           ]
         },
         {
-          "name": "config",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "collection",
-          "docs": [
-            "New Core collection account (fresh keypair, signs this transaction)."
-          ],
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "coreProgram",
-          "address": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
+          "name": "pack",
+          "writable": true
         }
       ],
-      "args": [
-        {
-          "name": "name",
-          "type": "string"
-        },
-        {
-          "name": "uri",
-          "type": "string"
-        }
-      ]
+      "args": []
     },
     {
       "name": "createMatch",
@@ -867,6 +818,31 @@ export type StonkWars = {
                   105,
                   103
                 ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "playerAAccount",
+          "docs": [
+            "Must exist: ranked matches need an account."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  121,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "playerA"
               }
             ]
           }
@@ -938,6 +914,83 @@ export type StonkWars = {
         {
           "name": "invited",
           "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "createPlayer",
+      "discriminator": [
+        19,
+        178,
+        189,
+        216,
+        159,
+        134,
+        0,
+        192
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "player",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  121,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "nameRecord",
+          "docs": [
+            "Username reservation. Seeds use the lowercased name, so \"Jon\" and \"jon\" collide."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  110,
+                  97,
+                  109,
+                  101
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "username"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "username",
+          "type": "string"
         }
       ]
     },
@@ -1041,6 +1094,28 @@ export type StonkWars = {
           "signer": true
         },
         {
+          "name": "playerBAccount",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  121,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "playerB"
+              }
+            ]
+          }
+        },
+        {
           "name": "config",
           "pda": {
             "seeds": [
@@ -1117,16 +1192,16 @@ export type StonkWars = {
       "args": []
     },
     {
-      "name": "listCard",
+      "name": "listCards",
       "discriminator": [
-        113,
-        226,
-        80,
         193,
-        197,
-        19,
-        75,
-        161
+        232,
+        168,
+        187,
+        221,
+        52,
+        20,
+        216
       ],
       "accounts": [
         {
@@ -1153,12 +1228,27 @@ export type StonkWars = {
           }
         },
         {
-          "name": "asset",
-          "writable": true
-        },
-        {
-          "name": "collection",
-          "writable": true
+          "name": "sellerPlayer",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  121,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "seller"
+              }
+            ]
+          }
         },
         {
           "name": "listing",
@@ -1179,14 +1269,14 @@ export type StonkWars = {
               },
               {
                 "kind": "account",
-                "path": "asset"
+                "path": "seller"
+              },
+              {
+                "kind": "arg",
+                "path": "nonce"
               }
             ]
           }
-        },
-        {
-          "name": "coreProgram",
-          "address": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"
         },
         {
           "name": "systemProgram",
@@ -1194,6 +1284,18 @@ export type StonkWars = {
         }
       ],
       "args": [
+        {
+          "name": "nonce",
+          "type": "u64"
+        },
+        {
+          "name": "cardId",
+          "type": "u16"
+        },
+        {
+          "name": "quantity",
+          "type": "u16"
+        },
         {
           "name": "price",
           "type": "u64"
@@ -1216,6 +1318,49 @@ export type StonkWars = {
         {
           "name": "pack",
           "writable": true
+        },
+        {
+          "name": "player",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  121,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pack.owner",
+                "account": "pack"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "catalog",
@@ -1264,6 +1409,7 @@ export type StonkWars = {
         },
         {
           "name": "config",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1283,6 +1429,30 @@ export type StonkWars = {
         {
           "name": "pack",
           "writable": true
+        },
+        {
+          "name": "player",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  121,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pack.owner",
+                "account": "pack"
+              }
+            ]
+          }
         },
         {
           "name": "catalog",
@@ -1740,6 +1910,54 @@ export type StonkWars = {
           "writable": true
         },
         {
+          "name": "playerAAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  121,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "game.playerA",
+                "account": "match"
+              }
+            ]
+          }
+        },
+        {
+          "name": "playerBAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  121,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "game.playerB",
+                "account": "match"
+              }
+            ]
+          }
+        },
+        {
           "name": "vault",
           "writable": true,
           "pda": {
@@ -1894,6 +2112,19 @@ export type StonkWars = {
       ]
     },
     {
+      "name": "nameRecord",
+      "discriminator": [
+        254,
+        22,
+        17,
+        161,
+        229,
+        49,
+        238,
+        105
+      ]
+    },
+    {
       "name": "pack",
       "discriminator": [
         244,
@@ -1905,22 +2136,22 @@ export type StonkWars = {
         198,
         200
       ]
+    },
+    {
+      "name": "player",
+      "discriminator": [
+        205,
+        222,
+        112,
+        7,
+        165,
+        155,
+        206,
+        218
+      ]
     }
   ],
   "events": [
-    {
-      "name": "cardMinted",
-      "discriminator": [
-        239,
-        123,
-        46,
-        17,
-        150,
-        74,
-        63,
-        30
-      ]
-    },
     {
       "name": "listed",
       "discriminator": [
@@ -1971,6 +2202,19 @@ export type StonkWars = {
         123,
         163,
         173
+      ]
+    },
+    {
+      "name": "playerCreated",
+      "discriminator": [
+        254,
+        9,
+        74,
+        81,
+        92,
+        5,
+        189,
+        220
       ]
     },
     {
@@ -2191,6 +2435,31 @@ export type StonkWars = {
     },
     {
       "code": 6035,
+      "name": "badUsername",
+      "msg": "Usernames are 3 to 20 characters: letters, numbers and underscore"
+    },
+    {
+      "code": 6036,
+      "name": "notEnoughCards",
+      "msg": "You don't have enough copies of that card"
+    },
+    {
+      "code": 6037,
+      "name": "zeroQuantity",
+      "msg": "Quantity must be at least 1"
+    },
+    {
+      "code": 6038,
+      "name": "listingTooSmall",
+      "msg": "Not enough cards left in this listing"
+    },
+    {
+      "code": 6039,
+      "name": "packNotRevealed",
+      "msg": "This pack still has a reveal pending"
+    },
+    {
+      "code": 6040,
       "name": "testRngDisabled",
       "msg": "Test randomness is only available in test builds"
     }
@@ -2208,30 +2477,6 @@ export type StonkWars = {
           {
             "name": "name",
             "type": "string"
-          }
-        ]
-      }
-    },
-    {
-      "name": "cardMinted",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "owner",
-            "type": "pubkey"
-          },
-          {
-            "name": "asset",
-            "type": "pubkey"
-          },
-          {
-            "name": "cardId",
-            "type": "u16"
-          },
-          {
-            "name": "pack",
-            "type": "pubkey"
           }
         ]
       }
@@ -2526,8 +2771,12 @@ export type StonkWars = {
             "type": "pubkey"
           },
           {
-            "name": "asset",
-            "type": "pubkey"
+            "name": "cardId",
+            "type": "u16"
+          },
+          {
+            "name": "quantity",
+            "type": "u16"
           },
           {
             "name": "price",
@@ -2539,7 +2788,8 @@ export type StonkWars = {
     {
       "name": "listing",
       "docs": [
-        "An exchange listing. The card is held by this account until sold or cancelled."
+        "An exchange listing: `quantity` copies of one card at `price` STONK each.",
+        "The cards are taken out of the seller's inventory while listed. PDA [\"listing\", seller, nonce u64 LE]."
       ],
       "type": {
         "kind": "struct",
@@ -2549,11 +2799,22 @@ export type StonkWars = {
             "type": "pubkey"
           },
           {
-            "name": "asset",
-            "type": "pubkey"
+            "name": "cardId",
+            "type": "u16"
+          },
+          {
+            "name": "quantity",
+            "type": "u16"
           },
           {
             "name": "price",
+            "docs": [
+              "Price per card, raw STONK units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "nonce",
             "type": "u64"
           },
           {
@@ -2705,9 +2966,30 @@ export type StonkWars = {
       }
     },
     {
+      "name": "nameRecord",
+      "docs": [
+        "Reserves a username (lowercased). PDA [\"name\", lowercase username]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
       "name": "pack",
       "docs": [
-        "A purchase that has been paid for. Cards are fixed at reveal and then minted in batches."
+        "A booster or box waiting for (or just past) its VRF reveal. On reveal the cards go straight into",
+        "the owner's Player inventory and stay listed here so the site can show what was pulled.",
+        "The owner closes it with `close_pack` (refunds the rent), or it is closed automatically by their next purchase."
       ],
       "type": {
         "kind": "struct",
@@ -2743,7 +3025,7 @@ export type StonkWars = {
           {
             "name": "packCount",
             "docs": [
-              "Number of 6-card packs inside (1 for a booster, box_packs for a box, 0 for a starter)."
+              "Number of 6-card packs inside (1 for a booster, box_packs for a box)."
             ],
             "type": "u8"
           },
@@ -2754,16 +3036,103 @@ export type StonkWars = {
             }
           },
           {
-            "name": "claimed",
-            "type": "u16"
-          },
-          {
             "name": "createdAt",
             "type": "i64"
           },
           {
             "name": "bump",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "player",
+      "docs": [
+        "A player's account: username, ranked record and card inventory. PDA [\"player\", wallet].",
+        "Fixed-size fields come first so the website can read them at fixed offsets; `username` is last."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "createdAt",
+            "type": "i64"
+          },
+          {
+            "name": "wins",
+            "type": "u32"
+          },
+          {
+            "name": "losses",
+            "type": "u32"
+          },
+          {
+            "name": "draws",
+            "type": "u32"
+          },
+          {
+            "name": "noContests",
+            "docs": [
+              "Matches refunded by timeout (no result reported)."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "stonkStaked",
+            "type": "u64"
+          },
+          {
+            "name": "stonkWon",
+            "type": "u64"
+          },
+          {
+            "name": "packsOpened",
+            "type": "u32"
+          },
+          {
+            "name": "cardsOwned",
+            "type": "u32"
+          },
+          {
+            "name": "cards",
+            "docs": [
+              "How many copies of each card id this player holds (not counting cards on the exchange)."
+            ],
+            "type": {
+              "array": [
+                "u16",
+                200
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "username",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "playerCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "username",
+            "type": "string"
           }
         ]
       }
@@ -2836,10 +3205,6 @@ export type StonkWars = {
             "type": "pubkey"
           },
           {
-            "name": "asset",
-            "type": "pubkey"
-          },
-          {
             "name": "seller",
             "type": "pubkey"
           },
@@ -2848,7 +3213,15 @@ export type StonkWars = {
             "type": "pubkey"
           },
           {
-            "name": "price",
+            "name": "cardId",
+            "type": "u16"
+          },
+          {
+            "name": "quantity",
+            "type": "u16"
+          },
+          {
+            "name": "priceEach",
             "type": "u64"
           },
           {

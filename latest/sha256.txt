@@ -1,0 +1,1 @@
+ebcac946f2289d8f0b9098d7d1dd5ee6350d488414385425ca57e4007a2a0384  target/deploy/stonk_wars.so
