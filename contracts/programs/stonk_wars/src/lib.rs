@@ -2,8 +2,8 @@
 //!
 //! * Player accounts: username, ranked W-L-D record and card inventory in one PDA per wallet.
 //! * Packs: starter decks, boosters and booster boxes paid in STONK. 50% of every payment is
-//!   burned and 50% goes to the treasury. Booster cards come from the ORAO VRF and go straight
-//!   into the player's on-chain inventory (no per-card rent).
+//!   burned and 50% goes to the treasury. Booster cards are drawn from the hash of the
+//!   block the purchase lands in and go straight into the player's on-chain inventory.
 //! * Exchange: list cards for STONK. 10% fee per sale (5% burned, 5% to the treasury).
 //! * Live PvP escrow: each player stakes 25 STONK, the winner gets 45, the house keeps 5.
 //! * `Config.total_burned` is the running total of STONK burned through the dApp.
@@ -60,8 +60,8 @@ pub mod stonk_wars {
     pub fn buy_starter(ctx: Context<BuyStarter>) -> Result<()> {
         instructions::packs::buy_starter(ctx)
     }
-    pub fn buy_packs(ctx: Context<BuyPacks>, nonce: u64, is_box: bool) -> Result<()> {
-        instructions::packs::buy_packs(ctx, nonce, is_box)
+    pub fn buy_packs(ctx: Context<BuyPacks>, is_box: bool) -> Result<()> {
+        instructions::packs::buy_packs(ctx, is_box)
     }
     pub fn reveal(ctx: Context<Reveal>) -> Result<()> {
         instructions::packs::reveal(ctx)

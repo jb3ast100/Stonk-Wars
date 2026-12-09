@@ -35,6 +35,7 @@ fn config_pda() -> Pubkey {
 fn catalog_pda() -> Pubkey {
     pda(&[CATALOG_SEED])
 }
+#[allow(dead_code)]
 fn pack_pda(owner: &Pubkey, nonce: u64) -> Pubkey {
     pda(&[PACK_SEED, owner.as_ref(), &nonce.to_le_bytes()])
 }
@@ -127,12 +128,18 @@ impl Env {
         self.send(&[ix], &[kp])
     }
 
-    fn pack(&self, key: &Pubkey) -> Option<stonk_wars::state::Pack> {
-        let a = self.svm.get_account(key)?;
-        if a.data.is_empty() {
-            return None;
-        }
-        Some(stonk_wars::state::Pack::try_deserialize(&mut &a.data[..]).unwrap())
+    fn pending(&self, owner: &Pubkey) -> PendingPack {
+        let a = self.svm.get_account(&player_pda(owner)).expect("player account");
+        PendingPack::read(&a.data)
+    }
+
+    fn slot(&self) -> u64 {
+        self.svm.get_sysvar::<solana_clock::Clock>().slot
+    }
+
+    fn next_slot(&mut self, n: u64) {
+        let s = self.slot();
+        self.svm.warp_to_slot(s + n);
     }
 
     /// New wallet with SOL, `stonk` whole STONK in its ATA and a player account.
@@ -275,37 +282,46 @@ fn buy_starter_ix(env: &Env, buyer: &Pubkey, ata: &Pubkey) -> Instruction {
     }
 }
 
-fn buy_packs_ix(env: &Env, buyer: &Pubkey, ata: &Pubkey, nonce: u64, is_box: bool) -> Instruction {
-    let pack = pack_pda(buyer, nonce);
+fn buy_packs_ix(env: &Env, buyer: &Pubkey, ata: &Pubkey, is_box: bool) -> Instruction {
     Instruction {
         program_id: stonk_wars::ID,
         accounts: stonk_wars::accounts::BuyPacks {
             buyer: *buyer,
             config: config_pda(),
             player: player_pda(buyer),
-            pack,
             stonk_mint: env.mint,
             buyer_token: *ata,
             treasury: env.treasury,
-            vrf_program: orao_solana_vrf::ID,
-            vrf_network_state: orao_solana_vrf::network_state_account_address(&orao_solana_vrf::ID),
-            vrf_treasury: Pubkey::new_unique(),
-            vrf_request: orao_solana_vrf::randomness_account_address(&orao_solana_vrf::ID, &pack.to_bytes()),
             token_program: spl_token::ID,
             system_program: SYSTEM,
         }
         .to_account_metas(None),
-        data: stonk_wars::instruction::BuyPacks { nonce, is_box }.data(),
+        data: stonk_wars::instruction::BuyPacks { is_box }.data(),
     }
 }
 
-fn reveal_test_ix(env: &Env, owner: &Pubkey, pack: &Pubkey, seed: u8) -> Instruction {
+const SLOT_HASHES: Pubkey = anchor_lang::pubkey!("SysvarS1otHashes111111111111111111111111111");
+
+fn reveal_ix(owner: &Pubkey) -> Instruction {
+    Instruction {
+        program_id: stonk_wars::ID,
+        accounts: stonk_wars::accounts::Reveal {
+            player: player_pda(owner),
+            config: config_pda(),
+            catalog: catalog_pda(),
+            slot_hashes: SLOT_HASHES,
+        }
+        .to_account_metas(None),
+        data: stonk_wars::instruction::Reveal {}.data(),
+    }
+}
+
+fn reveal_test_ix(env: &Env, owner: &Pubkey, seed: u8) -> Instruction {
     Instruction {
         program_id: stonk_wars::ID,
         accounts: stonk_wars::accounts::RevealTest {
             admin: env.admin.pubkey(),
             config: config_pda(),
-            pack: *pack,
             player: player_pda(owner),
             catalog: catalog_pda(),
         }
@@ -314,12 +330,22 @@ fn reveal_test_ix(env: &Env, owner: &Pubkey, pack: &Pubkey, seed: u8) -> Instruc
     }
 }
 
-fn close_pack_ix(owner: &Pubkey, pack: &Pubkey) -> Instruction {
-    Instruction {
-        program_id: stonk_wars::ID,
-        accounts: stonk_wars::accounts::ClosePack { owner: *owner, pack: *pack }.to_account_metas(None),
-        data: stonk_wars::instruction::ClosePack {}.data(),
-    }
+/// Cards gained between two inventory snapshots, by id.
+fn gained(before: &Player, after: &Player) -> Vec<(usize, u16)> {
+    (0..before.cards.len())
+        .filter(|&i| after.cards[i] > before.cards[i])
+        .map(|i| (i, after.cards[i] - before.cards[i]))
+        .collect()
+}
+
+/// Checks the 4 Common + 1 Uncommon + 1 wild layout per pack, as inventory counts.
+fn check_layout(got: &[(usize, u16)], packs: u16) {
+    let total: u16 = got.iter().map(|g| g.1).sum();
+    assert_eq!(total, 6 * packs);
+    let common: u16 = got.iter().filter(|g| g.0 < 40).map(|g| g.1).sum();
+    let uncommon: u16 = got.iter().filter(|g| (40..70).contains(&g.0)).map(|g| g.1).sum();
+    assert_eq!(common, 4 * packs, "slots 1-4 are Common and the wild slot is never Common");
+    assert!(uncommon >= packs, "slot 5 is Uncommon");
 }
 
 #[test]
@@ -388,66 +414,81 @@ fn buying_needs_an_account() {
 }
 
 #[test]
-fn booster_and_box_follow_the_slot_layout() {
+fn booster_reveals_from_a_later_block_hash() {
+    let Some(mut env) = setup() else { return };
+    let (alice, ata) = env.user(1000);
+    env.next_slot(5);
+
+    env.ok(&[buy_packs_ix(&env, &alice.pubkey(), &ata, false)], &[&alice]);
+    assert_eq!(env.balance(&ata), 980 * D);
+    assert_eq!(env.config().total_burned, 10 * D);
+    let p = env.pending(&alice.pubkey());
+    assert_eq!((p.kind, p.count, p.target_slot), (PACK_BOOSTER, 1, env.slot()));
+    // No Pack account and no deposit: the Player account only grew by the 16-byte extension.
+    let acct = env.svm.get_account(&player_pda(&alice.pubkey())).unwrap();
+    assert_eq!(acct.data.len(), Player::SPACE + PLAYER_EXT_LEN);
+
+    // One pending pack at a time.
+    env.fails(&[buy_packs_ix(&env, &alice.pubkey(), &ata, false)], &[&alice], "PackPending");
+    // Same block: its hash is not known yet.
+    env.fails(&[reveal_ix(&alice.pubkey())], &[&alice], "RandomnessNotReady");
+
+    env.next_slot(1);
+    let before = env.player(&alice.pubkey());
+    let bob = Keypair::new();
+    env.svm.airdrop(&bob.pubkey(), 1_000_000_000).unwrap();
+    env.ok(&[reveal_ix(&alice.pubkey())], &[&bob]); // anyone can crank it
+    let after = env.player(&alice.pubkey());
+    check_layout(&gained(&before, &after), 1);
+    assert_eq!(after.cards_owned, before.cards_owned + 6);
+    assert_eq!(after.packs_opened, before.packs_opened + 1);
+    assert_eq!(env.pending(&alice.pubkey()).kind, 0);
+    env.fails(&[reveal_ix(&alice.pubkey())], &[&alice], "NoPendingPack");
+}
+
+#[test]
+fn expired_block_hash_retargets_instead_of_opening() {
+    let Some(mut env) = setup() else { return };
+    let (alice, ata) = env.user(1000);
+    env.next_slot(5);
+    env.ok(&[buy_packs_ix(&env, &alice.pubkey(), &ata, false)], &[&alice]);
+    env.next_slot(600); // past the 512 slots SlotHashes keeps
+    let before = env.player(&alice.pubkey());
+    env.ok(&[reveal_ix(&alice.pubkey())], &[&alice]);
+    let p = env.pending(&alice.pubkey());
+    assert_eq!((p.kind, p.target_slot), (PACK_BOOSTER, env.slot()));
+    assert_eq!(env.player(&alice.pubkey()).cards_owned, before.cards_owned);
+
+    env.next_slot(1);
+    env.ok(&[reveal_ix(&alice.pubkey())], &[&alice]);
+    check_layout(&gained(&before, &env.player(&alice.pubkey())), 1);
+    assert_eq!(env.pending(&alice.pubkey()).kind, 0);
+}
+
+#[test]
+fn booster_box_opens_24_packs() {
     let Some(mut env) = setup() else { return };
     let (alice, ata) = env.user(1000);
     let admin = env.admin.insecure_clone();
 
-    let ix = buy_packs_ix(&env, &alice.pubkey(), &ata, 7, false);
-    env.ok(&[ix], &[&alice]);
-    assert_eq!(env.balance(&ata), 980 * D);
-    assert_eq!(env.config().total_burned, 10 * D);
-    let pack = pack_pda(&alice.pubkey(), 7);
-
-    // Cannot close before reveal.
-    env.fails(&[close_pack_ix(&alice.pubkey(), &pack)], &[&alice], "PackNotRevealed");
-
-    let ix = reveal_test_ix(&env, &alice.pubkey(), &pack, 42);
-    env.ok(&[ix], &[&admin]);
-    let cards = env.pack(&pack).unwrap().cards;
-    assert_eq!(cards.len(), 6);
-    for c in &cards[..4] {
-        assert!(*c < 40, "slots 1-4 are Common");
-    }
-    assert!((40..70).contains(&cards[4]), "slot 5 is Uncommon");
-    assert!(cards[5] >= 40, "slot 6 is Uncommon or better");
-    let p = env.player(&alice.pubkey());
-    assert_eq!(p.cards_owned, 6);
-    for c in &cards {
-        assert!(p.cards[*c as usize] >= 1);
-    }
-
-    // Second reveal is refused.
-    let ix = reveal_test_ix(&env, &alice.pubkey(), &pack, 1);
-    env.fails(&[ix], &[&admin], "AlreadyRevealed");
-
-    // Closing refunds the rent; the cards stay.
-    let before = env.svm.get_account(&alice.pubkey()).unwrap().lamports;
-    env.ok(&[close_pack_ix(&alice.pubkey(), &pack)], &[&alice]);
-    assert!(env.pack(&pack).is_none());
-    assert!(env.svm.get_account(&alice.pubkey()).unwrap().lamports > before);
-    assert_eq!(env.player(&alice.pubkey()).cards_owned, 6);
-
-    // Booster box: 24 packs for 432 STONK.
-    let ix = buy_packs_ix(&env, &alice.pubkey(), &ata, 8, true);
-    env.ok(&[ix], &[&alice]);
-    assert_eq!(env.balance(&ata), (980 - 432) * D);
+    env.ok(&[buy_packs_ix(&env, &alice.pubkey(), &ata, true)], &[&alice]);
+    assert_eq!(env.balance(&ata), (1000 - 432) * D);
     let c = env.config();
-    assert_eq!(c.total_burned, (10 + 216) * D);
+    assert_eq!(c.total_burned, 216 * D);
     assert_eq!(c.boxes_sold, 1);
-    assert_eq!(c.boosters_sold, 1);
-    let boxp = pack_pda(&alice.pubkey(), 8);
-    let ix = reveal_test_ix(&env, &alice.pubkey(), &boxp, 9);
-    env.ok(&[ix], &[&admin]);
-    let cards = env.pack(&boxp).unwrap().cards;
-    assert_eq!(cards.len(), 144);
-    for p in cards.chunks(6) {
-        assert!(p[..4].iter().all(|c| *c < 40));
-        assert!((40..70).contains(&p[4]));
-    }
-    let p = env.player(&alice.pubkey());
-    assert_eq!(p.cards_owned, 150);
-    assert_eq!(p.packs_opened, 25);
+    let before = env.player(&alice.pubkey());
+    env.ok(&[reveal_test_ix(&env, &alice.pubkey(), 9)], &[&admin]);
+    let after = env.player(&alice.pubkey());
+    check_layout(&gained(&before, &after), 24);
+    assert_eq!(after.packs_opened, before.packs_opened + 24);
+    assert_eq!(env.config().cards_minted, 144);
+
+    // A real reveal of a box also fits in one transaction.
+    env.ok(&[buy_packs_ix(&env, &alice.pubkey(), &ata, true)], &[&alice]);
+    env.next_slot(1);
+    let before = env.player(&alice.pubkey());
+    env.ok(&[reveal_ix(&alice.pubkey())], &[&alice]);
+    check_layout(&gained(&before, &env.player(&alice.pubkey())), 24);
 }
 
 fn list_ix(seller: &Pubkey, nonce: u64, card_id: u16, quantity: u16, price: u64) -> Instruction {

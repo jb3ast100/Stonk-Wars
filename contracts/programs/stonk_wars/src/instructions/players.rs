@@ -21,7 +21,7 @@ pub struct CreatePlayer<'info> {
     #[account(mut)]
     pub owner: Signer<'info>,
     #[account(
-        init, payer = owner, space = Player::SPACE,
+        init, payer = owner, space = Player::SPACE + PLAYER_EXT_LEN,
         seeds = [PLAYER_SEED, owner.key().as_ref()], bump
     )]
     pub player: Box<Account<'info, Player>>,

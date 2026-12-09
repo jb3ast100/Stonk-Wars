@@ -5,7 +5,7 @@ One Anchor program, `stonk_wars`, that runs the STONK economy:
 | Feature | What it does |
 |---|---|
 | **Minting** | Starter Deck = 35 fixed cards for 100 STONK. Booster = 6 cards for 20 STONK. Booster Box = 24 boosters for 432 STONK. **50% of every payment is burned, 50% goes to the treasury.** |
-| **Booster odds** | Slots 1–4 Common, slot 5 Uncommon, slot 6 wild: Uncommon 54%, Rare 37%, Epic 5%, Legendary 4%. Randomness comes from the [ORAO VRF](https://github.com/orao-network/solana-vrf). |
+| **Booster odds** | Slots 1–4 Common, slot 5 Uncommon, slot 6 wild: Uncommon 54%, Rare 37%, Epic 5%, Legendary 4%. Randomness comes from the hash of the block the purchase lands in (free, no oracle). |
 | **Accounts** | `create_player(username)` makes one Player account per wallet (about 0.0056 SOL rent, once). It holds the username (unique, case-insensitive), the ranked W-L-D record and the card inventory. |
 | **Cards** | An on-chain inventory: copies owned of each card id, inside the Player account. Opening packs costs only network fees, with no per-card rent. |
 | **Exchange** | List any number of copies of a card at a STONK price each. The copies leave the inventory until sold or cancelled. **10% fee comes out of the price: 5% burned, 5% to the treasury, seller gets 90%.** |
@@ -40,7 +40,11 @@ deployments/devnet.json  live devnet addresses
 
 **Buy a starter deck:** `buy_starter()` takes 100 STONK and adds the 35 starter cards (`Catalog.starter`) to the inventory in the same transaction.
 
-**Buy a booster or box:** `buy_packs(nonce, is_box)` takes the STONK and requests randomness from ORAO with the pack's address as the seed. A few seconds later `reveal()` draws the cards and adds them to the inventory (anyone can call it; the VRF decides the result). The Pack account keeps the list of pulled cards so the site can show them; `close_pack()` refunds its rent afterwards.
+**Buy a booster or box:** `buy_packs(is_box)` takes the STONK and records a pending pack on the Player account (16 bytes after the Player struct, at byte 513: kind u8 (0 none, 1 booster, 2 box), count u8, target slot u64 LE). The target is the slot the purchase lands in, whose hash nobody knows when they sign. In a later transaction (at least one slot later, so ~0.4 s), `reveal()` reads that slot's hash from the SlotHashes sysvar, draws the cards and adds them to the inventory. The `Revealed { pack, owner, cards }` event lists the cards in slot order (or diff the Player inventory). Anyone can call `reveal`, and the result is fixed by the block hash. One pending pack per player: buy again after revealing.
+
+Accounts: `buy_packs` = buyer, config, player, stonk_mint, buyer_token, treasury, token_program, system_program. `reveal` = player, config, catalog, slot_hashes (`SysvarS1otHashes111111111111111111111111111`).
+
+SlotHashes only keeps the last 512 slots (about 3 minutes). If `reveal` comes later than that, it re-targets the current slot, emits `RevealRetargeted`, and opens nothing; call it again a moment later. Because a player who skips the site could peek at a result and wait 3 minutes to re-roll, the site (or the game server) should call `reveal` right after every purchase. Older accounts grow by 16 bytes on their first purchase (the buyer pays ~0.0001 SOL of rent once). `close_pack()` is only for Pack accounts left over from the old ORAO version.
 
 **Exchange:** `list_cards(nonce, card_id, quantity, price_each)`, `cancel_listing()`, `buy_listing(quantity, expected_price_each)`. Find all listings with `getProgramAccounts` filtered on the Listing discriminator.
 
@@ -89,10 +93,10 @@ cd contracts
 cargo test -p stonk_wars --lib                      # unit tests, no Solana toolchain needed
 anchor build -- --features test-rng                 # test build
 REQUIRE_SBF=1 cargo test -p stonk_wars --features test-rng
-anchor build                                        # deployable build (real VRF)
+anchor build                                        # deployable build
 ```
 
-`test-rng` lets the admin supply pack randomness so the tests do not need ORAO. A deployable build must never use it; CI checks that the release binary differs from the test one, and `reveal_test` always fails in a normal build.
+`test-rng` lets the admin supply pack randomness so tests can fix the cards. A deployable build must never use it; CI checks that the release binary differs from the test one, and `reveal_test` always fails in a normal build.
 
 ## Devnet
 

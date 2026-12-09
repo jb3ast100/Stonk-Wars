@@ -130,7 +130,7 @@ const out = {
   catalog: A.catalog.toBase58(),
   admin: admin.toBase58(),
   settle_authority: cfg.settleAuthority.toBase58(),
-  orao_vrf_program: "VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y",
+  randomness: "slot-hashes (hash of the purchase block, revealed one block later)",
   updated_at: new Date().toISOString(),
 };
 writeDeployment(out);

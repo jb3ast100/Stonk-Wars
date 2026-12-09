@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// End-to-end check on devnet with the real ORAO VRF:
+// End-to-end check on devnet with the free block-hash randomness:
 // create accounts, buy a starter deck and a booster (cards land in the on-chain inventory),
 // sell a card on the exchange, and play one escrowed ranked match. Prints SOL spent per step
 // and the burn counter before and after.
@@ -9,7 +9,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync, getOrCreateAssociatedTokenAccount, transfer, getAccount } from "@solana/spl-token";
-import { Orao, networkStateAccountAddress, randomnessAccountAddress, PROGRAM_ID as VRF_ID } from "@orao-network/solana-vrf";
+import { SYSVAR_SLOT_HASHES_PUBKEY } from "@solana/web3.js";
+import anchor from "@anchor-lang/core";
 import { BN, addresses, contractsDir, readDeployment, setup, sleep } from "./common.mjs";
 
 const dep = readDeployment();
@@ -77,36 +78,36 @@ await step("bought starter deck (100 STONK), 35 cards in inventory", {
   cards: catalog.starter.map((id) => `${catalog.cards[id].name} (${RARITY[catalog.cards[id].rarity]})`),
 });
 
-// ---- booster with the real ORAO VRF
-const vrf = new Orao(provider);
-const ns = await vrf.getNetworkState();
-const boosterPack = A.pack(me, nonceBase);
-const vrfRequest = randomnessAccountAddress(boosterPack.toBuffer());
-await retry(() => program.methods.buyPacks(new BN(nonceBase), false)
+// ---- booster: pay now, cards come from the hash of the purchase block, revealed one block later
+const parser = new anchor.EventParser(program.programId, new anchor.BorshCoder(program.idl));
+await retry(() => program.methods.buyPacks(false)
   .accountsPartial({
-    buyer: me, config: A.config, player: A.player(me), pack: boosterPack, stonkMint: mint, buyerToken: myAta, treasury,
-    vrfProgram: VRF_ID, vrfNetworkState: networkStateAccountAddress(), vrfTreasury: ns.config.treasury, vrfRequest,
+    buyer: me, config: A.config, player: A.player(me), stonkMint: mint, buyerToken: myAta, treasury,
     tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
   }).rpc());
-await step("bought booster (20 STONK), VRF requested");
-let revealed = false;
-for (let i = 0; i < 30 && !revealed; i++) {
+let boosterCards = null;
+for (let i = 0; i < 30 && !boosterCards; i++) {
   try {
-    await program.methods.reveal().accountsPartial({ pack: boosterPack, player: A.player(me), config: A.config, catalog: A.catalog, vrfRequest }).rpc();
-    revealed = true;
+    const sig = await program.methods.reveal()
+      .accountsPartial({ player: A.player(me), config: A.config, catalog: A.catalog, slotHashes: SYSVAR_SLOT_HASHES_PUBKEY })
+      .rpc({ commitment: "confirmed" });
+    const tx = await connection.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+    for (const ev of parser.parseLogs(tx.meta.logMessages)) {
+      if (ev.name === "revealed" || ev.name === "Revealed") boosterCards = ev.data.cards;
+    }
+    // A RevealRetargeted event means the block was too old; loop and reveal again.
   } catch (e) {
     if (!/RandomnessNotReady|429|Too Many/.test(String(e))) throw e;
-    await sleep(2000);
   }
+  if (!boosterCards) await sleep(1000);
 }
-if (!revealed) throw new Error("VRF did not fulfil within 60s");
-const boosterCards = (await program.account.pack.fetch(boosterPack)).cards;
+if (!boosterCards) throw new Error("booster was not revealed within 30 tries");
 const r = boosterCards.map((id) => catalog.cards[id].rarity);
 if (!(r[0] === 0 && r[1] === 0 && r[2] === 0 && r[3] === 0 && r[4] === 1 && r[5] >= 1)) throw new Error("booster slot layout wrong: " + r);
 const p2 = await program.account.player.fetch(A.player(me));
 if (p2.cardsOwned - p1.cardsOwned !== 6) throw new Error("booster did not add 6 cards");
-await retry(() => program.methods.closePack().accountsPartial({ owner: me, pack: boosterPack }).rpc());
-await step("revealed booster, 6 cards in inventory, pack closed (rent refunded)", {
+for (const id of boosterCards) if (count(p2, id) < 1) throw new Error(`booster card ${id} missing from inventory`);
+await step("bought and revealed a booster (20 STONK): 6 cards in inventory, no deposit, no VRF fee", {
   cards: boosterCards.map((id) => `${catalog.cards[id].name} (${RARITY[catalog.cards[id].rarity]})`),
 });
 

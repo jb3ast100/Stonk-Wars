@@ -64,7 +64,7 @@ jobs:
           set -o pipefail
           REQUIRE_SBF=1 cargo test -p stonk_wars --features test-rng 2>&1 | tee /tmp/ci/test.log
 
-      - name: Release build (ORAO VRF) and IDL
+      - name: Release build and IDL
         run: |
           set -o pipefail
           cp target/deploy/stonk_wars.so /tmp/ci/test-build.so

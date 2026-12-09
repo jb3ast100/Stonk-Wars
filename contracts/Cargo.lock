@@ -1969,16 +1969,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381"
 
 [[package]]
-name = "orao-solana-vrf"
-version = "0.8.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e4e404c9a69b8bf8996cae77be5f9645c7a6944a76e7a9cef2ba08f34cb530b"
-dependencies = [
- "anchor-lang",
- "bs58",
-]
-
-[[package]]
 name = "pairing"
 version = "0.23.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4459,7 +4449,6 @@ dependencies = [
  "anchor-lang",
  "anchor-spl",
  "litesvm",
- "orao-solana-vrf",
  "solana-clock 3.2.1",
  "solana-compute-budget-interface",
  "solana-keypair",

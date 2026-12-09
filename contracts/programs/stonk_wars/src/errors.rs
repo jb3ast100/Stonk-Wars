@@ -36,7 +36,7 @@ pub enum StonkError {
     AlreadyRevealed,
     #[msg("This pack has not been revealed yet")]
     NotRevealed,
-    #[msg("The randomness for this pack has not arrived yet. Try again in a few seconds")]
+    #[msg("The pack's block has not finished yet. Try again in a second")]
     RandomnessNotReady,
     #[msg("Wrong randomness account for this pack")]
     WrongRandomnessAccount,
@@ -82,6 +82,10 @@ pub enum StonkError {
     ListingTooSmall,
     #[msg("This pack still has a reveal pending")]
     PackNotRevealed,
+    #[msg("Open your pending pack before buying another")]
+    PackPending,
+    #[msg("No pack is waiting to be opened")]
+    NoPendingPack,
     #[msg("Test randomness is only available in test builds")]
     TestRngDisabled,
 }

@@ -171,7 +171,7 @@ pub struct Pack {
     pub owner: Pubkey,
     pub kind: u8,
     pub nonce: u64,
-    /// Seed of the ORAO VRF request (the pack's own address).
+    /// Legacy (ORAO version): seed of the VRF request.
     pub vrf_seed: [u8; 32],
     pub revealed: bool,
     /// Number of 6-card packs inside (1 for a booster, box_packs for a box).
@@ -232,6 +232,39 @@ impl Player {
         *slot = slot.checked_sub(qty).ok_or_else(|| error!(crate::errors::StonkError::NotEnoughCards))?;
         self.cards_owned = self.cards_owned.saturating_sub(qty as u32);
         Ok(())
+    }
+}
+
+/// Pending-pack extension stored right after the Player struct (at byte Player::SPACE).
+/// [0] kind (0 none, 1 booster, 2 box), [1] packs inside, [2..10] target slot (u64 LE), rest reserved.
+/// Accounts created before this existed are grown by 16 bytes on their first booster purchase.
+pub const PLAYER_EXT_LEN: usize = 16;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub struct PendingPack {
+    pub kind: u8,
+    pub count: u8,
+    pub target_slot: u64,
+}
+
+impl PendingPack {
+    pub fn read(data: &[u8]) -> PendingPack {
+        let o = Player::SPACE;
+        if data.len() < o + PLAYER_EXT_LEN {
+            return PendingPack::default();
+        }
+        PendingPack {
+            kind: data[o],
+            count: data[o + 1],
+            target_slot: u64::from_le_bytes(data[o + 2..o + 10].try_into().unwrap()),
+        }
+    }
+
+    pub fn write(&self, data: &mut [u8]) {
+        let o = Player::SPACE;
+        data[o] = self.kind;
+        data[o + 1] = self.count;
+        data[o + 2..o + 10].copy_from_slice(&self.target_slot.to_le_bytes());
     }
 }
 
