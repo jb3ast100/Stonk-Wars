@@ -144,7 +144,9 @@ function decodePack(addr, d) {
   if (!d || !eq(d, ACC.Pack)) return null;
   const n = d.readUInt32LE(83), cards = [];
   for (let i = 0; i < n; i++) cards.push(d.readUInt16LE(87 + 2 * i));
-  return { address: String(addr), owner: key(d, 8), kind: d[40], nonce: d.readBigUInt64LE(41).toString(), revealed: !!d[81], packCount: d[82], cards, createdAt: Number(d.readBigInt64LE(87 + 2 * n)) };
+  const createdAt = Number(d.readBigInt64LE(87 + 2 * n));
+  if (n > 144 || createdAt < 1.7e9 || createdAt > 4.1e9) return null; // leftover account from the pre-inventory program layout
+  return { address: String(addr), owner: key(d, 8), kind: d[40], nonce: d.readBigUInt64LE(41).toString(), revealed: !!d[81], packCount: d[82], cards, createdAt };
 }
 function decodeListing(addr, d) {
   if (!d || !eq(d, ACC.Listing)) return null;
@@ -198,7 +200,8 @@ function friendly(e) {
   if (mm) { const code = mm[0].startsWith("custom") ? parseInt(mm[1], 16) : +mm[1]; if (ERRORS[code]) return ERRORS[code]; if (code === 1) return "Not enough STONK or SOL for this"; }
   if (/insufficient (funds|lamports)/i.test(s + logs.join(" "))) return "Not enough devnet SOL to pay fees and rent";
   if (/Attempt to debit an account but found no record of a prior credit/i.test(s)) return "This wallet has no devnet SOL yet";
-  if (/reject|denied|cancel|declined/i.test(s)) return "Cancelled in the wallet";
+  if (/reject|denied|cancel|declined/i.test(s)) return "Cancelled in the wallet. Nothing was charged";
+  if (/unexpected error|internal error|something went wrong/i.test(s)) return "Your wallet hit an error before it signed (\u201c" + s.slice(0, 60) + "\u201d). This usually means its own devnet connection was slow, for example when the network fee still shows \u201cLoading\u2026\u201d. Nothing was charged. Wait for the fee to load in the wallet, then try again";
   if (/approval took too long/i.test(s)) return "The wallet approval took too long and the transaction expired. Try again and approve within a minute";
   if (/expired|blockhash/i.test(s)) return "The network didn't confirm the transaction in time. Try again";
   return s.slice(0, 160) || "Transaction failed";

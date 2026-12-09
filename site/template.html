@@ -451,7 +451,7 @@ function listModal(id){if(!needAccount())return;id=+id;const c=cardOf(id),own=CH
 function prog(title,steps,note=''){modal(`<h2>${title}</h2><div class="lines">${steps.map(([t,s])=>`<div><span>${t}</span><span class="${s==='done'?'up':s==='err'?'dn':'mute'}">${s==='done'?'✓ Done':s==='err'?'Failed':s==='now'?'Waiting…':s||''}</span></div>`).join('')}</div>${note}`);$('.dlg').classList.add('wide')}
 async function chainDo(label,fn,okMsg){if(CH.busy)return toast('Finish the current transaction first');CH.busy=1;render();
  try{prog(label,[['Approve in your wallet','now']]);const C=await lib();const sigs=await fn(C,W());modal('');sfx('buy');toast(okMsg);setTimeout(refresh,1500);return sigs}
- catch(e){const C=window.StonkChain,m=C?C.friendly(e):(e.message||String(e));prog(label,[['Approve in your wallet','err']],`<p class="dn">${esc(m)}</p><div class="btns"><button class="btn" data-a="close">Close</button></div>`);sfx('err')}
+ catch(e){const C=window.StonkChain,m=C?C.friendly(e):(e.message||String(e));CH.retry=()=>chainDo(label,fn,okMsg);prog(label,[['Approve in your wallet','err']],`<p class="dn">${esc(m)}</p><div class="btns"><button class="btn alt" data-a="close">Close</button><button class="btn" data-a="retry">Try again</button></div>`);sfx('err')}
  finally{CH.busy=0;render()}}
 function showReveal(kind,q,res){const P=PACKS[kind]||{n:'Opened packs'},groups=[],multi=res.length>1;
  res.forEach((r,pi)=>{const cs=(r.cards||[]).map(id=>({c:cardOf(id)})).filter(g=>g.c);
@@ -469,7 +469,7 @@ async function mintFlow(kind,q,packs){if(CH.busy)return toast('Finish the curren
   else{if(!packs){packs=await C.buyPacks(w,kind,q,(s,i,n)=>{S.pay=n>1&&i<n?`Sending ${i+1} of ${n}…`:'Sending…';draw()});S.pay='done';sfx('coin');draw();loadMe()}
    res=await C.open(w,packs,(s,i,n)=>{if(s==='vrf')S.vrf='Waiting…';else{S.vrf='done';S.open=i<n?(i?`Opened ${i} of ${n}…`:'Approve in your wallet…'):'done'}draw()})}
   CH.busy=0;showReveal(kind,q,res)}
- catch(e){const m=window.StonkChain?window.StonkChain.friendly(e):e.message;for(const k in S)if(S[k]&&S[k]!=='done')S[k]='err';draw(`<p class="dn">${esc(m)}</p>${packs?'<p class="mute" style="font-size:13px">Your payment went through. Open your packs from the Mint page.</p>':''}<div class="btns"><button class="btn" data-a="close">Close</button></div>`);sfx('err')}
+ catch(e){const m=window.StonkChain?window.StonkChain.friendly(e):e.message;for(const k in S)if(S[k]&&S[k]!=='done')S[k]='err';draw(`<p class="dn">${esc(m)}</p>${packs?'<p class="mute" style="font-size:13px">Your payment went through. Open your packs from the Mint page.</p>':''}<div class="btns"><button class="btn alt" data-a="close">Close</button><button class="btn" data-a="${packs?'openpacks':'confirmmint'}" data-k="${kind}" data-q="${q}">Try again</button></div>`);sfx('err')}
  finally{CH.busy=0;if(window.StonkChain)window.StonkChain.fresh();loadMe();loadMarket()}}
 
 // ---------- actions ----------
@@ -479,7 +479,7 @@ const A={
   modal(`<h2>Mint ${q>1?q+' × ':''}${P.n}</h2><p>${fmt(P.cards*q)} cards, stored on chain under your wallet on Solana Devnet.</p><div class="lines"><div><span>Price</span><span>${fmt(cost)} STONK</span></div><div><span>Burned (50%)</span><span class="dn">${fmt(cost*MINT_BURN)} STONK</span></div><div><span>To treasury (50%)</span><span>${fmt(cost*(1-MINT_BURN))} STONK</span></div></div>
   <p class="mute" style="font-size:13px">Your balance: ${CH.stonk==null?'…':fmt(CH.stonk)} STONK, ${SOL.sol==null?'…':fmt(SOL.sol)} SOL. ${CH.player===false?'Your first mint also sets up your wallet\'s on-chain record (about 0.006 SOL rent, once). ':''}${d.k==='starter'?'One wallet approval.':'Two wallet approvals: pay now, then open once the randomness lands (a few seconds). The packs hold a small SOL rent deposit that comes back when they\'re opened.'}</p><div class="btns"><button class="btn alt" data-a="close">Cancel</button><button class="btn" data-a="confirmmint" data-k="${d.k}" data-q="${q}" ${low?'disabled':''}>${low?'Not enough STONK':'Mint in wallet'}</button></div>`)},
  confirmmint:d=>mintFlow(d.k,+d.q),
- openpacks:()=>{if(!needAccount()||!CH.packs.length)return;const ks=new Set(CH.packs.map(p=>p.kind));mintFlow(ks.size===1?['starter','booster','box'][[...ks][0]]:'open',1,CH.packs.map(p=>p.address))},
+ openpacks:()=>{if(!needAccount())return;if(!CH.packs.length){modal('');return toast('No unopened packs')}const ks=new Set(CH.packs.map(p=>p.kind));mintFlow(ks.size===1?['starter','booster','box'][[...ks][0]]:'open',1,CH.packs.map(p=>p.address))},
  menu:()=>$('#nav').classList.toggle('open'),
  wallet:walletModal,close:()=>modal(''),
  disconnect:()=>{disconnectW();U.w=null;U.wname=null;CH.player=null;CH.packs=[];CH.stonk=null;save();modal('');toast('Wallet disconnected');render()},
@@ -490,6 +490,7 @@ const A={
  list:d=>listModal(d.id),
  unlist:d=>{const l=findL(d.l);if(!l)return;chainDo(`Cancelling your ${esc(l.c.name)} listing`,(C,w)=>C.cancel(w,l),`Listing cancelled, ${l.quantity>1?l.quantity+' cards are':'the card is'} back in your account`)},
  cf:d=>{state.cards[d.k]=d.v;render()},
+ retry:()=>{const f=CH.retry;CH.retry=null;if(f)f()},
  colf:d=>{state.col[d.k]=d.v;render()},
  colreset:()=>{Object.assign(state.col,{kind:'all',r:'all',cost:'all',q:''});render()},
  xreset:()=>{Object.assign(state.ex,{kinds:new Set(),rs:new Set(),min:'',max:'',q:''});render()},
