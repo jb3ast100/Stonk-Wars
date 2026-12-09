@@ -1,7 +1,7 @@
 // Stonk Wars on-chain client for the website (Solana Devnet).
 // Cards live in an on-chain inventory (Player account), not NFTs. Builds the program's instructions by hand from the IDL,
 // so the page only needs @solana/web3.js. Built to /chain.js with esbuild; see site/chain/README.md.
-import { PublicKey, Transaction, TransactionInstruction, SystemProgram, ComputeBudgetProgram } from "@solana/web3.js";
+import { Keypair, PublicKey, Transaction, TransactionInstruction, SystemProgram, ComputeBudgetProgram } from "@solana/web3.js";
 import { Buffer } from "buffer";
 
 const D = {
@@ -310,10 +310,10 @@ async function buyStarter(wallet) {
   return ids;
 }
 // ---------- packs ----------
-// One wallet approval covers each pack's purchase plus spare reveal transactions (made distinct by their compute
-// limit), so the pack opens right after the payment lands. The reveal must go out promptly: the program only lets
-// a pack open from its purchase slot's hash, and a reveal more than ~3 minutes late re-targets instead of opening.
-const PACKS_PER_APPROVAL = 5;
+// Each wallet request holds only transactions that pass the wallet's own test run on their own (Phantom flags the
+// whole request as unsafe otherwise): the payment is one approval, and once it has landed and its block has finished,
+// the opening is a second. The reveal goes out right away: the program only opens a pack from its purchase slot's
+// hash, and a reveal more than ~3 minutes late re-targets instead of opening.
 async function txLogs(sig) {
   for (let i = 0; i < 8; i++) {
     const t = await rawRpc("getTransaction", [sig, { commitment: "confirmed", encoding: "json", maxSupportedTransactionVersion: 0 }]).catch(() => null);
@@ -322,75 +322,73 @@ async function txLogs(sig) {
   }
   return null;
 }
-// Simulate a signed reveal: { ok } when it would land, { wait } while the pack's block hasn't finished, { gone } if nothing is pending.
-async function checkReveal(raw) {
-  const r = await rawRpc("simulateTransaction", [Buffer.from(raw).toString("base64"), { encoding: "base64", sigVerify: false, replaceRecentBlockhash: true, commitment: "confirmed" }]);
-  const v = r.value, logs = (v.logs || []).join("\n"), c = codeOf(v.err) || ((logs.match(/Error Number: (\d+)/) || [])[1] | 0) || null;
-  if (!v.err) return { ok: true };
-  if (c === 6017 || /RandomnessNotReady/.test(logs)) return { wait: true };
-  if (c === 6041 || /NoPendingPack/.test(logs)) return { gone: true };
-  const e = new Error(c ? "custom program error: 0x" + c.toString(16) : "Opening the pack failed: " + JSON.stringify(v.err)); e.logs = v.logs; throw e;
-}
 const diff = (before, after) => { const ids = []; after.cards.forEach((n, id) => { for (let i = 0; i < n - before.cards[id]; i++) ids.push(id); }); return ids; };
-async function revealPending(owner, spares, lastValid) {
+// Wait until the pending pack's block has finished, so the reveal passes a test run (ours and the wallet's).
+async function waitRevealable(owner) {
+  const t0 = Date.now();
+  for (;;) {
+    const r = await simulateOk(owner, [cu(1400000), ixReveal(owner)]), c = codeOf(r.err) || ((r.logs.join("\n").match(/Error Number: (\d+)/) || [])[1] | 0) || null;
+    if (r.ok) return true;
+    if (c === 6041) return false; // nothing pending (already opened)
+    if (c !== 6017) { const e = new Error(c ? "custom program error: 0x" + c.toString(16) : "Opening the pack failed: " + JSON.stringify(r.err)); e.logs = r.logs; throw e; }
+    if (Date.now() - t0 > 45000) throw new Error("The network is slow to finish your pack's block. Open it from the Mint page in a moment");
+    await sleep(500);
+  }
+}
+// Open the pending pack: one approval per attempt (a late reveal re-targets first, then the next attempt opens it).
+async function revealPending(wallet, step) {
+  const owner = pk(wallet.address);
   fresh(); const before = await player(owner.toBase58());
   if (!before || !before.pending) throw new Error(ERRORS[6041]);
-  for (const raw of spares) {
-    const t0 = Date.now(); let st;
-    while ((st = await checkReveal(raw)).wait) { if (Date.now() - t0 > 45000) break; await sleep(500); }
-    if (st.gone) { fresh(); return diff(before, await player(owner.toBase58())); }
-    if (!st.ok) continue;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (!(await waitRevealable(owner))) { fresh(); return diff(before, await player(owner.toBase58())); }
+    step("signopen");
+    const L = await latest(), [raw] = await signAll(wallet, [tx(owner, [cu(1400000), ixReveal(owner)], L.blockhash)]);
+    step("reveal");
     let sig;
-    try { sig = await land(raw, lastValid); } catch (e) { if (codeOf(e) === 6017 || /0x1781/.test(e.message)) { await sleep(800); continue; } throw e; }
+    try { sig = await land(raw, L.lastValidBlockHeight); } catch (e) { if (codeOf(e) === 6017) continue; if (codeOf(e) === 6041) { fresh(); return diff(before, await player(owner.toBase58())); } e.pending = true; throw e; }
     fresh();
     const ev = parseEvents(await txLogs(sig)), rv = ev.find((x) => x.type === "revealed");
     if (rv) return rv.cards;
-    if (ev.some((x) => x.type === "retargeted")) continue; // too late: the program moved the target to this slot; the next spare opens it
+    if (ev.some((x) => x.type === "retargeted")) continue;
     const after = await player(owner.toBase58());
     if (after && !after.pending) return diff(before, after);
   }
   const e = new Error("Your pack is paid for but didn't open yet. Open it from the Mint page"); e.pending = true; throw e;
 }
-// steps: [{ buy: [ix...] | null, spares }]. Returns [{ cards }] per pack opened.
+// steps: [{ buy: [ix...] | null }]. Returns [{ cards }] per pack opened.
 async function runPacks(wallet, steps, onStep) {
   const owner = pk(wallet.address), out = [], total = steps.length;
   const step = (s) => onStep && onStep(s, out.length, total);
   try {
-    if (steps[0].buy) await preflight(owner, steps[0].buy);
-    for (let s = 0; s < steps.length; s += PACKS_PER_APPROVAL) {
-      const part = steps.slice(s, s + PACKS_PER_APPROVAL), L = await latest(), txs = [];
-      for (const st of part) {
-        if (st.buy) txs.push(tx(owner, st.buy, L.blockhash));
-        for (let j = 0; j < st.spares; j++) txs.push(tx(owner, [cu(1400000 + j), ixReveal(owner)], L.blockhash));
+    for (const st of steps) {
+      if (st.buy) {
+        await preflight(owner, st.buy);
+        step("sign");
+        const L = await latest(), [raw] = await signAll(wallet, [tx(owner, st.buy, L.blockhash)]);
+        const h = await rawRpc("getBlockHeight", [{ commitment: "confirmed" }]).catch(() => 0);
+        if (h && h > L.lastValidBlockHeight) throw new Error("expired while waiting for the wallet: the approval took too long");
+        step("buy"); await land(raw, L.lastValidBlockHeight); fresh();
       }
-      step("sign");
-      const signed = await signAll(wallet, txs);
-      const h = await rawRpc("getBlockHeight", [{ commitment: "confirmed" }]).catch(() => 0);
-      if (h && h > L.lastValidBlockHeight) throw new Error("expired while waiting for the wallet: the approval took too long");
-      let k = 0;
-      for (const st of part) {
-        if (st.buy) { step("buy"); await land(signed[k++], L.lastValidBlockHeight); fresh(); }
-        step("reveal");
-        const cards = await revealPending(owner, signed.slice(k, k + st.spares), L.lastValidBlockHeight); k += st.spares;
-        out.push({ cards });
-        step("opened");
-      }
+      const cards = await revealPending(wallet, step);
+      out.push({ cards });
+      step("opened");
     }
   } catch (e) { e.opened = out; throw e; }
   return out;
 }
-// Boosters / box: one approval, then the pack opens on its own a second later. A pack left pending by an earlier
-// visit is opened first (the program allows one pending pack per player).
+// Boosters / box: approve the payment, then the opening a second later. A pack left pending by an earlier visit is
+// opened first (the program allows one pending pack per player).
 async function buyPacks(wallet, kind, qty = 1, onStep) {
   await syncTreasury(); fresh();
   const me = pk(wallet.address), p0 = await player(wallet.address), pre = p0 ? [] : await accountIxs(me), steps = [];
-  if (p0 && p0.pending) steps.push({ buy: null, spares: 3 });
+  if (p0 && p0.pending) steps.push({ buy: null });
   const n = kind === "box" ? 1 : qty;
-  for (let i = 0; i < n; i++) steps.push({ buy: [cu(300000), ...(i ? [] : pre), ixBuyPacks(me, kind === "box")], spares: 2 });
+  for (let i = 0; i < n; i++) steps.push({ buy: [cu(300000), ...(i ? [] : pre), ixBuyPacks(me, kind === "box")] });
   return runPacks(wallet, steps, onStep);
 }
 // Open the pack left pending (closed tab, failed reveal): one approval.
-async function open(wallet, onStep) { return runPacks(wallet, [{ buy: null, spares: 3 }], onStep); }
+async function open(wallet, onStep) { return runPacks(wallet, [{ buy: null }], onStep); }
 
 // ---------- exchange ----------
 async function list(wallet, card, qty, priceEach) {
@@ -438,5 +436,5 @@ async function claimTimeout(wallet, matchId) {
 
 window.StonkChain = { D, fresh, rpcUrl, config, player, nameTaken, players, stonkBalance, solBalance, listings, createPlayer, buyStarter, buyPacks, open, list, cancel, buyListing,
   createMatch, joinMatch, cancelMatch, claimTimeout, readMatch, openMatches, friendly, USERNAME,
-  _test: { ixCreatePlayer, ixBuyStarter, ixBuyPacks, ixReveal, ixClosePack, ixList, ixCancel, ixBuyListing, playerPda, namePda, listingPda, matchPda, vaultPda, ataOf, configPda, decodeConfig, decodePlayer, decodePending, parseEvents, decodeListing, decodeMatch, enc58, tx } };
+  _test: { ixCreatePlayer, ixBuyStarter, ixBuyPacks, ixReveal, ixClosePack, ixList, ixCancel, ixBuyListing, playerPda, namePda, listingPda, matchPda, vaultPda, ataOf, configPda, decodeConfig, decodePlayer, decodePending, parseEvents, decodeListing, decodeMatch, enc58, tx, Keypair } };
 window.dispatchEvent(new Event("stonkchain-ready"));
