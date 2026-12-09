@@ -66,8 +66,16 @@ button:focus-visible,.tk:focus-visible{outline:3px solid #fff;outline-offset:2px
 .card.event{--tc:#ffa25c}.card.whale{--tc:#8fb6ff}.card.order{--tc:#5fd6c9}
 .qty{position:absolute;top:14px;right:34px;z-index:1;font-weight:800;font-size:13px;background:#0b1213cc;border-radius:999px;padding:2px 8px}
 .deckgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-top:10px}.deckgrid .card{width:auto}
-.log{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;max-height:calc(100vh - 40px);overflow:auto;position:sticky;top:14px;font-size:13px}
-@media(max-width:1000px){.log{position:static;max-height:300px}}
+.log{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;max-height:calc(100vh - 40px);overflow:hidden;display:flex;flex-direction:column;position:sticky;top:14px;font-size:13px}
+.log ol{overflow:auto;flex:1;min-height:0}
+.score{position:relative;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line);flex:none}
+.score svg{width:100%;height:auto;display:block;overflow:visible}
+.score svg text{fill:var(--mute);font-size:10px;font-family:inherit}
+.schd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:2px}.schd h3{margin:0!important;flex:1}
+.lg{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-size:12px}.lg b{color:var(--ink)}.lg i{width:16px;height:0;border-top:2px solid var(--c)}.lg i.d{border-top-style:dashed}
+.lead{font-size:12px;color:var(--mute);margin:2px 0 6px}.lead b{color:var(--ink)}
+.sctip{position:absolute;pointer-events:none;background:#0b1213;border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12px;line-height:1.5;white-space:nowrap;transform:translate(-50%,calc(-100% - 8px));display:none;z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.4)}.sctip b{font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.log{position:static;max-height:none}.log ol{max-height:260px}}
 .log h3{margin:0 0 8px;font-size:16px}.log ol{list-style:none;margin:0;padding:0}.log li{padding:5px 0;border-bottom:1px solid var(--line)}
 .log .you{color:#8ee6bb}.log .bot{color:#ffa3a7}.log .mkt{color:#dfe8e8}
 .fl{position:absolute;right:10px;top:70px;font-weight:800;font-size:22px;pointer-events:none;animation:fl 1.3s forwards;text-shadow:0 2px 6px #000}
@@ -451,19 +459,32 @@ async function run(G){
    if(p.ai){g.stage='ai';render();await sleep(800);if(!ok(G))break;await aiTurn(G,p)}
    else{g.stage='turn';arm(S.timer);render();await new Promise(r=>g.endR=r);g.deadline=0}
    if(!ok(G))break;endTurn(p);render();await sleep(250)}
-  if(!ok(G))break;endRound();render()}
+  if(!ok(G))break;endRound();g.sc.push({r:g.round,a:value(g.P[0]),b:value(g.P[1])});render()}
  if(G===g&&!g.over){const a=value(g.P[0]),b=value(g.P[1]);g.over={w:a===b?-1:a>b?0:1,why:'Market Close',a,b};log(`Market Close: you ${a}, Rival ${b}.`,'mkt')}
  if(G===g)render()}
 function newGame(){save();const picks=[...pick].map(i=>TK[i]),cap=capOf();let bp,tries=0;do{bp=shuffle([...TK]).slice(0,S.tk);tries++}while((bp.reduce((s,d)=>s+d.p,0)>cap||bp.reduce((s,d)=>s+d.p,0)<cap*.8)&&tries<2000);
  const mk=(i,name,defs,ai)=>({i,name,ai,tk:defs.map((d,j)=>({d,v:d.p,o:i,k:`t${i}${j}`,h:[d.p]})),hand:[],deck:shuffle(ai?expand(autoFill({})):expand(D)),disc:[],wh:[],or:[],cap:0,turns:0,ss:0});
  g={maxR:S.rounds,round:0,ph:Math.floor(Math.random()*PH.length),frozen:0,uid:0,fx:[],log:[],first:Math.random()<.5?0:1,stage:'pre',sel:null,face:null};
  g.P=[mk(0,'You',picks,0),mk(1,'Rival',bp,1)];
+ g.sc=[{r:0,a:value(g.P[0]),b:value(g.P[1])}];
  g.P.forEach(p=>{const tot=p.tk.reduce((s,t)=>s+t.d.p,0),n=5+Math.max(0,Math.floor((cap-tot)/10))+(p.i!==g.first?1:0);for(let k=0;k<n;k++)draw(p)});
  log(`The market opens in ${PH[g.ph].n}.`,'mkt');
  log(g.first===0?'You won the coin flip and go first. Rival draws 1 extra card.':'Rival goes first. You draw 1 extra card.','mkt');
  view='game';run(g)}
 
 // ---- render ----
+function scoreHTML(){const pts=g.sc.slice(),L=pts[pts.length-1],a=value(g.P[0]),b=value(g.P[1]);if(g.over&&L.r<g.round)pts.push({r:g.round,a,b});
+ const W=262,H=150,pl=28,pr=8,pt=10,pb=20,X=r=>pl+(W-pl-pr)*r/g.maxR,all=pts.flatMap(p=>[p.a,p.b]);
+ let lo=Math.min(...all),hi=Math.max(...all);const step=[5,10,20,25,50,100,200].find(s=>Math.max(1,hi-lo)/s<=4)||200;lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;if(hi===lo)hi=lo+step;
+ const Y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo)),ln=k=>pts.map(p=>`${X(p.r).toFixed(1)},${Y(p[k]).toFixed(1)}`).join(' ');
+ let grid='';for(let v=lo;v<=hi;v+=step)grid+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#243336" stroke-width="1"/><text x="${pl-6}" y="${Y(v)+3}" text-anchor="end">${v}</text>`;
+ const xl=[[0,'Open'],[Math.round(g.maxR/2),'R'+Math.round(g.maxR/2)],[g.maxR,'R'+g.maxR]].map(([r,t],i)=>`<text x="${X(r)}" y="${H-4}" text-anchor="${i===0?'start':i===2?'end':'middle'}">${t}</text>`).join('');
+ const E=pts[pts.length-1],dot=(k,c)=>`<circle cx="${X(E.r)}" cy="${Y(E[k])}" r="4" fill="${c}" stroke="#121b1d" stroke-width="2"/>`;
+ const cw=(W-pl-pr)/g.maxR,hits=pts.map(p=>`<rect class="hit" data-r="${p.r}" data-a="${p.a}" data-b="${p.b}" data-x="${X(p.r)}" data-y="${Math.min(Y(p.a),Y(p.b))}" x="${X(p.r)-cw/2}" y="${pt}" width="${cw}" height="${H-pt-pb}" fill="transparent"/>`).join('');
+ const d=a-b,lead=d===0?'Dead even':`<b>${d>0?'You':'Rival'}</b> ${d>0?'lead':'leads'} by <b>${Math.abs(d)}</b>`;
+ return`<div class="score"><div class="schd"><h3>Scoreboard</h3><span class="lg"><i style="--c:#3dd68c"></i>You <b class="mono">${a}</b></span><span class="lg"><i class="d" style="--c:#f2555a"></i>Rival <b class="mono">${b}</b></span></div><div class="lead">${lead}</div>
+ <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Portfolio value by round. You ${a}, Rival ${b}.">${grid}${xl}<line class="xh" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="#8da2a4" stroke-width="1" visibility="hidden"/>
+ <polyline points="${ln('b')}" fill="none" stroke="#f2555a" stroke-width="2" stroke-dasharray="5 3" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${ln('a')}" fill="none" stroke="#3dd68c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dot('b','#f2555a')}${dot('a','#3dd68c')}${hits}</svg><div class="sctip"></div></div>`}
 function spark(h){if(h.length<2)return'<svg class="spark"></svg>';const m=Math.max(...h,1),pts=h.map((v,i)=>`${(i/(h.length-1)*100).toFixed(1)},${(22-v/m*20).toFixed(1)}`).join(' ');const up=h[h.length-1]>=h[0];
  return`<svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${up?'#0b9a54':'#e02236'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
 const fmtB=b=>String(b).replace('-','−');
@@ -502,7 +523,7 @@ function render(){const a=$('#app');if(view!=='game')return drawDraft(a);
  <section class="side"><div class="mini">${me.wh.map(w=>whHTML(w,T.has(w))).join('')}${me.or.map(o=>`<div class="or"><b>${CD[o].n}</b><br>${CD[o].x}</div>`).join('')}</div>
   <div class="row" style="grid-template-columns:repeat(${me.tk.length},minmax(0,1fr))">${me.tk.map(t=>tkHTML(t,T.has(t))).join('')}</div>${bar(me)}
   <div class="hand">${me.hand.map((id,i)=>`<button class="card ${CD[id].t} r${CD[id].r} ${playable(id)?'':'dim'} ${g.sel&&g.sel.hi===i?'on':''}" data-hi="${i}">${cardInner(id,cost(me,id))}</button>`).join('')||'<p class="rule">Your hand is empty.</p>'}</div></section>
- </div><aside class="log"><h3>Market tape</h3><ol>${g.log.map(l=>`<li class="${l.c||''}">${l.m}</li>`).join('')}</ol></aside></div>
+ </div><aside class="log">${scoreHTML()}<h3>Market tape</h3><ol>${g.log.map(l=>`<li class="${l.c||''}">${l.m}</li>`).join('')}</ol></aside></div>
  ${g.over&&!g.over.hide?overHTML():''}${g.help?helpHTML():''}`;
  const sum={};g.fx.forEach(([k,n])=>sum[k]=(sum[k]||0)+n);g.fx=[];{const v=Object.values(sum);if(v.some(x=>x<0))sfx('down');else if(v.some(x=>x>0))sfx('up')}
  if(g.over&&!g.overSnd){g.overSnd=1;sfx(g.over.w===0?'win':'lose')}
@@ -589,6 +610,12 @@ document.addEventListener('click',e=>{if(AU.music||AU.sfx)audioInit();const el=e
  if(el.dataset.k)return clickTarget(el.dataset.k)});
 document.addEventListener('change',e=>{const k=e.target.dataset.set;if(!k||view==='game')return;S[k]=+e.target.value;if(k==='tk')while(pick.size>S.tk)pick.delete([...pick].pop());save();render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&g){g.sel=null;g.help=0;render()}if(e.key==='Enter'&&e.target.dataset?.pick!=null)e.target.click()});
+document.addEventListener('pointermove',e=>{const sc=e.target.closest?.('.score');document.querySelectorAll('.score').forEach(s=>{if(s!==sc){const t=s.querySelector('.sctip');if(t)t.style.display='none';s.querySelector('.xh')?.setAttribute('visibility','hidden')}});if(!sc)return;
+ const r=e.target.closest('.hit'),tip=sc.querySelector('.sctip'),xh=sc.querySelector('.xh');if(!r){tip.style.display='none';xh.setAttribute('visibility','hidden');return}
+ const svg=sc.querySelector('svg'),k=svg.getBoundingClientRect().width/262,o=svg.getBoundingClientRect(),so=sc.getBoundingClientRect(),x=+r.dataset.x,y=+r.dataset.y,R=+r.dataset.r;
+ xh.setAttribute('x1',x);xh.setAttribute('x2',x);xh.setAttribute('visibility','visible');
+ tip.innerHTML=`<div>${R?'After round '+R:'Opening value'}</div><div><span style="color:#3dd68c">━</span> You <b>${r.dataset.a}</b></div><div><span style="color:#f2555a">╍</span> Rival <b>${r.dataset.b}</b></div>`;
+ tip.style.display='block';tip.style.left=Math.min(so.width-60,Math.max(60,o.left-so.left+x*k))+'px';tip.style.top=(o.top-so.top+y*k)+'px'});
 window.__sw=()=>g;window.__CD=CD;window.__t={playCard,applyRoll,setPhase,dump,rollCh,targets,beginTurn,endRound,fireOrder};
 render();
 }
