@@ -13,20 +13,20 @@ const D = {
   treasury: "5jTCiahMidLWMoLGU2DVYcTEa8S4K5gq5pAMArXGKdZ7", // default only; the live value is read from Config (byte 105)
   config: "HRCSWFXAZCABEa8sCC6DK3cKwTTMdjwDbtepkHTngMyz",
   catalog: "2mTb2L9TYTnxiJV7ZToSgepoqB7LbxeJg37HyjBYvLWu",
-    vrf: "VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y",
-    token: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  slotHashes: "SysvarS1otHashes111111111111111111111111111",
+  token: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
   ata: "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
 };
 const K = {};
 const pk = (s) => new PublicKey(s);
 function keys() {
   if (K.program) return K;
-  for (const k of ["program", "mint", "treasury", "config", "catalog", "vrf", "token", "ata"]) K[k] = pk(D[k]);
+  for (const k of ["program", "mint", "treasury", "config", "catalog", "slotHashes", "token", "ata"]) K[k] = pk(D[k]);
   K.system = SystemProgram.programId;
   return K;
 }
 
-// discriminators from the IDL (contracts-ci latest/stonk_wars.json, contracts commit 80027b7)
+// discriminators from the IDL (contracts-ci latest/stonk_wars.json, contracts commit 981ef50)
 const IX = {
   create_player: [19, 178, 189, 216, 159, 134, 0, 192],
   buy_starter: [45, 151, 163, 65, 234, 65, 254, 26],
@@ -48,7 +48,8 @@ const ACC = {
   Match: [236, 63, 169, 38, 15, 56, 196, 162],
   Player: [205, 222, 112, 7, 165, 155, 206, 218],
 };
-const ERRORS = {6000:"The dApp is paused",6001:"Math overflow",6008:"Unknown card id",6011:"The catalog has no card of a rarity a pack needs",6015:"This pack has already been revealed",6016:"This pack has not been revealed yet",6017:"The randomness for this pack has not arrived yet. Try again in a few seconds",6018:"Wrong randomness account for this pack",6022:"Price must be above zero",6023:"The listing price changed",6025:"You do not own this card",6026:"Account mismatch",6027:"Match is not open",6028:"Match is not in progress",6029:"You cannot join your own match",6030:"This match is invite-only",6032:"The match has not timed out yet",6033:"Only a player in this match can do that",6035:"Usernames are 3 to 20 characters: letters, numbers and underscore",6036:"You don't have enough copies of that card",6037:"Quantity must be at least 1",6038:"Not enough cards left in this listing",6039:"This pack still has a reveal pending"};
+const EV = { Revealed: [180, 7, 199, 88, 154, 19, 181, 154], RevealRetargeted: [54, 82, 74, 85, 8, 82, 45, 53] };
+const ERRORS = {6000:"The dApp is paused",6001:"Math overflow",6008:"Unknown card id",6011:"The catalog has no card of a rarity a pack needs",6015:"This pack has already been revealed",6016:"This pack has not been revealed yet",6017:"The pack's block has not finished yet. Try again in a second",6018:"Wrong randomness account for this pack",6022:"Price must be above zero",6023:"The listing price changed",6025:"You do not own this card",6026:"Account mismatch",6027:"Match is not open",6028:"Match is not in progress",6029:"You cannot join your own match",6030:"This match is invite-only",6032:"The match has not timed out yet",6033:"Only a player in this match can do that",6035:"Usernames are 3 to 20 characters: letters, numbers and underscore",6036:"You don't have enough copies of that card",6037:"Quantity must be at least 1",6038:"Not enough cards left in this listing",6039:"This pack still has a reveal pending",6040:"Open your pending pack before buying another",6041:"No pack is waiting to be opened"};
 
 const u64 = (n) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(n)); return b; };
 const u16 = (n) => { const b = Buffer.alloc(2); b.writeUInt16LE(n); return b; };
@@ -59,13 +60,10 @@ const pda = (...seeds) => PublicKey.findProgramAddressSync(seeds, keys().program
 const configPda = () => pda(Buffer.from("config"));
 const playerPda = (owner) => pda(Buffer.from("player"), pk(owner).toBuffer());
 const namePda = (username) => pda(Buffer.from("name"), Buffer.from(username.toLowerCase()));
-const packPda = (owner, nonce) => pda(Buffer.from("pack"), owner.toBuffer(), u64(nonce));
 const listingPda = (seller, nonce) => pda(Buffer.from("listing"), pk(seller).toBuffer(), u64(nonce));
 const matchPda = (id) => pda(Buffer.from("match"), u64(id));
 const vaultPda = (game) => pda(Buffer.from("vault"), game.toBuffer());
 const ataOf = (owner) => PublicKey.findProgramAddressSync([pk(owner).toBuffer(), keys().token.toBuffer(), keys().mint.toBuffer()], keys().ata)[0];
-const vrfNetwork = () => PublicKey.findProgramAddressSync([Buffer.from("orao-vrf-network-configuration")], keys().vrf)[0];
-const vrfRequest = (seed) => PublicKey.findProgramAddressSync([Buffer.from("orao-vrf-randomness-request"), seed.toBuffer()], keys().vrf)[0];
 const cu = (units) => ComputeBudgetProgram.setComputeUnitLimit({ units });
 
 // ---------- JSON-RPC ----------
@@ -138,15 +136,22 @@ function decodePlayer(d) {
   const cards = []; for (let i = 0; i < 200; i++) cards.push(d.readUInt16LE(88 + 2 * i));
   const ul = d.readUInt32LE(489);
   return { owner: key(d, 8), createdAt: Number(d.readBigInt64LE(40)), wins: d.readUInt32LE(48), losses: d.readUInt32LE(52), draws: d.readUInt32LE(56), noContests: d.readUInt32LE(60),
-    staked: toUi(u64r(d, 64)), won: toUi(u64r(d, 72)), packsOpened: d.readUInt32LE(80), cardsOwned: d.readUInt32LE(84), cards, username: d.subarray(493, 493 + ul).toString("utf8") };
+    staked: toUi(u64r(d, 64)), won: toUi(u64r(d, 72)), packsOpened: d.readUInt32LE(80), cardsOwned: d.readUInt32LE(84), cards, username: d.subarray(493, 493 + ul).toString("utf8"), pending: decodePending(d) };
 }
-function decodePack(addr, d) {
-  if (!d || !eq(d, ACC.Pack)) return null;
-  const n = d.readUInt32LE(83), cards = [];
-  for (let i = 0; i < n; i++) cards.push(d.readUInt16LE(87 + 2 * i));
-  const createdAt = Number(d.readBigInt64LE(87 + 2 * n));
-  if (n > 144 || createdAt < 1.7e9 || createdAt > 4.1e9) return null; // leftover account from the pre-inventory program layout
-  return { address: String(addr), owner: key(d, 8), kind: d[40], nonce: d.readBigUInt64LE(41).toString(), revealed: !!d[81], packCount: d[82], cards, createdAt };
+// The pack waiting to be opened (one per player): kind u8 (0 none, 1 booster, 2 box), count u8, target slot u64, at byte 513.
+function decodePending(d) {
+  if (d.length < 523 || !d[513]) return null;
+  return { kind: d[513] === 2 ? "box" : "booster", count: d[514], targetSlot: Number(d.readBigUInt64LE(515)) };
+}
+function parseEvents(logs) {
+  const out = [];
+  for (const l of logs || []) {
+    if (!l.startsWith("Program data: ")) continue;
+    const d = b64(l.slice(14));
+    if (eq(d, EV.Revealed) && d.length >= 76) { const n = d.readUInt32LE(72), cards = []; for (let i = 0; i < n && 76 + 2 * i + 2 <= d.length; i++) cards.push(d.readUInt16LE(76 + 2 * i)); out.push({ type: "revealed", owner: key(d, 40), cards }); }
+    else if (eq(d, EV.RevealRetargeted) && d.length >= 48) out.push({ type: "retargeted", player: key(d, 8), targetSlot: Number(d.readBigUInt64LE(40)) });
+  }
+  return out;
 }
 function decodeListing(addr, d) {
   if (!d || !eq(d, ACC.Listing)) return null;
@@ -166,10 +171,6 @@ async function solBalance(owner) { return (await rpc("getBalance", [owner, { com
 async function programAccounts(filters) {
   const r = await rpc("getProgramAccounts", [D.program, { encoding: "base64", commitment: "confirmed", filters }]);
   return r.map((x) => ({ pubkey: x.pubkey, data: b64(x.account.data[0]) }));
-}
-async function myPacks(owner) {
-  const L = await programAccounts([{ memcmp: { offset: 0, bytes: enc58(ACC.Pack) } }, { memcmp: { offset: 8, bytes: owner } }]);
-  return L.map((x) => decodePack(x.pubkey, x.data)).filter(Boolean).sort((a, b) => a.createdAt - b.createdAt);
 }
 async function listings() {
   return (await programAccounts([{ memcmp: { offset: 0, bytes: enc58(ACC.Listing) } }])).map((x) => decodeListing(x.pubkey, x.data)).filter((l) => l && l.quantity > 0);
@@ -194,11 +195,14 @@ async function signAll(wallet, txs) {
   const res = await f.signTransaction(...inputs);
   return res.map((r) => r.signedTransaction);
 }
+const codeOf = (x) => { const j = JSON.stringify(x || ""), c = j.match(/"Custom":(\d+)/) || String(x && x.message || "").match(/0x([0-9a-f]+)/i); return c ? (c[0].startsWith("0x") ? parseInt(c[1], 16) : +c[1]) : null; };
 function friendly(e) {
   const s = String((e && (e.message || e)) || "");
   const logs = (e && e.logs) || [];
   const mm = s.match(/custom program error: 0x([0-9a-f]+)/i) || logs.join("\n").match(/Error Number: (\d+)/);
-  if (mm) { const code = mm[0].startsWith("custom") ? parseInt(mm[1], 16) : +mm[1]; if (ERRORS[code]) return ERRORS[code]; if (code === 1) return "Not enough STONK or SOL for this"; }
+  const free = e && e.preflight ? ". Nothing was charged" : "";
+  if (mm) { const code = mm[0].startsWith("custom") ? parseInt(mm[1], 16) : +mm[1]; if (ERRORS[code]) return ERRORS[code] + free; if (code === 1) return "Not enough STONK or SOL for this" + free;
+    return "The Stonk Wars program rejected this (error " + code + ")" + (free ? free + ". Reload the page in case the site was updated, then try again" : ""); }
   if (/insufficient (funds|lamports)/i.test(s + logs.join(" "))) return "Not enough devnet SOL to pay fees and rent";
   if (/Attempt to debit an account but found no record of a prior credit/i.test(s)) return "This wallet has no devnet SOL yet";
   if (/reject|denied|cancel|declined/i.test(s)) return "Cancelled in the wallet. Nothing was charged";
@@ -229,9 +233,17 @@ async function latest() { return (await rawRpc("getLatestBlockhash", [{ commitme
 async function blockhash() { return (await latest()).blockhash; }
 const PRIORITY = ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 20000 }); // ~0.000004 SOL per 200k CU: helps devnet transactions land
 function tx(payer, ixs, bh) { const t = new Transaction({ feePayer: payer, recentBlockhash: bh }); t.add(PRIORITY); ixs.forEach((i) => t.add(i)); return t; }
+// Test-run a transaction before the wallet opens, so a program error shows on the site instead of as a wallet warning.
+async function preflight(payer, ixs) {
+  const r = await simulateOk(payer, ixs);
+  if (r.ok) return;
+  const c = codeOf(r.err), e = new Error(c != null ? "custom program error: 0x" + c.toString(16) : "The network rejected this transaction in a test run: " + JSON.stringify(r.err));
+  e.logs = r.logs; e.preflight = true; throw e;
+}
 // Sign a batch with one wallet prompt (fresh blockhash fetched right before), then land them in order.
 async function run(wallet, ixGroups, onSent) {
   const payer = pk(wallet.address), sigs = [];
+  await preflight(payer, ixGroups[0]);
   for (let i = 0; i < ixGroups.length; i += 10) {
     const part = ixGroups.slice(i, i + 10), L = await latest();
     const signed = await signAll(wallet, part.map((g) => tx(payer, g, L.blockhash)));
@@ -253,13 +265,11 @@ const ixCreatePlayer = (owner, username) => new TransactionInstruction({ program
   m(owner, true, true), m(playerPda(owner), true), m(namePda(username), true), m(keys().system)] });
 const ixBuyStarter = (buyer) => { const k = keys(); return new TransactionInstruction({ programId: k.program, data: data("buy_starter"), keys: [
   m(buyer, true, true), m(configPda(), true), m(k.catalog), m(playerPda(buyer), true), m(k.mint, true), m(ataOf(buyer), true), m(k.treasury, true), m(k.token), m(k.system)] }); };
-function ixBuyPacks(buyer, nonce, isBox, vrfTreasury) {
-  const k = keys(), pack = packPda(buyer, nonce);
-  return { pack, ix: new TransactionInstruction({ programId: k.program, data: data("buy_packs", u64(nonce), Buffer.from([isBox ? 1 : 0])), keys: [
-    m(buyer, true, true), m(configPda(), true), m(playerPda(buyer)), m(pack, true), m(k.mint, true), m(ataOf(buyer), true), m(k.treasury, true),
-    m(k.vrf), m(vrfNetwork(), true), m(vrfTreasury, true), m(vrfRequest(pack), true), m(k.token), m(k.system)] }) };
-}
-const ixReveal = (pack, owner) => new TransactionInstruction({ programId: keys().program, data: data("reveal"), keys: [m(pack, true), m(playerPda(owner), true), m(configPda(), true), m(keys().catalog), m(vrfRequest(pack))] });
+// Packs: buy_packs records a pending pack on the Player account (target = the purchase slot); reveal, sent in a later
+// slot, draws the cards from that slot's hash in the SlotHashes sysvar. No signer needed beyond the fee payer.
+const ixBuyPacks = (buyer, isBox) => { const k = keys(); return new TransactionInstruction({ programId: k.program, data: data("buy_packs", Buffer.from([isBox ? 1 : 0])), keys: [
+  m(buyer, true, true), m(configPda(), true), m(playerPda(buyer), true), m(k.mint, true), m(ataOf(buyer), true), m(k.treasury, true), m(k.token), m(k.system)] }); };
+const ixReveal = (owner) => { const k = keys(); return new TransactionInstruction({ programId: k.program, data: data("reveal"), keys: [m(playerPda(owner), true), m(configPda(), true), m(k.catalog), m(k.slotHashes)] }); };
 const ixClosePack = (owner, pack) => new TransactionInstruction({ programId: keys().program, data: data("close_pack"), keys: [m(owner, true, true), m(pack, true)] });
 const ixList = (seller, nonce, card, qty, priceRaw) => new TransactionInstruction({ programId: keys().program, data: data("list_cards", u64(nonce), u16(card), u16(qty), u64(priceRaw)), keys: [
   m(seller, true, true), m(configPda()), m(playerPda(seller), true), m(listingPda(seller, nonce), true), m(keys().system)] });
@@ -272,7 +282,6 @@ function ixBuyListing(buyer, l, qty) {
 }
 
 // ---------- flows ----------
-async function vrfTreasury() { const a = await account(vrfNetwork()); return new PublicKey(a.data.subarray(40, 72)); }
 const newNonce = () => Date.now() * 1000 + Math.floor(Math.random() * 1000);
 const USERNAME = /^[A-Za-z0-9_]{3,20}$/;
 
@@ -300,46 +309,88 @@ async function buyStarter(wallet) {
   after.cards.forEach((n, id) => { for (let i = 0; i < n - before.cards[id]; i++) ids.push(id); });
   return ids;
 }
-// Boosters / box: pay (one approval), then open() reveals and closes each pack.
-async function buyPacks(wallet, kind, qty = 1, onStep) {
-  await syncTreasury();
-  const buyer = pk(wallet.address), groups = [], packs = [];
-  const vt = await vrfTreasury(), n = kind === "box" ? 1 : qty, base = newNonce(), pre = await accountIxs(buyer);
-  for (let i = 0; i < n; i++) { const b = ixBuyPacks(buyer, base + i, kind === "box", vt); groups.push([cu(300000), ...(i ? [] : pre), b.ix]); packs.push(b.pack); }
-  await run(wallet, groups, (i, n) => onStep && onStep("pay", i, n));
-  return packs.map(String);
-}
-async function readPack(pack) { fresh(); const a = await account(pack); return a ? decodePack(pack, a.data) : null; }
-// Simulate the reveal to learn the cards (the VRF result is fixed once fulfilled), then send reveal + close_pack together.
-async function simulateReveal(owner, pack) {
-  const bh = await blockhash(), t = tx(owner, [cu(1400000), ixReveal(pack, owner)], bh);
-  const raw = t.serialize({ requireAllSignatures: false, verifySignatures: false });
-  const r = await rawRpc("simulateTransaction", [Buffer.from(raw).toString("base64"), { encoding: "base64", sigVerify: false, replaceRecentBlockhash: true, commitment: "confirmed", accounts: { encoding: "base64", addresses: [pack.toBase58()] } }]);
-  const v = r.value, logs = (v.logs || []).join(" ");
-  if (!v.err) { const acc = v.accounts && v.accounts[0]; return { ready: true, cards: acc ? (decodePack(pack, b64(acc.data[0])) || {}).cards : null }; }
-  if (/RandomnessNotReady|6017|0x1789/.test(logs + JSON.stringify(v.err))) return { ready: false };
-  const e = new Error("Reveal check failed"); e.logs = v.logs; throw e;
-}
-async function open(wallet, packAddrs, onStep) {
-  const owner = pk(wallet.address), groups = [], out = [];
-  for (const addr of packAddrs) {
-    const pack = pk(addr), p = await readPack(addr);
-    if (!p) continue;
-    if (p.revealed) { out.push({ pack: addr, cards: p.cards }); groups.push([ixClosePack(owner, pack)]); continue; }
-    onStep && onStep("vrf", 0, 0);
-    let s, t0 = Date.now();
-    while (!(s = await simulateReveal(owner, pack)).ready) {
-      if (Date.now() - t0 > 90000) throw new Error("The randomness oracle is slow right now. Your pack is paid for; open it from the Mint page in a minute.");
-      await sleep(3500);
-    }
-    out.push({ pack: addr, cards: s.cards });
-    groups.push([cu(1400000), ixReveal(pack, owner), ixClosePack(owner, pack)]);
+// ---------- packs ----------
+// One wallet approval covers each pack's purchase plus spare reveal transactions (made distinct by their compute
+// limit), so the pack opens right after the payment lands. The reveal must go out promptly: the program only lets
+// a pack open from its purchase slot's hash, and a reveal more than ~3 minutes late re-targets instead of opening.
+const PACKS_PER_APPROVAL = 5;
+async function txLogs(sig) {
+  for (let i = 0; i < 8; i++) {
+    const t = await rawRpc("getTransaction", [sig, { commitment: "confirmed", encoding: "json", maxSupportedTransactionVersion: 0 }]).catch(() => null);
+    if (t && t.meta) return t.meta.logMessages || [];
+    await sleep(700);
   }
-  onStep && onStep("open", 0, groups.length);
-  await run(wallet, groups, (i, n) => onStep && onStep("open", i, n));
-  // any pack whose simulated result we didn't get: read the inventory change is not possible per pack, so fall back to nothing
+  return null;
+}
+// Simulate a signed reveal: { ok } when it would land, { wait } while the pack's block hasn't finished, { gone } if nothing is pending.
+async function checkReveal(raw) {
+  const r = await rawRpc("simulateTransaction", [Buffer.from(raw).toString("base64"), { encoding: "base64", sigVerify: false, replaceRecentBlockhash: true, commitment: "confirmed" }]);
+  const v = r.value, logs = (v.logs || []).join("\n"), c = codeOf(v.err) || ((logs.match(/Error Number: (\d+)/) || [])[1] | 0) || null;
+  if (!v.err) return { ok: true };
+  if (c === 6017 || /RandomnessNotReady/.test(logs)) return { wait: true };
+  if (c === 6041 || /NoPendingPack/.test(logs)) return { gone: true };
+  const e = new Error(c ? "custom program error: 0x" + c.toString(16) : "Opening the pack failed: " + JSON.stringify(v.err)); e.logs = v.logs; throw e;
+}
+const diff = (before, after) => { const ids = []; after.cards.forEach((n, id) => { for (let i = 0; i < n - before.cards[id]; i++) ids.push(id); }); return ids; };
+async function revealPending(owner, spares, lastValid) {
+  fresh(); const before = await player(owner.toBase58());
+  if (!before || !before.pending) throw new Error(ERRORS[6041]);
+  for (const raw of spares) {
+    const t0 = Date.now(); let st;
+    while ((st = await checkReveal(raw)).wait) { if (Date.now() - t0 > 45000) break; await sleep(500); }
+    if (st.gone) { fresh(); return diff(before, await player(owner.toBase58())); }
+    if (!st.ok) continue;
+    let sig;
+    try { sig = await land(raw, lastValid); } catch (e) { if (codeOf(e) === 6017 || /0x1781/.test(e.message)) { await sleep(800); continue; } throw e; }
+    fresh();
+    const ev = parseEvents(await txLogs(sig)), rv = ev.find((x) => x.type === "revealed");
+    if (rv) return rv.cards;
+    if (ev.some((x) => x.type === "retargeted")) continue; // too late: the program moved the target to this slot; the next spare opens it
+    const after = await player(owner.toBase58());
+    if (after && !after.pending) return diff(before, after);
+  }
+  const e = new Error("Your pack is paid for but didn't open yet. Open it from the Mint page"); e.pending = true; throw e;
+}
+// steps: [{ buy: [ix...] | null, spares }]. Returns [{ cards }] per pack opened.
+async function runPacks(wallet, steps, onStep) {
+  const owner = pk(wallet.address), out = [], total = steps.length;
+  const step = (s) => onStep && onStep(s, out.length, total);
+  try {
+    if (steps[0].buy) await preflight(owner, steps[0].buy);
+    for (let s = 0; s < steps.length; s += PACKS_PER_APPROVAL) {
+      const part = steps.slice(s, s + PACKS_PER_APPROVAL), L = await latest(), txs = [];
+      for (const st of part) {
+        if (st.buy) txs.push(tx(owner, st.buy, L.blockhash));
+        for (let j = 0; j < st.spares; j++) txs.push(tx(owner, [cu(1400000 + j), ixReveal(owner)], L.blockhash));
+      }
+      step("sign");
+      const signed = await signAll(wallet, txs);
+      const h = await rawRpc("getBlockHeight", [{ commitment: "confirmed" }]).catch(() => 0);
+      if (h && h > L.lastValidBlockHeight) throw new Error("expired while waiting for the wallet: the approval took too long");
+      let k = 0;
+      for (const st of part) {
+        if (st.buy) { step("buy"); await land(signed[k++], L.lastValidBlockHeight); fresh(); }
+        step("reveal");
+        const cards = await revealPending(owner, signed.slice(k, k + st.spares), L.lastValidBlockHeight); k += st.spares;
+        out.push({ cards });
+        step("opened");
+      }
+    }
+  } catch (e) { e.opened = out; throw e; }
   return out;
 }
+// Boosters / box: one approval, then the pack opens on its own a second later. A pack left pending by an earlier
+// visit is opened first (the program allows one pending pack per player).
+async function buyPacks(wallet, kind, qty = 1, onStep) {
+  await syncTreasury(); fresh();
+  const me = pk(wallet.address), p0 = await player(wallet.address), pre = p0 ? [] : await accountIxs(me), steps = [];
+  if (p0 && p0.pending) steps.push({ buy: null, spares: 3 });
+  const n = kind === "box" ? 1 : qty;
+  for (let i = 0; i < n; i++) steps.push({ buy: [cu(300000), ...(i ? [] : pre), ixBuyPacks(me, kind === "box")], spares: 2 });
+  return runPacks(wallet, steps, onStep);
+}
+// Open the pack left pending (closed tab, failed reveal): one approval.
+async function open(wallet, onStep) { return runPacks(wallet, [{ buy: null, spares: 3 }], onStep); }
 
 // ---------- exchange ----------
 async function list(wallet, card, qty, priceEach) {
@@ -385,7 +436,7 @@ async function claimTimeout(wallet, matchId) {
     m(me, false, true), m(configPda()), m(g, true), m(A, true), m(playerPda(A), true), m(playerPda(B), true), m(vaultPda(g), true), m(k.mint), m(ataOf(A), true), m(ataOf(B), true), m(k.token)] })]]);
 }
 
-window.StonkChain = { D, fresh, rpcUrl, config, player, nameTaken, players, stonkBalance, solBalance, myPacks, listings, createPlayer, buyStarter, buyPacks, open, readPack, list, cancel, buyListing,
+window.StonkChain = { D, fresh, rpcUrl, config, player, nameTaken, players, stonkBalance, solBalance, listings, createPlayer, buyStarter, buyPacks, open, list, cancel, buyListing,
   createMatch, joinMatch, cancelMatch, claimTimeout, readMatch, openMatches, friendly, USERNAME,
-  _test: { ixCreatePlayer, ixBuyStarter, ixBuyPacks, ixReveal, ixClosePack, ixList, ixCancel, ixBuyListing, playerPda, namePda, packPda, listingPda, matchPda, vaultPda, ataOf, vrfNetwork, vrfRequest, configPda, decodeConfig, decodePlayer, decodePack, decodeListing, decodeMatch, enc58, tx } };
+  _test: { ixCreatePlayer, ixBuyStarter, ixBuyPacks, ixReveal, ixClosePack, ixList, ixCancel, ixBuyListing, playerPda, namePda, listingPda, matchPda, vaultPda, ataOf, configPda, decodeConfig, decodePlayer, decodePending, parseEvents, decodeListing, decodeMatch, enc58, tx } };
 window.dispatchEvent(new Event("stonkchain-ready"));
