@@ -27,8 +27,9 @@ header{position:sticky;top:0;z-index:20;background:#0b1213ee;backdrop-filter:blu
 nav{display:flex;gap:4px;flex:1}nav a{text-decoration:none;color:var(--mute);font-weight:600;padding:8px 14px;border-radius:999px}nav a:hover{color:var(--ink)}nav a.on{color:var(--ink);background:var(--panel2)}
 .hdr{display:flex;gap:8px;align-items:center}
 .wal{background:var(--panel2);border:1px solid var(--line);color:var(--ink);min-height:40px;font-size:14px}.wal b{color:var(--up)}
+.snd{width:40px;min-height:40px;padding:0;background:var(--panel2);border:1px solid var(--line);color:var(--ink)}.snd svg,.navsnd svg{width:18px;height:18px}.snd .x,.navsnd .x{display:none}.snd.off,.navsnd .off{color:var(--mute)}.snd.off .x,.navsnd .off .x{display:inline}.navsnd{display:none;gap:8px;padding:8px 6px 4px;flex-wrap:wrap}
 .menu-btn{display:none;background:var(--panel2);color:var(--ink);min-height:40px;padding:0 14px}
-@media(max-width:860px){nav{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--panel);border-bottom:1px solid var(--line);padding:10px}nav.open{display:flex}.menu-btn{display:inline-flex}.hd .sp{flex:1}.hdr .play{display:none}}
+@media(max-width:860px){nav{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--panel);border-bottom:1px solid var(--line);padding:10px}nav.open{display:flex}.menu-btn{display:inline-flex}.hd .sp{flex:1}.hdr .play,.hdr .snd{display:none}nav .navsnd{display:flex}}
 .demo{background:#1d3a36;color:#bdeedb;font-size:13px;text-align:center;padding:6px 12px}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 11px;border-radius:999px;background:#1d3a36;color:#9fe3c6}
 /* hero */
@@ -133,9 +134,9 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0 50px;colo
 </style></head><body>
 <header><div class="wrap hd">
  <a class="brand" href="#/"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 7l19 19" stroke="#f2555a" stroke-width="5" stroke-linecap="round"/><path d="M37 37l-3-15-12 12z" fill="#f2555a"/><path d="M7 33 26 14" stroke="#0b1213" stroke-width="10" stroke-linecap="round"/><path d="M7 33 26 14" stroke="#3dd68c" stroke-width="5" stroke-linecap="round"/><path d="M37 3 22 6l12 12z" fill="#3dd68c"/></svg><span>Stonk Wars</span></a>
- <nav id="nav"><a href="#/" data-r="home">Home</a><a href="#/cards" data-r="cards">Cards</a><a href="#/mint" data-r="mint">Mint</a><a href="#/exchange" data-r="exchange">Exchange</a><a href="#/collection" data-r="collection">My collection</a><a href="#/how" data-r="how">How to play</a></nav>
+ <nav id="nav"><a href="#/" data-r="home">Home</a><a href="#/cards" data-r="cards">Cards</a><a href="#/mint" data-r="mint">Mint</a><a href="#/exchange" data-r="exchange">Exchange</a><a href="#/collection" data-r="collection">My collection</a><a href="#/how" data-r="how">How to play</a><div class="navsnd"><button class="btn sm alt" data-a="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/><path class="x" d="M3 3l18 18" stroke="currentColor" stroke-width="2.4"/></svg> Music</button><button class="btn sm alt" data-a="sfx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M3 3l18 18" stroke="currentColor" stroke-width="2.4"/></svg> Sound effects</button></div></nav>
  <span class="sp"></span>
- <div class="hdr"><a class="btn sm play" href="__GAME_URL__">Play</a><button class="btn sm wal" id="wal" data-a="wallet">Connect wallet</button><button class="menu-btn" data-a="menu" aria-label="Menu">☰</button></div>
+ <div class="hdr"><button class="snd" data-a="music" aria-label="Music" title="Music on/off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/><path class="x" d="M3 3l18 18" stroke="currentColor" stroke-width="2.4"/></svg></button><button class="snd" data-a="sfx" aria-label="Sound effects" title="Sound effects on/off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M3 3l18 18" stroke="currentColor" stroke-width="2.4"/></svg></button><a class="btn sm play" href="__GAME_URL__">Play</a><button class="btn sm wal" id="wal" data-a="wallet">Connect wallet</button><button class="menu-btn" data-a="menu" aria-label="Menu">☰</button></div>
 </div><div class="demo">Exchange preview: listings, prices and the wallet are simulated. No blockchain, no real money.</div></header>
 <main id="app"></main>
 <footer><div class="wrap"><div><b style="color:var(--ink)">Stonk Wars</b> on StonkFun · a 1v1 market card battler.<br>Parody game. Real ticker symbols are used for fun; card art is original and no company logos are used. Not financial advice.</div><div><a href="__GAME_URL__">Play</a> · <a href="#/cards">Cards</a> · <a href="#/mint">Mint</a> · <a href="#/exchange">Exchange</a> · <a href="#/how">How to play</a></div></div></footer>
@@ -166,7 +167,7 @@ function rng(seed){let a=hash(seed);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(
 function addr(seed){const r=rng(seed);let s='0x';for(let i=0;i<40;i++)s+='0123456789abcdef'[Math.floor(r()*16)];return s}
 const short=a=>a.slice(0,6)+'…'+a.slice(-4);
 const ago=h=>h<1?Math.max(1,Math.round(h*60))+'m ago':h<24?Math.round(h)+'h ago':Math.round(h/24)+'d ago';
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+function toast(m){if(/^(Not enough|Connect a wallet|That listing)/.test(m))sfx('err');const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
 const kwText=t=>esc(t).replace(/\b(Pump \d+|Dump \d+|Liquidated|Relist|Short Sells?|Flash|Pegged|Diamond Hands|Halving|Decay \d|Bankroll|Capital)\b/g,'<i>$1</i>');
 
 function art(c,e){const hue=e==='A'?(c.hue+150)%360:c.hue;return artSVG(c.art,hue,c.id+(e==='A'?'alt':''),c.extra?ART[c.extra]:'')}
@@ -220,6 +221,49 @@ function rollBooster(){const out=[];for(let i=0;i<BOOSTER.C;i++)out.push(pickR('
 function rollStarter(){let t,tries=0;const tk=r=>TK.filter(d=>d.r===r).sort(()=>Math.random()-.5);
  do{t=Object.entries(STARTER.tickers).flatMap(([r,n])=>tk(r).slice(0,n));tries++}while(t.reduce((s,d)=>s+d.p,0)>100&&tries<500);
  const wh=new Set(),act=c=>c.kind!=='ticker'&&!(c.kind==='whale'&&wh.has(c.id)),out=t.map(d=>({c:BY[d.id],e:'G'}));for(const[r,n]of Object.entries(STARTER.actions))for(let i=0;i<n;i++){const c=pickR(r,act);if(c.kind==='whale')wh.add(c.id);out.push({c,e:'G'})}return out}
+
+// ---------- audio: generated with Web Audio, no files. Settings are shared with the game. ----------
+const AK={m:'stonkwars.audio.music',s:'stonkwars.audio.sfx'};
+const lsg=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const AU={ctx:null,music:lsg(AK.m,'0')==='1',sfx:lsg(AK.s,'1')==='1',timer:null,next:0,step:0};
+const mtof=m=>440*2**((m-69)/12);
+function actx(){if(!AU.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const c=AU.ctx=new C();AU.master=c.createGain();AU.master.gain.value=.8;AU.master.connect(c.destination);AU.mg=c.createGain();AU.mg.gain.value=0;AU.mg.connect(AU.master);
+  const b=c.createBuffer(1,c.sampleRate*.5,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;AU.nb=b}
+ if(AU.ctx.state==='suspended')AU.ctx.resume();return AU.ctx}
+function tone(t,f,d,o={}){const c=AU.ctx,os=c.createOscillator(),g=c.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol||.1,t+(o.att||.005));g.gain.exponentialRampToValueAtTime(.0001,t+d);let n=os;if(o.lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;os.connect(fl);n=fl}
+ n.connect(g);g.connect(o.dest||AU.master);os.start(t);os.stop(t+d+.05)}
+function hiss(t,d,vol,hp,dest){const c=AU.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.nb;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(dest||AU.master);s.start(t);s.stop(t+d+.02)}
+const SFX={
+ click:t=>tone(t,880,.05,{type:'triangle',vol:.05}),
+ tick:t=>tone(t,1250,.03,{type:'square',vol:.025,lp:3000}),
+ open:t=>tone(t,520,.09,{vol:.06,to:800}),
+ coin:t=>{tone(t,1320,.08,{type:'square',vol:.045,lp:4000});tone(t+.07,1760,.22,{type:'square',vol:.045,lp:4000})},
+ buy:t=>{tone(t,660,.12,{type:'square',vol:.06,lp:3000});tone(t+.09,990,.3,{type:'square',vol:.06,lp:3000});hiss(t+.02,.08,.04,7000)},
+ mint:t=>{[0,4,7,12,16].forEach((s,i)=>tone(t+i*.07,mtof(72+s),.32,{type:'triangle',vol:.08}));hiss(t+.35,.45,.035,8000)},
+ reveal:t=>tone(t,mtof(84),.14,{vol:.05}),
+ rare:t=>[0,7,12,19,24].forEach((s,i)=>tone(t+i*.06,mtof(79+s),.6,{type:'triangle',vol:.07})),
+ err:t=>tone(t,190,.2,{type:'sawtooth',vol:.05,lp:900,to:120})};
+function sfx(n,delay=0){if(!AU.sfx||!SFX[n])return;const c=actx();if(c)SFX[n](c.currentTime+.01+delay)}
+// music: a slow trading-floor groove, Am7 / Fmaj7 / Cmaj7 / G7, scheduled a quarter second ahead
+const PROG=[[57,60,64,67],[53,57,60,64],[48,52,55,59],[55,59,62,65]],E8=60/84/2;
+function groove(){const c=AU.ctx;while(AU.next<c.currentTime+.25){const t=AU.next,s=AU.step,ch=PROG[Math.floor(s/8)%4],b=s%8,M={dest:AU.mg};
+ if(b===0)ch.forEach(m=>tone(t,mtof(m),E8*8,{...M,type:'sawtooth',vol:.022,att:.5,lp:900}));
+ if(b===0||b===4)tone(t,110,.28,{...M,vol:.22,to:42});
+ if(b===0||b===5)tone(t,mtof(ch[0]-12),E8*2.5,{...M,vol:.14});
+ if(b===2||b===6)hiss(t,.13,.028,1800,AU.mg);
+ if(b%2)hiss(t,.04,.02,8000,AU.mg);
+ if(Math.random()<.32)tone(t,mtof(ch[Math.floor(Math.random()*4)]+12+(Math.random()<.3?12:0)),E8*1.6,{...M,type:'triangle',vol:.03});
+ AU.next+=E8;AU.step++}}
+function musicOn(){const c=actx();if(!c)return;if(!AU.timer){AU.next=c.currentTime+.1;AU.step=0;AU.timer=setInterval(groove,40)}AU.mg.gain.cancelScheduledValues(c.currentTime);AU.mg.gain.setTargetAtTime(1,c.currentTime,.6)}
+function musicOff(){if(!AU.ctx)return;AU.mg.gain.cancelScheduledValues(AU.ctx.currentTime);AU.mg.gain.setTargetAtTime(0,AU.ctx.currentTime,.15);clearInterval(AU.timer);AU.timer=null}
+function sndUI(){document.querySelectorAll('[data-a=music]').forEach(b=>{b.setAttribute('aria-pressed',AU.music);b.classList.toggle('off',!AU.music)});document.querySelectorAll('[data-a=sfx]').forEach(b=>{b.setAttribute('aria-pressed',AU.sfx);b.classList.toggle('off',!AU.sfx)})}
+// browsers only allow sound after a tap or click, so a saved "music on" starts at the first interaction
+addEventListener('pointerdown',()=>{if(AU.music&&!AU.timer)musicOn()},{once:true});
+addEventListener('keydown',()=>{if(AU.music&&!AU.timer)musicOn()},{once:true});
+document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()});
+addEventListener('storage',e=>{if(e.key===AK.m){AU.music=e.newValue==='1';AU.music?(AU.ctx&&musicOn()):musicOff();sndUI()}if(e.key===AK.s){AU.sfx=e.newValue==='1';sndUI()}});
+const SND={xf:'tick',music:0,sfx:0,demo:'coin',confirmbuy:'buy',confirmmint:'mint',cf:'tick',xt:'tick',mq:'tick',more:'tick',wallet:'open',buy:'open',offer:'open',list:'open',mint:'open',close:'click'};
 
 // ---------- pages ----------
 const state={cards:{kind:'all',r:'all',q:''},ex:{tab:'browse',kinds:new Set(),rs:new Set(),eds:new Set(['G','F','A']),min:'',max:'',sort:'trend',q:''}};
@@ -360,7 +404,7 @@ const A={
   const cnt=r=>got.filter(g=>g.c.r===r).length,sp=got.filter(g=>g.e!=='G').length;
   modal(`<h2>Minted: ${q>1?q+' × ':''}${P.n}</h2><p>${got.length} cards added to your collection. ${fmt(cost*MINT_BURN)} STONK burned.${got.length>8?` Best pulls below: ${cnt('L')} Legendary, ${cnt('E')} Epic, ${cnt('R')} Rare, ${sp} Foil or Alt-Art.`:''}</p>
   <div class="reveal">${show.map((g,i)=>nft(g.c,g.e,{static:1,stats:false}).replace('class="nft','style="animation-delay:'+(i*.12)+'s" class="nft')).join('')}</div>
-  <div class="btns"><button class="btn alt" data-a="close">Mint more</button><a class="btn" href="#/collection" data-a="close">View collection</a></div>`);$('.dlg').classList.add('wide');render()},
+  <div class="btns"><button class="btn alt" data-a="close">Mint more</button><a class="btn" href="#/collection" data-a="close">View collection</a></div>`);$('.dlg').classList.add('wide');show.forEach((g,i)=>sfx('reveal',.35+i*.12));if(got.some(g=>g.c.r==='L'||g.c.r==='E'))sfx('rare',.4+show.length*.12);render()},
  menu:()=>$('#nav').classList.toggle('open'),
  wallet:walletModal,close:()=>modal(''),
  demo:()=>{U.w=addr('demo'+Date.now());U.bal=500;const r=rng(U.w),C=CARDS.filter(c=>c.r==='C');U.own=[];for(let i=0;i<3;i++){const c=C[Math.floor(r()*C.length)],key=c.id+':G';U.own.push({key,serial:1+Math.floor(r()*mk(key).sup),list:null})}save();modal('');toast('Demo wallet connected: 500 STONK');render()},
@@ -378,6 +422,9 @@ const A={
  xreset:()=>{Object.assign(state.ex,{kinds:new Set(),rs:new Set(),eds:new Set(['G','F','A']),min:'',max:'',q:''});render()},
  more:()=>{state.more=(state.more||60)+60;render()}};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.classList.contains('ov')&&e.target!==el)return;const a=el.dataset.a;
+ if(a==='music'){AU.music=!AU.music;lss(AK.m,AU.music?'1':'0');AU.music?musicOn():musicOff();sndUI();return}
+ if(a==='sfx'){AU.sfx=!AU.sfx;lss(AK.s,AU.sfx?'1':'0');sndUI();if(AU.sfx)sfx('tick');return}
+ if(a!=='close'||e.target===el)sfx(SND[a]??'click');
  if(a==='xf'){const s=state.ex[el.dataset.set];el.checked?s.add(el.dataset.v):s.delete(el.dataset.v);state.more=0;render();return}
  if(A[a]){if(el.tagName!=='A')e.preventDefault();A[a](el.dataset)}});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const p=r1(+f.p.value),key=f.dataset.key;if(!(p>0))return;
@@ -404,6 +451,6 @@ function render(focus){const parts=(location.hash.replace(/^#\/?/,'')||'').split
  if(focus){const f=document.querySelector(`[data-in="${focus}"]`);if(f){f.focus();const v=f.value;f.value='';f.value=v}}
  if(location.hash!==last){if(!focus)window.scrollTo(0,0);last=location.hash;$('#nav').classList.remove('open')}}
 addEventListener('hashchange',()=>{state.more=0;render()});
-render();
+render();sndUI();
 }
 </script></body></html>
