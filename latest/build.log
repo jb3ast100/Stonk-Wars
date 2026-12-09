@@ -4,7 +4,7 @@ Program ID mismatch detected for program 'stonk_wars':
 
 Please run 'anchor keys sync' to update the program ID in your source code or use the '--ignore-keys' flag to skip this check.
 warning: This `cargo-build-sbf` was installed with the Solana CLI. Install the latest version with `cargo install cargo-build-sbf`, then either delete or rename `/home/runner/.local/share/solana/install/active_release/bin/cargo-build-sbf`, or place `/home/runner/.cargo/bin` before `/home/runner/.local/share/solana/install/active_release/bin` in your PATH.
-[2026-12-09T20:26:24.868125159Z WARN  cargo_build_sbf] Package 'stonk_wars' has two crate types defined: cdylib and lib. This setting precludes link-time optimizations (LTO). Use cdylib for programs to be deployed and rlib for packages to be imported by other programs as libraries.
+[2026-12-09T20:37:31.189659708Z WARN  cargo_build_sbf] Package 'stonk_wars' has two crate types defined: cdylib and lib. This setting precludes link-time optimizations (LTO). Use cdylib for programs to be deployed and rlib for packages to be imported by other programs as libraries.
 [1m[92m   Compiling[0m stonk_wars v0.1.0 (/home/runner/work/Stonk-Wars/Stonk-Wars/contracts/programs/stonk_wars)
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `custom-heap`[0m
   [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:24:1
@@ -281,57 +281,9 @@ warning: This `cargo-build-sbf` was installed with the Solana CLI. Install the l
    [1m[94m= [0m[1mnote[0m: this warning originates in the attribute macro `program` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m: `stonk_wars` (lib) generated 21 warnings
-[1m[92m    Finished[0m `release` profile [optimized] target(s) in 6.69s
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 4.47s
 warning: This `cargo-build-sbf` was installed with the Solana CLI. Install the latest version with `cargo install cargo-build-sbf`, then either delete or rename `/home/runner/.local/share/solana/install/active_release/bin/cargo-build-sbf`, or place `/home/runner/.cargo/bin` before `/home/runner/.local/share/solana/install/active_release/bin` in your PATH.
-[1m[92m   Compiling[0m bs58 v0.5.1
-[1m[92m   Compiling[0m anchor-syn v1.2.2
-[1m[92m   Compiling[0m solana-sdk-macro v3.0.1
-[1m[92m   Compiling[0m solana-clock v4.0.0
-[1m[92m   Compiling[0m solana-epoch-schedule v3.3.0
-[1m[92m   Compiling[0m solana-epoch-rewards v3.2.0
-[1m[92m   Compiling[0m solana-clock v3.2.1
-[1m[92m   Compiling[0m solana-last-restart-slot v3.2.0
-[1m[92m   Compiling[0m solana-rent v4.4.0
-[1m[92m   Compiling[0m solana-stake-history v1.1.0
-[1m[92m   Compiling[0m agave-feature-set v4.3.2
-[1m[92m   Compiling[0m solana-rent v3.1.0
-[1m[92m   Compiling[0m solana-sysvar v4.2.0
-[1m[92m   Compiling[0m solana-sysvar v3.1.1
-[1m[92m   Compiling[0m solana-account v4.7.0
-[1m[92m   Compiling[0m solana-stake-interface v2.0.2
-[1m[92m   Compiling[0m solana-transaction-context v4.3.2
-[1m[92m   Compiling[0m solana-svm-callback v4.3.2
-[1m[92m   Compiling[0m solana-program-runtime v4.3.2
-[1m[92m   Compiling[0m solana-builtins-default-costs v4.3.2
-[1m[92m   Compiling[0m solana-nonce-account v4.3.0
-[1m[92m   Compiling[0m solana-invoke v0.5.1
-[1m[92m   Compiling[0m solana-vote-interface v6.1.0
-[1m[92m   Compiling[0m agave-reserved-account-keys v4.3.2
-[1m[92m   Compiling[0m solana-feature-gate-interface v4.0.0
-[1m[92m   Compiling[0m solana-address-lookup-table-interface v3.2.0
-[1m[92m   Compiling[0m solana-syscalls v4.3.2
-[1m[92m   Compiling[0m solana-compute-budget v4.3.2
-[1m[92m   Compiling[0m solana-compute-budget-instruction v4.3.2
-[1m[92m   Compiling[0m solana-vote-program v4.3.2
-[1m[92m   Compiling[0m solana-bpf-loader-program v4.3.2
-[1m[92m   Compiling[0m solana-system-program v4.3.2
-[1m[92m   Compiling[0m solana-zk-elgamal-proof-program v4.3.2
-[1m[92m   Compiling[0m solana-compute-budget-program v4.3.2
-[1m[92m   Compiling[0m solana-zk-token-proof-program v4.3.2
-[1m[92m   Compiling[0m anchor-attribute-error v1.2.2
-[1m[92m   Compiling[0m anchor-derive-serde v1.2.2
-[1m[92m   Compiling[0m anchor-attribute-account v1.2.2
-[1m[92m   Compiling[0m anchor-lang-error v1.2.2
-[1m[92m   Compiling[0m anchor-attribute-program v1.2.2
-[1m[92m   Compiling[0m anchor-attribute-constant v1.2.2
-[1m[92m   Compiling[0m anchor-derive-accounts v1.2.2
-[1m[92m   Compiling[0m anchor-attribute-event v1.2.2
-[1m[92m   Compiling[0m solana-builtins v4.3.2
-[1m[92m   Compiling[0m solana-runtime-transaction v4.3.2
-[1m[92m   Compiling[0m litesvm v0.18.3
-[1m[92m   Compiling[0m anchor-lang v1.2.2
-[1m[92m   Compiling[0m anchor-spl v1.2.2
 [1m[92m   Compiling[0m stonk_wars v0.1.0 (/home/runner/work/Stonk-Wars/Stonk-Wars/contracts/programs/stonk_wars)
-[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 14.19s
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 3.04s
 [1m[92m     Running[0m unittests src/lib.rs (/home/runner/work/Stonk-Wars/Stonk-Wars/contracts/target/debug/deps/stonk_wars-93b50f60b6b511f4)
 [1m[92m     Running[0m tests/integration.rs (/home/runner/work/Stonk-Wars/Stonk-Wars/contracts/target/debug/deps/integration-67ce7f82c433a6d8)
