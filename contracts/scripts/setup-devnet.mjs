@@ -9,7 +9,7 @@
 //   KEYPAIR=path/to/admin.json node scripts/setup-devnet.mjs
 import fs from "node:fs";
 import path from "node:path";
-import { Keypair, PublicKey, SystemProgram } from "@solana/web3.js";
+import { Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import {
   TOKEN_PROGRAM_ID,
   createMint,
@@ -123,6 +123,16 @@ if (!(await connection.getAccountInfo(A.prizes))) {
     .accountsPartial({ admin, config: A.config, stonkMint: mint, prizes: A.prizes, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId })
     .rpc();
   console.log("created prize pool", A.prizes.toBase58());
+}
+
+// 6. a separate game-server settle key pays its own settle fees (and the winner's small rent top-up)
+if (!settleAuthority.equals(admin)) {
+  const bal = await connection.getBalance(settleAuthority, "confirmed");
+  if (bal < 0.2 * LAMPORTS_PER_SOL) {
+    const t = new Transaction().add(SystemProgram.transfer({ fromPubkey: admin, toPubkey: settleAuthority, lamports: 0.5 * LAMPORTS_PER_SOL }));
+    await sendAndConfirmTransaction(connection, t, [wallet]);
+    console.log("sent 0.5 SOL to the settle authority", settleAuthority.toBase58());
+  }
 }
 
 let cfg = await program.account.config.fetch(A.config);
