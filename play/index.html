@@ -742,7 +742,7 @@ function mpQuit(){if(g.over){g=null;view='mp';MP.res=null;mpRefresh();return ren
 // the server's view of the match becomes the game state this page renders
 function mpApply(s){const old=g&&g.mp?g:null,tkd=id=>TK.find(d=>d.id===id);
  const P=s.P.map(p=>({...p,tk:p.tk.map(t=>({...t,d:tkd(t.id)})),wh:p.wh.map(w=>({...w,d:CD[w.id]})),hand:Array.isArray(p.hand)?p.hand:Array(p.hand).fill(null),deck:Array(p.deck).fill(null),disc:Array(p.disc).fill(null),or:Array.isArray(p.or)?p.or:Array(p.or).fill(null)}));
- g={...s,P,fx:s.fx||[],mp:1,net:(a,x)=>{mpSend({t:'act',a,...x})},rollR:()=>mpSend({t:'act',a:'roll'}),endR:()=>mpSend({t:'act',a:'end'}),deadline:s.deadlineIn?Date.now()+s.deadlineIn:0,dlen:s.dlen||60,sel:null};
+ g={...s,P,fx:s.fx||[],mp:1,net:(a,x)=>{mpSend({t:'act',a,...x})},rollR:()=>mpSend({t:'act',a:'roll'}),qR:re=>{mpSend({t:'act',a:'quant',re:!!re});g.stage='roll';render()},endR:()=>mpSend({t:'act',a:'end'}),deadline:s.deadlineIn?Date.now()+s.deadlineIn:0,dlen:s.dlen||60,sel:null};
  if(old){g.help=old.help;g.overSnd=old.overSnd;if(g.over&&old.over&&old.over.hide)g.over.hide=1;if(old.sel&&g.stage==='turn'&&old.P[0].hand.join()===g.P[0].hand.join()&&!(old.sel.short&&g.P[0].ss))g.sel=old.sel}
  if(s.oppOffline&&!g.over)g.log=[{m:`${escH(s.oppName)} disconnected. They forfeit if they're not back within 90 seconds.`,c:'mkt'},...g.log];
  view='game';render()}

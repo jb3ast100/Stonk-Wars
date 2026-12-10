@@ -240,4 +240,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     try { who = defaultChain.serverKey().publicKey.toBase58(); } catch {}
     console.log(`stonk wars multiplayer server on ${host}:${port}/mp, settle key ${who}`);
   });
+  // The site folder auto-pulls from GitHub. When the server's own code changes, exit while no match is
+  // being paired or played, and systemd starts the new version. (The game rules file is re-read per match.)
+  const files = ["index.js", "match.js", "engine.js", "chain.js", "package.json"].map((f) => path.join(here, f));
+  const stamp = () => files.map((f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } }).join();
+  const boot = stamp();
+  setInterval(() => {
+    if (stamp() !== boot && s._state.games.size === 0 && s._state.pairs.size === 0) { console.log("code updated, restarting"); process.exit(0); }
+  }, 30000);
 }

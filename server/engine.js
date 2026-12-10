@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const GAME_FILE = process.env.GAME_FILE || path.resolve(here, "../play/index.html");
 
-const EXPORT = `window.__eng={get g(){return g},set g(v){g=v},S,PH,TK,CD,cost,targets,playCard,shortSell,beginTurn,endTurn,endRound,applyRoll,setPhase,checkWin,log,value,rnd,shuffle,expand,draw,ssDmg,capOf,quota,dcount,maxCopies,TYPES,DECKSIZE,live};`;
+const EXPORT = `window.__eng={get g(){return g},set g(v){g=v},S,PH,TK,CD,cost,targets,playCard,shortSell,beginTurn,endTurn,endRound,applyRoll,setPhase,checkWin,log,value,rnd,shuffle,expand,draw,ssDmg,capOf,quota,dcount,maxCopies,TYPES,DECKSIZE,live,rollNet:typeof rollNet==='function'?rollNet:null};`;
 
 let compiled = null, compiledAt = 0;
 function script() {

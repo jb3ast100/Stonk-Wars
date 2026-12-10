@@ -73,7 +73,8 @@ export class GameMatch {
       if (!this.ready.every(Boolean)) await this.wait(PRE_SECS);
       if (g.over) break;
       g.stage = "roll"; this.broadcast(); await sleep(900);
-      this.roll();
+      await this.roll();
+      if (g.over) break;
       this.broadcast(); await sleep(1200);
       for (const i of [g.first, 1 - g.first]) {
         if (g.over) break;
@@ -96,10 +97,28 @@ export class GameMatch {
     this.finish();
   }
 
-  roll() {
+  face() {
     const E = this.E, g = this.g, rnd = E.rnd, PH = E.PH;
     let f = rnd(PH[g.ph].d);
     if (f === "POP") { g.face = "POP"; E.log("POP! The Euphoria bubble bursts.", "mkt"); E.setPhase(3, "The pop"); f = rnd(PH[g.ph].d.filter((x) => x !== "POP")); }
+    g.face = f;
+    return f;
+  }
+
+  async roll() {
+    const E = this.E, g = this.g, PH = E.PH;
+    let f = this.face();
+    // Quant Wizard: its owner may reject the roll once and reroll (the new roll stands)
+    for (const i of [g.first, 1 - g.first]) {
+      const p = g.P[i];
+      if (g.over || !p.wh.some((w) => w.d.id === "quant")) continue;
+      g.stage = "quant"; this.quantSeat = i; this.quantRe = false;
+      g.qn = E.rollNet ? E.rollNet(p, f) : 0;
+      this.broadcast();
+      await this.wait(this.offline[i] ? 1 : 15);
+      this.quantSeat = null; g.stage = "roll";
+      if (this.quantRe) { E.log(`${p.name === "You" ? "Your" : "Rival's"} Quant Wizard rejects ${f > 0 ? "+" + f : f} and rerolls.`, i === 0 ? "you" : "bot"); this.broadcast(); await sleep(700); f = this.face(); }
+    }
     g.face = f;
     E.log(`Market Roll: ${f > 0 ? "+" + f : f} in ${PH[g.ph].n}.`, "mkt");
     E.applyRoll(f);
@@ -127,6 +146,10 @@ export class GameMatch {
         if (!pre) return null;
         this.ready[seat] = true;
         if (this.ready.every(Boolean)) this.wake("ready"); else this.broadcast();
+        return null;
+      case "quant":
+        if (g.stage !== "quant" || this.quantSeat !== seat) return null;
+        this.quantRe = !!m.re; this.wake("quant");
         return null;
       case "end":
         if (!myTurn) return "It's not your turn.";
@@ -209,9 +232,10 @@ export class GameMatch {
     let stage = g.stage;
     if (stage === "turn") stage = g.cur === seat ? "turn" : "ai";
     else if (stage === "pre" && this.ready[seat]) stage = "roll";
+    else if (stage === "quant" && this.quantSeat !== seat) stage = "roll";
     const over = g.over ? { ...g.over, w: flip(g.over.w), a: sw ? g.over.b : g.over.a, b: sw ? g.over.a : g.over.b } : null;
     return {
-      id: String(this.id), round: g.round, maxR: g.maxR, ph: g.ph, frozen: g.frozen, face: g.face, uid: g.uid,
+      id: String(this.id), qn: g.qn || 0, round: g.round, maxR: g.maxR, ph: g.ph, frozen: g.frozen, face: g.face, uid: g.uid,
       first: flip(g.first), cur: flip(g.cur), stage, over,
       sc: g.sc.map((x) => (sw ? { r: x.r, a: x.b, b: x.a } : x)),
       log: g.log.slice(0, 60).map((l) => logFor(l, seat)),
