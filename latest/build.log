@@ -4,7 +4,7 @@ Program ID mismatch detected for program 'stonk_wars':
 
 Please run 'anchor keys sync' to update the program ID in your source code or use the '--ignore-keys' flag to skip this check.
 warning: This `cargo-build-sbf` was installed with the Solana CLI. Install the latest version with `cargo install cargo-build-sbf`, then either delete or rename `/home/runner/.local/share/solana/install/active_release/bin/cargo-build-sbf`, or place `/home/runner/.cargo/bin` before `/home/runner/.local/share/solana/install/active_release/bin` in your PATH.
-[2026-12-10T23:08:54.543637458Z WARN  cargo_build_sbf] Package 'stonk_wars' has two crate types defined: cdylib and lib. This setting precludes link-time optimizations (LTO). Use cdylib for programs to be deployed and rlib for packages to be imported by other programs as libraries.
+[2026-12-10T23:21:01.636197871Z WARN  cargo_build_sbf] Package 'stonk_wars' has two crate types defined: cdylib and lib. This setting precludes link-time optimizations (LTO). Use cdylib for programs to be deployed and rlib for packages to be imported by other programs as libraries.
 [1m[92m   Compiling[0m stonk_wars v0.1.0 (/home/runner/work/Stonk-Wars/Stonk-Wars/contracts/programs/stonk_wars)
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `custom-heap`[0m
   [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:26:1
@@ -307,9 +307,9 @@ warning: This `cargo-build-sbf` was installed with the Solana CLI. Install the l
    [1m[94m= [0m[1mnote[0m: this warning originates in the attribute macro `program` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m: `stonk_wars` (lib) generated 23 warnings
-[1m[92m    Finished[0m `release` profile [optimized] target(s) in 6.47s
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 7.14s
 warning: This `cargo-build-sbf` was installed with the Solana CLI. Install the latest version with `cargo install cargo-build-sbf`, then either delete or rename `/home/runner/.local/share/solana/install/active_release/bin/cargo-build-sbf`, or place `/home/runner/.cargo/bin` before `/home/runner/.local/share/solana/install/active_release/bin` in your PATH.
 [1m[92m   Compiling[0m stonk_wars v0.1.0 (/home/runner/work/Stonk-Wars/Stonk-Wars/contracts/programs/stonk_wars)
-[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 4.82s
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 4.34s
 [1m[92m     Running[0m unittests src/lib.rs (/home/runner/work/Stonk-Wars/Stonk-Wars/contracts/target/debug/deps/stonk_wars-93b50f60b6b511f4)
 [1m[92m     Running[0m tests/integration.rs (/home/runner/work/Stonk-Wars/Stonk-Wars/contracts/target/debug/deps/integration-67ce7f82c433a6d8)
