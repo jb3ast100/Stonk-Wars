@@ -1,1 +1,1 @@
-e5fc5d3d7e1f6f3a97b9ed9cadd3a6105ed2426d3e0ac8f3a5a5bac1b748847b  target/deploy/stonk_wars.so
+b6acc7907f6ea1e1e6d7dfbf959eef3c6fd62a307ed2b193c1623d6b9164a6bf  target/deploy/stonk_wars.so

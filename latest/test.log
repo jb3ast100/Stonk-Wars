@@ -1,8 +1,8 @@
 [1m[92m   Compiling[0m stonk_wars v0.1.0 (/home/runner/work/Stonk-Wars/Stonk-Wars/contracts/programs/stonk_wars)
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `custom-heap`[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:24:1
+  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:26:1
    [1m[94m|[0m
-[1m[94m24[0m [1m[94m|[0m #[program]
+[1m[94m26[0m [1m[94m|[0m #[program]
    [1m[94m|[0m [1m[33m^^^^^^^^^^[0m
    [1m[94m|[0m
    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -13,9 +13,9 @@
    [1m[94m= [0m[1mnote[0m: this warning originates in the macro `$crate::custom_heap_default` which comes from the expansion of the attribute macro `program` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `solana`[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:24:1
+  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:26:1
    [1m[94m|[0m
-[1m[94m24[0m [1m[94m|[0m #[program]
+[1m[94m26[0m [1m[94m|[0m #[program]
    [1m[94m|[0m [1m[33m^^^^^^^^^^[0m
    [1m[94m|[0m
    [1m[94m= [0m[1mnote[0m: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 14 more
@@ -25,9 +25,9 @@
    [1m[94m= [0m[1mnote[0m: this warning originates in the macro `$crate::custom_heap_default` which comes from the expansion of the attribute macro `program` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `custom-panic`[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:24:1
+  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:26:1
    [1m[94m|[0m
-[1m[94m24[0m [1m[94m|[0m #[program]
+[1m[94m26[0m [1m[94m|[0m #[program]
    [1m[94m|[0m [1m[33m^^^^^^^^^^[0m
    [1m[94m|[0m
    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -37,9 +37,9 @@
    [1m[94m= [0m[1mnote[0m: this warning originates in the macro `$crate::custom_panic_default` which comes from the expansion of the attribute macro `program` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `solana`[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:24:1
+  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:26:1
    [1m[94m|[0m
-[1m[94m24[0m [1m[94m|[0m #[program]
+[1m[94m26[0m [1m[94m|[0m #[program]
    [1m[94m|[0m [1m[33m^^^^^^^^^^[0m
    [1m[94m|[0m
    [1m[94m= [0m[1mnote[0m: expected values for `target_os` are: `aix`, `amdhsa`, `android`, `cuda`, `cygwin`, `dragonfly`, `emscripten`, `espidf`, `freebsd`, `fuchsia`, `haiku`, `helenos`, `hermit`, `horizon`, `hurd`, `illumos`, `ios`, `l4re`, `linux`, `lynxos178`, `macos`, `managarm`, `motor`, `netbsd`, `none`, `nto`, `nuttx`, `openbsd`, `psp`, `psx`, `qurt`, `redox`, `rtems`, `solaris`, and `solid_asp3` and 14 more
@@ -88,6 +88,18 @@
    [1m[94m--> [0mprograms/stonk_wars/src/instructions/admin.rs:119:10
     [1m[94m|[0m
 [1m[94m119[0m [1m[94m|[0m #[derive(Accounts)]
+    [1m[94m|[0m          [1m[33m^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
+    [1m[94m= [0m[1mnote[0m: using a cfg inside a derive macro will use the cfgs from the destination crate and not the ones from the defining crate
+    [1m[94m= [0m[1mhelp[0m: try referring to `Accounts` crate for guidance on how handle this unexpected cfg
+    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+[1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
+   [1m[94m--> [0mprograms/stonk_wars/src/instructions/admin.rs:164:10
+    [1m[94m|[0m
+[1m[94m164[0m [1m[94m|[0m #[derive(Accounts)]
     [1m[94m|[0m          [1m[33m^^^^^^^^[0m
     [1m[94m|[0m
     [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -169,9 +181,9 @@
     [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:196:10
+   [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:303:10
     [1m[94m|[0m
-[1m[94m196[0m [1m[94m|[0m #[derive(Accounts)]
+[1m[94m303[0m [1m[94m|[0m #[derive(Accounts)]
     [1m[94m|[0m          [1m[33m^^^^^^^^[0m
     [1m[94m|[0m
     [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -181,9 +193,21 @@
     [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-   [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:316:10
+   [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:366:10
     [1m[94m|[0m
-[1m[94m316[0m [1m[94m|[0m #[derive(Accounts)]
+[1m[94m366[0m [1m[94m|[0m #[derive(Accounts)]
+    [1m[94m|[0m          [1m[33m^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
+    [1m[94m= [0m[1mnote[0m: using a cfg inside a derive macro will use the cfgs from the destination crate and not the ones from the defining crate
+    [1m[94m= [0m[1mhelp[0m: try referring to `Accounts` crate for guidance on how handle this unexpected cfg
+    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+[1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
+   [1m[94m--> [0mprograms/stonk_wars/src/instructions/matches.rs:410:10
+    [1m[94m|[0m
+[1m[94m410[0m [1m[94m|[0m #[derive(Accounts)]
     [1m[94m|[0m          [1m[33m^^^^^^^^[0m
     [1m[94m|[0m
     [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -265,9 +289,9 @@
    [1m[94m= [0m[1mnote[0m: this warning originates in the derive macro `Accounts` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 [1m[33mwarning[0m[1m: unexpected `cfg` condition value: `anchor-debug`[0m
-  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:24:1
+  [1m[94m--> [0mprograms/stonk_wars/src/lib.rs:26:1
    [1m[94m|[0m
-[1m[94m24[0m [1m[94m|[0m #[program]
+[1m[94m26[0m [1m[94m|[0m #[program]
    [1m[94m|[0m [1m[33m^^^^^^^^^^[0m
    [1m[94m|[0m
    [1m[94m= [0m[1mnote[0m: expected values for `feature` are: `cpi`, `default`, `idl-build`, `no-entrypoint`, `no-idl`, `no-log-ix-name`, and `test-rng`
@@ -276,22 +300,22 @@
    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
    [1m[94m= [0m[1mnote[0m: this warning originates in the attribute macro `program` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-[1m[33mwarning[0m: `stonk_wars` (lib) generated 23 warnings
-[1m[33mwarning[0m: `stonk_wars` (lib test) generated 23 warnings (23 duplicates)
-[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 2.56s
+[1m[33mwarning[0m: `stonk_wars` (lib test) generated 25 warnings
+[1m[33mwarning[0m: `stonk_wars` (lib) generated 25 warnings (25 duplicates)
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 3.09s
 [1m[92m     Running[0m unittests src/lib.rs (target/debug/deps/stonk_wars-f058016a1613a7b2)
 
 running 13 tests
+test fees::tests::mint_splits_half_and_half ... ok
 test fees::tests::match_pays_45_and_house_takes_5 ... ok
 test fees::tests::trade_fee_is_ten_percent_half_burned ... ok
 test instructions::packs::tests::finds_slot_hashes_newest_first ... ok
 test instructions::packs::tests::pending_pack_round_trips_after_player_data ... ok
-test fees::tests::mint_splits_half_and_half ... ok
 test instructions::players::tests::usernames ... ok
 test rng::tests::box_is_24_packs ... ok
 test rng::tests::different_randomness_different_cards ... ok
-test rng::tests::booster_layout ... ok
 test rng::tests::wild_boundaries ... ok
+test rng::tests::booster_layout ... ok
 test state::tests::player_offsets_are_stable ... ok
 test state::tests::total_burned_offset_is_stable ... ok
 test rng::tests::wild_odds_match_spec ... ok
@@ -306,13 +330,13 @@ test booster_box_opens_24_packs ... ok
 test booster_reveals_from_a_later_block_hash ... ok
 test accounts_have_unique_usernames ... ok
 test expired_block_hash_retargets_instead_of_opening ... ok
-test exchange_moves_cards_and_takes_10_percent_half_burned ... ok
 test match_cancel_and_timeout_refund ... ok
+test exchange_moves_cards_and_takes_10_percent_half_burned ... ok
 test live_match_pays_winner_45_and_records_w_l_d ... ok
 test pause_blocks_buying_but_admin_only ... ok
 test starter_deck_goes_into_inventory_and_burns_half ... ok
 
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.70s
 
 [1m[92m   Doc-tests[0m stonk_wars
 
