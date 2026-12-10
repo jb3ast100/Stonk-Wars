@@ -5,7 +5,9 @@
 //!   burned and 50% goes to the treasury. Booster cards are drawn from the hash of the
 //!   block the purchase lands in and go straight into the player's on-chain inventory.
 //! * Exchange: list cards for STONK. 10% fee per sale (5% burned, 5% to the treasury).
-//! * Live PvP escrow: each player stakes 25 STONK, the winner gets 45, the house keeps 5.
+//! * Live PvP escrow: each player stakes 25 STONK. The game server runs the match and reports the
+//!   result; the winner is credited 45 (claimed from the prize pool with `claim_winnings`) and the
+//!   house keeps 5.
 //! * `Config.total_burned` is the running total of STONK burned through the dApp.
 
 use anchor_lang::prelude::*;
@@ -99,5 +101,11 @@ pub mod stonk_wars {
     }
     pub fn claim_timeout(ctx: Context<ClaimTimeout>) -> Result<()> {
         instructions::matches::claim_timeout(ctx)
+    }
+    pub fn claim_winnings(ctx: Context<ClaimWinnings>) -> Result<()> {
+        instructions::matches::claim_winnings(ctx)
+    }
+    pub fn init_prize_pool(ctx: Context<InitPrizePool>) -> Result<()> {
+        instructions::admin::init_prize_pool(ctx)
     }
 }

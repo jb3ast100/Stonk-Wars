@@ -54,6 +54,9 @@ fn match_pda(id: u64) -> Pubkey {
 fn vault_pda(game: &Pubkey) -> Pubkey {
     pda(&[VAULT_SEED, game.as_ref()])
 }
+fn prizes_pda() -> Pubkey {
+    pda(&[PRIZES_SEED])
+}
 
 fn binary() -> Option<Vec<u8>> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -232,6 +235,22 @@ fn setup() -> Option<Env> {
         }
         .to_account_metas(None),
         data: stonk_wars::instruction::Initialize { params: params(&env.server.pubkey()) }.data(),
+    };
+    env.ok(&[ix], &[&admin]);
+
+    // prize pool for match winnings
+    let ix = Instruction {
+        program_id: stonk_wars::ID,
+        accounts: stonk_wars::accounts::InitPrizePool {
+            admin: admin.pubkey(),
+            config: config_pda(),
+            stonk_mint: mint,
+            prizes: prizes_pda(),
+            token_program: spl_token::ID,
+            system_program: SYSTEM,
+        }
+        .to_account_metas(None),
+        data: stonk_wars::instruction::InitPrizePool {}.data(),
     };
     env.ok(&[ix], &[&admin]);
 
@@ -646,11 +665,34 @@ fn settle_ix(env: &Env, signer: &Pubkey, a: &Pubkey, b: &Pubkey, a_ata: &Pubkey,
             player_a_token: *a_ata,
             player_b_token: *b_ata,
             treasury: env.treasury,
+            prizes: prizes_pda(),
             token_program: spl_token::ID,
+            system_program: SYSTEM,
         }
         .to_account_metas(None),
         data: stonk_wars::instruction::SettleMatch { result }.data(),
     }
+}
+
+fn claim_ix(env: &Env, owner: &Pubkey, ata: &Pubkey) -> Instruction {
+    Instruction {
+        program_id: stonk_wars::ID,
+        accounts: stonk_wars::accounts::ClaimWinnings {
+            owner: *owner,
+            config: config_pda(),
+            player: player_pda(owner),
+            prizes: prizes_pda(),
+            stonk_mint: env.mint,
+            owner_token: *ata,
+            token_program: spl_token::ID,
+        }
+        .to_account_metas(None),
+        data: stonk_wars::instruction::ClaimWinnings {}.data(),
+    }
+}
+
+fn unclaimed(env: &Env, owner: &Pubkey) -> u64 {
+    read_unclaimed(&env.svm.get_account(&player_pda(owner)).unwrap().data)
 }
 
 #[test]
@@ -681,7 +723,15 @@ fn live_match_pays_winner_45_and_records_w_l_d() {
     let supply0 = env.supply();
     let ix = settle_ix(&env, &server.pubkey(), &a.pubkey(), &b.pubkey(), &a_ata, &b_ata, 1, 0);
     env.ok(&[ix], &[&server]);
+    assert_eq!(env.balance(&a_ata), 75 * D, "winnings are credited, not paid, until claimed");
+    assert_eq!(unclaimed(&env, &a.pubkey()), 45 * D);
+    assert_eq!(env.balance(&prizes_pda()), 45 * D);
+    env.fails(&[claim_ix(&env, &b.pubkey(), &b_ata)], &[&b], "NoWinnings");
+    env.ok(&[claim_ix(&env, &a.pubkey(), &a_ata)], &[&a]);
     assert_eq!(env.balance(&a_ata), (75 + 45) * D, "A paid 25 and won 45");
+    assert_eq!(unclaimed(&env, &a.pubkey()), 0);
+    assert_eq!(env.balance(&prizes_pda()), 0);
+    env.fails(&[claim_ix(&env, &a.pubkey(), &a_ata)], &[&a], "NoWinnings");
     assert_eq!(env.balance(&b_ata), 75 * D);
     assert_eq!(env.balance(&env.treasury), 5 * D, "house take goes to the treasury");
     assert_eq!(env.supply(), supply0, "no burn from matches at current settings");
@@ -707,6 +757,7 @@ fn live_match_pays_winner_45_and_records_w_l_d() {
     env.ok(&[create_match_ix(&env, &a.pubkey(), &a_ata, 3)], &[&a]);
     env.ok(&[join_match_ix(&env, &b.pubkey(), &b_ata, 3)], &[&b]);
     env.ok(&[settle_ix(&env, &server.pubkey(), &a.pubkey(), &b.pubkey(), &a_ata, &b_ata, 3, 1)], &[&server]);
+    env.ok(&[claim_ix(&env, &b.pubkey(), &b_ata)], &[&b]);
     assert_eq!(env.balance(&a_ata), 95 * D);
     assert_eq!(env.balance(&b_ata), 95 * D);
     assert_eq!(env.balance(&env.treasury), 10 * D);

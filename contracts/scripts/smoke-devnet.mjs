@@ -143,31 +143,46 @@ const bp = await program.account.player.fetch(A.player(buyer.publicKey));
 if (bp.cards[cardId] !== 1) throw new Error("buyer did not receive the card");
 await step("sold card", { seller_received: fmt(sellerAfter - sellerBefore) });
 
-// ---- ranked match: admin vs buyer, server (admin on devnet) reports admin as winner
+// ---- ranked match: admin vs buyer. The game server reports the result; the winner is credited
+// 45 STONK and claims it from the prize pool. If the settle authority is a separate game-server key
+// (not the admin running this script), the match is cancelled before anyone joins instead.
 const matchId = new BN(nonceBase);
 const game = A.match(matchId);
 const vault = A.vault(game);
+const cfgM = await program.account.config.fetch(A.config);
 await retry(() => program.methods.createMatch(matchId, PublicKey.default)
   .accountsPartial({ playerA: me, config: A.config, playerAAccount: A.player(me), game, vault, stonkMint: mint, playerAToken: myAta, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId })
   .rpc());
-await retry(() => program.methods.joinMatch()
-  .accountsPartial({ playerB: buyer.publicKey, playerBAccount: A.player(buyer.publicKey), config: A.config, game, vault, stonkMint: mint, playerBToken: buyerAta.address, tokenProgram: TOKEN_PROGRAM_ID })
-  .signers([buyer]).rpc());
-const beforeSettle = (await getAccount(connection, myAta)).amount;
-await retry(() => program.methods.settleMatch(0)
-  .accountsPartial({
-    settleAuthority: me, config: A.config, game, playerA: me, playerAAccount: A.player(me), playerBAccount: A.player(buyer.publicKey),
-    vault, stonkMint: mint, playerAToken: myAta, playerBToken: buyerAta.address, treasury, tokenProgram: TOKEN_PROGRAM_ID,
-  }).rpc());
-const afterSettle = (await getAccount(connection, myAta)).amount;
-const pa = await program.account.player.fetch(A.player(me));
-const pb = await program.account.player.fetch(A.player(buyer.publicKey));
-if (pa.wins !== p0.wins + 1 || pb.losses !== 1) throw new Error("W-L-D not recorded");
-await step("ranked match settled", {
-  winner_received: fmt(afterSettle - beforeSettle),
-  admin_record: `${pa.wins}-${pa.losses}-${pa.draws}`,
-  opponent_record: `${pb.wins}-${pb.losses}-${pb.draws}`,
-});
+if (!cfgM.settleAuthority.equals(me)) {
+  await retry(() => program.methods.cancelMatch()
+    .accountsPartial({ playerA: me, config: A.config, game, vault, stonkMint: mint, playerAToken: myAta, tokenProgram: TOKEN_PROGRAM_ID })
+    .rpc());
+  await step("match created and cancelled (settling is the game server's job)");
+} else {
+  await retry(() => program.methods.joinMatch()
+    .accountsPartial({ playerB: buyer.publicKey, playerBAccount: A.player(buyer.publicKey), config: A.config, game, vault, stonkMint: mint, playerBToken: buyerAta.address, tokenProgram: TOKEN_PROGRAM_ID })
+    .signers([buyer]).rpc());
+  const beforeSettle = (await getAccount(connection, myAta)).amount;
+  await retry(() => program.methods.settleMatch(0)
+    .accountsPartial({
+      settleAuthority: me, config: A.config, game, playerA: me, playerAAccount: A.player(me), playerBAccount: A.player(buyer.publicKey),
+      vault, stonkMint: mint, playerAToken: myAta, playerBToken: buyerAta.address, treasury, prizes: A.prizes,
+      tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
+    }).rpc());
+  await retry(() => program.methods.claimWinnings()
+    .accountsPartial({ owner: me, config: A.config, player: A.player(me), prizes: A.prizes, stonkMint: mint, ownerToken: myAta, tokenProgram: TOKEN_PROGRAM_ID })
+    .rpc());
+  const afterSettle = (await getAccount(connection, myAta)).amount;
+  const pa = await program.account.player.fetch(A.player(me));
+  const pb = await program.account.player.fetch(A.player(buyer.publicKey));
+  if (pa.wins !== p0.wins + 1 || pb.losses !== 1) throw new Error("W-L-D not recorded");
+  if (afterSettle - beforeSettle !== BigInt(45 * D)) throw new Error("winner did not receive 45 after claiming");
+  await step("ranked match settled and winnings claimed", {
+    winner_received: fmt(afterSettle - beforeSettle),
+    admin_record: `${pa.wins}-${pa.losses}-${pa.draws}`,
+    opponent_record: `${pb.wins}-${pb.losses}-${pb.draws}`,
+  });
+}
 
 const cfg1 = await program.account.config.fetch(A.config);
 const supply1 = (await connection.getTokenSupply(mint)).value.amount;

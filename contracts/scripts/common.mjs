@@ -48,6 +48,7 @@ export function addresses(programId) {
     listing: (seller, nonce) => pda(programId, Buffer.from("listing"), seller.toBuffer(), u64le(nonce)),
     match: (id) => pda(programId, Buffer.from("match"), u64le(id)),
     vault: (game) => pda(programId, Buffer.from("vault"), game.toBuffer()),
+    prizes: pda(programId, Buffer.from("prizes")),
   };
 }
 

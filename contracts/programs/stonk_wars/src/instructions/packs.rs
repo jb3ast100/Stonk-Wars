@@ -108,8 +108,8 @@ pub struct BuyPacks<'info> {
     pub system_program: Program<'info, System>,
 }
 
-/// Grow an older Player account by PLAYER_EXT_LEN bytes (buyer pays the few lamports of extra rent).
-fn ensure_ext<'info>(player: &AccountInfo<'info>, payer: &AccountInfo<'info>, system: &AccountInfo<'info>) -> Result<()> {
+/// Grow an older Player account to Player::SPACE + PLAYER_EXT_LEN bytes (payer covers the few lamports of extra rent).
+pub(crate) fn ensure_ext<'info>(player: &AccountInfo<'info>, payer: &AccountInfo<'info>, system: &AccountInfo<'info>) -> Result<()> {
     let want = Player::SPACE + PLAYER_EXT_LEN;
     if player.data_len() >= want {
         return Ok(());

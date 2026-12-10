@@ -8,6 +8,8 @@ pub const NAME_SEED: &[u8] = b"name";
 pub const LISTING_SEED: &[u8] = b"listing";
 pub const MATCH_SEED: &[u8] = b"match";
 pub const VAULT_SEED: &[u8] = b"vault";
+/// STONK token account (PDA, owned by the Config PDA) that holds match winnings until players claim them.
+pub const PRIZES_SEED: &[u8] = b"prizes";
 
 pub const BPS: u64 = 10_000;
 pub const MAX_BASE_URI: usize = 128;
@@ -235,10 +237,26 @@ impl Player {
     }
 }
 
-/// Pending-pack extension stored right after the Player struct (at byte Player::SPACE).
-/// [0] kind (0 none, 1 booster, 2 box), [1] packs inside, [2..10] target slot (u64 LE), rest reserved.
-/// Accounts created before this existed are grown by 16 bytes on their first booster purchase.
-pub const PLAYER_EXT_LEN: usize = 16;
+/// Extension stored right after the Player struct (at byte Player::SPACE = 513).
+/// [0] pending pack kind (0 none, 1 booster, 2 box), [1] packs inside, [2..10] target slot (u64 LE),
+/// [10..16] reserved, [16..24] unclaimed match winnings (u64 LE, raw STONK), [24..32] reserved.
+/// Older accounts are grown to the full length the first time they buy a booster or win a match.
+pub const PLAYER_EXT_LEN: usize = 32;
+/// Byte offset of the unclaimed match winnings (u64 LE) in a Player account, for the website.
+pub const UNCLAIMED_OFFSET: usize = Player::SPACE + 16;
+
+/// Unclaimed match winnings (0 if the account is too short to hold them yet).
+pub fn read_unclaimed(data: &[u8]) -> u64 {
+    if data.len() < UNCLAIMED_OFFSET + 8 {
+        return 0;
+    }
+    u64::from_le_bytes(data[UNCLAIMED_OFFSET..UNCLAIMED_OFFSET + 8].try_into().unwrap())
+}
+
+/// Callers must grow the account to Player::SPACE + PLAYER_EXT_LEN first.
+pub fn write_unclaimed(data: &mut [u8], amount: u64) {
+    data[UNCLAIMED_OFFSET..UNCLAIMED_OFFSET + 8].copy_from_slice(&amount.to_le_bytes());
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub struct PendingPack {
@@ -250,7 +268,7 @@ pub struct PendingPack {
 impl PendingPack {
     pub fn read(data: &[u8]) -> PendingPack {
         let o = Player::SPACE;
-        if data.len() < o + PLAYER_EXT_LEN {
+        if data.len() < o + 10 {
             return PendingPack::default();
         }
         PendingPack {

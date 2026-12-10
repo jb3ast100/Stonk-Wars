@@ -9,7 +9,7 @@ One Anchor program, `stonk_wars`, that runs the STONK economy:
 | **Accounts** | `create_player(username)` makes one Player account per wallet (about 0.0056 SOL rent, once). It holds the username (unique, case-insensitive), the ranked W-L-D record and the card inventory. |
 | **Cards** | An on-chain inventory: copies owned of each card id, inside the Player account. Opening packs costs only network fees, with no per-card rent. |
 | **Exchange** | List any number of copies of a card at a STONK price each. The copies leave the inventory until sold or cancelled. **10% fee comes out of the price: 5% burned, 5% to the treasury, seller gets 90%.** |
-| **Live PvP escrow** | Each player stakes 25 STONK. The game server reports the result; the winner gets 45, the house take of 5 goes **all to the treasury**. A draw refunds both. If the server never reports, either player can refund both after 2 hours. |
+| **Live PvP escrow** | Each player stakes 25 STONK. The game server runs the match and reports the result; the winner is **credited** 45 STONK and pulls it from the prize pool with `claim_winnings`. The house take of 5 goes **all to the treasury**. A draw refunds both. If the server never reports, either player can refund both after 2 hours. |
 | **Burn counter** | `Config.total_burned` is the running total burned through the dApp, plus a split by source (mints, trades, matches). |
 
 Every number above is a setting in the `Config` account (`update_config`), not hard-coded.
@@ -48,7 +48,9 @@ SlotHashes only keeps the last 512 slots (about 3 minutes). If `reveal` comes la
 
 **Exchange:** `list_cards(nonce, card_id, quantity, price_each)`, `cancel_listing()`, `buy_listing(quantity, expected_price_each)`. Find all listings with `getProgramAccounts` filtered on the Listing discriminator.
 
-**Ranked match:** both players need accounts. Player A `create_match(match_id, invited)` (invited = default key for an open match), player B `join_match()`, the game server `settle_match(result)` with 0 = A won, 1 = B won, 2 = draw; this updates both players' W-L-D, staked and won totals. Before anyone joins, A can `cancel_match()`. After the timeout, either player can `claim_timeout()`, which refunds both and counts a no-contest.
+**Ranked match:** both players need accounts. Player A `create_match(match_id, invited)` (invited = default key for an open match), player B `join_match()`, the game server `settle_match(result)` with 0 = A won, 1 = B won, 2 = draw; this updates both players' W-L-D, staked and won totals. A win moves the payout into the prize pool (PDA `["prizes"]`, a STONK token account owned by the Config PDA) and adds it to the winner's unclaimed winnings (u64 LE at byte 529 of the Player account, 0 if the account is shorter). The winner calls `claim_winnings()` to receive everything unclaimed. Only the settle authority can report results; players cannot. Before anyone joins, A can `cancel_match()`. After the timeout, either player can `claim_timeout()`, which refunds both and counts a no-contest.
+
+The multiplayer game server (`server/` on `main`) is the settle authority: it pairs players, runs every match itself and settles it, so a modified game client cannot change a result.
 
 ## PDAs
 
@@ -62,6 +64,7 @@ SlotHashes only keeps the last 512 slots (about 3 minutes). If `reveal` comes la
 | Listing | `["listing", seller, nonce u64 LE]` |
 | Match | `["match", match_id u64 LE]` |
 | Match vault | `["vault", match]` |
+| Prize pool | `["prizes"]` |
 
 ## Player account layout
 

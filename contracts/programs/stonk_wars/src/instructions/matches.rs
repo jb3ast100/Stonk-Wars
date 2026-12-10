@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::{self, CloseAccount, Mint, TokenAccount, TokenInterface};
 
-use super::{burn, not_paused, transfer};
+use super::{burn, ensure_ext, not_paused, transfer};
 use crate::errors::StonkError;
 use crate::fees::split_match;
 use crate::state::*;
@@ -193,9 +193,117 @@ pub fn cancel_match(ctx: Context<CancelMatch>) -> Result<()> {
 
 // ---------- settle / timeout ----------
 
+/// Everything a settlement touches.
+struct Settle<'a, 'info> {
+    config: &'a mut Account<'info, Config>,
+    game: &'a Account<'info, Match>,
+    pa: &'a mut Account<'info, Player>,
+    pb: &'a mut Account<'info, Player>,
+    vault: &'a mut InterfaceAccount<'info, TokenAccount>,
+    mint: AccountInfo<'info>,
+    a_token: AccountInfo<'info>,
+    b_token: AccountInfo<'info>,
+    treasury: AccountInfo<'info>,
+    prizes: AccountInfo<'info>,
+    rent_to: AccountInfo<'info>,
+    payer: AccountInfo<'info>,
+    token_program: AccountInfo<'info>,
+    system_program: AccountInfo<'info>,
+}
+
+#[event]
+pub struct MatchSettled {
+    pub match_id: u64,
+    pub result: u8,
+    pub winner: Pubkey,
+    pub payout: u64,
+    pub burned: u64,
+    pub to_treasury: u64,
+    pub total_burned: u64,
+}
+
+/// Records W-L-D, then: draw = both entries refunded; win = the winner is credited 2 x entry minus the
+/// house take (45 of 50 STONK at default settings) as unclaimed winnings held in the prize pool, and the
+/// house take goes to the treasury (or is partly burned, per `match_rake_burn_bps`). Closes the vault.
+fn settle<'info>(s: Settle<'_, 'info>, result: u8) -> Result<()> {
+    require!(result <= RESULT_DRAW, StonkError::BadResult);
+    let id = s.game.match_id.to_le_bytes();
+    let seeds: &[&[u8]] = &[MATCH_SEED, &id, &[s.game.bump]];
+    let game = s.game.to_account_info();
+    let vault = s.vault.to_account_info();
+    let tp = &s.token_program;
+    let mint = &s.mint;
+    let dec = s.config.stonk_decimals;
+    let entry = s.game.entry;
+
+    for p in [&mut *s.pa, &mut *s.pb] {
+        p.stonk_staked = p.stonk_staked.saturating_add(entry);
+    }
+    match result {
+        RESULT_PLAYER_A => {
+            s.pa.wins += 1;
+            s.pb.losses += 1;
+        }
+        RESULT_PLAYER_B => {
+            s.pb.wins += 1;
+            s.pa.losses += 1;
+        }
+        _ => {
+            s.pa.draws += 1;
+            s.pb.draws += 1;
+        }
+    }
+
+    let (winner, payout, burned, to_treasury) = if result == RESULT_DRAW {
+        transfer(tp, mint, &vault, &s.a_token, &game, Some(&[seeds]), entry, dec)?;
+        transfer(tp, mint, &vault, &s.b_token, &game, Some(&[seeds]), entry, dec)?;
+        (Pubkey::default(), 0, 0, 0)
+    } else {
+        let (payout, burned, to_treasury) =
+            split_match(entry, s.config.match_rake_bps, s.config.match_rake_burn_bps).ok_or_else(|| error!(StonkError::MathOverflow))?;
+        transfer(tp, mint, &vault, &s.prizes, &game, Some(&[seeds]), payout, dec)?;
+        let wp: &mut Account<'info, Player> = if result == RESULT_PLAYER_A { &mut *s.pa } else { &mut *s.pb };
+        wp.stonk_won = wp.stonk_won.saturating_add(payout);
+        let info = wp.to_account_info();
+        ensure_ext(&info, &s.payer, &s.system_program)?;
+        {
+            let mut d = info.try_borrow_mut_data()?;
+            let now = read_unclaimed(&d).checked_add(payout).ok_or_else(|| error!(StonkError::MathOverflow))?;
+            write_unclaimed(&mut d, now);
+        }
+        burn(tp, mint, &vault, &game, Some(&[seeds]), burned)?;
+        transfer(tp, mint, &vault, &s.treasury, &game, Some(&[seeds]), to_treasury, dec)?;
+        s.config.record_burn(burned, BurnSource::Match)?;
+        s.config.record_treasury(to_treasury)?;
+        (wp.owner, payout, burned, to_treasury)
+    };
+
+    // Anything left over from rounding goes to the treasury so the vault can close.
+    s.vault.reload()?;
+    let dust = s.vault.amount;
+    if dust > 0 {
+        transfer(tp, mint, &vault, &s.treasury, &game, Some(&[seeds]), dust, dec)?;
+        s.config.record_treasury(dust)?;
+    }
+    close_vault(tp, &vault, &s.rent_to, &game, seeds)?;
+    s.config.matches_settled += 1;
+
+    emit!(MatchSettled {
+        match_id: s.game.match_id,
+        result,
+        winner,
+        payout,
+        burned,
+        to_treasury,
+        total_burned: s.config.total_burned,
+    });
+    Ok(())
+}
+
 #[derive(Accounts)]
 pub struct SettleMatch<'info> {
-    /// The game server's key.
+    /// The game server's key. Pays the small rent top-up if the winner's account needs to grow.
+    #[account(mut)]
     pub settle_authority: Signer<'info>,
     #[account(mut, seeds = [CONFIG_SEED], bump = config.bump, has_one = settle_authority @ StonkError::Unauthorized)]
     pub config: Box<Account<'info, Config>>,
@@ -222,94 +330,80 @@ pub struct SettleMatch<'info> {
     pub player_b_token: Box<InterfaceAccount<'info, TokenAccount>>,
     #[account(mut, address = config.treasury)]
     pub treasury: Box<InterfaceAccount<'info, TokenAccount>>,
+    #[account(mut, seeds = [PRIZES_SEED], bump)]
+    pub prizes: Box<InterfaceAccount<'info, TokenAccount>>,
+    pub token_program: Interface<'info, TokenInterface>,
+    pub system_program: Program<'info, System>,
+}
+
+/// The game server, which runs every live match itself, reports the result:
+/// 0 = player A won, 1 = player B won, 2 = draw (both refunded). Players cannot report results.
+pub fn settle_match(mut ctx: Context<SettleMatch>, result: u8) -> Result<()> {
+    let a = &mut ctx.accounts;
+    settle(
+        Settle {
+            mint: a.stonk_mint.to_account_info(),
+            a_token: a.player_a_token.to_account_info(),
+            b_token: a.player_b_token.to_account_info(),
+            treasury: a.treasury.to_account_info(),
+            prizes: a.prizes.to_account_info(),
+            rent_to: a.player_a.to_account_info(),
+            payer: a.settle_authority.to_account_info(),
+            token_program: a.token_program.to_account_info(),
+            system_program: a.system_program.to_account_info(),
+            config: &mut a.config,
+            game: &a.game,
+            pa: &mut a.player_a_account,
+            pb: &mut a.player_b_account,
+            vault: &mut a.vault,
+        },
+        result,
+    )
+}
+
+// ---------- claim winnings ----------
+
+#[derive(Accounts)]
+pub struct ClaimWinnings<'info> {
+    pub owner: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(mut, seeds = [PLAYER_SEED, owner.key().as_ref()], bump = player.bump)]
+    pub player: Box<Account<'info, Player>>,
+    #[account(mut, seeds = [PRIZES_SEED], bump)]
+    pub prizes: Box<InterfaceAccount<'info, TokenAccount>>,
+    #[account(address = config.stonk_mint)]
+    pub stonk_mint: Box<InterfaceAccount<'info, Mint>>,
+    #[account(mut, token::mint = stonk_mint, token::authority = owner, token::token_program = token_program)]
+    pub owner_token: Box<InterfaceAccount<'info, TokenAccount>>,
     pub token_program: Interface<'info, TokenInterface>,
 }
 
 #[event]
-pub struct MatchSettled {
-    pub match_id: u64,
-    pub result: u8,
-    pub winner: Pubkey,
-    pub payout: u64,
-    pub burned: u64,
-    pub to_treasury: u64,
-    pub total_burned: u64,
+pub struct WinningsClaimed {
+    pub owner: Pubkey,
+    pub amount: u64,
 }
 
-/// Game server reports the result: 0 = player A won, 1 = player B won, 2 = draw (both refunded).
-/// Winner gets 2 x entry minus the house take (45 of 50 STONK at default settings).
-pub fn settle_match(mut ctx: Context<SettleMatch>, result: u8) -> Result<()> {
-    require!(result <= RESULT_DRAW, StonkError::BadResult);
-    let a = &mut ctx.accounts;
-    let id = a.game.match_id.to_le_bytes();
-    let bump = a.game.bump;
-    let seeds: &[&[u8]] = &[MATCH_SEED, &id, &[bump]];
-    let tp = a.token_program.to_account_info();
-    let mint = a.stonk_mint.to_account_info();
-    let vault = a.vault.to_account_info();
-    let game = a.game.to_account_info();
-    let dec = a.config.stonk_decimals;
-    let entry = a.game.entry;
-
-    for p in [&mut a.player_a_account, &mut a.player_b_account] {
-        p.stonk_staked = p.stonk_staked.saturating_add(entry);
-    }
-    match result {
-        RESULT_PLAYER_A => {
-            a.player_a_account.wins += 1;
-            a.player_b_account.losses += 1;
-        }
-        RESULT_PLAYER_B => {
-            a.player_b_account.wins += 1;
-            a.player_a_account.losses += 1;
-        }
-        _ => {
-            a.player_a_account.draws += 1;
-            a.player_b_account.draws += 1;
-        }
-    }
-
-    let (winner, payout, burned, to_treasury) = if result == RESULT_DRAW {
-        transfer(&tp, &mint, &vault, &a.player_a_token.to_account_info(), &game, Some(&[seeds]), entry, dec)?;
-        transfer(&tp, &mint, &vault, &a.player_b_token.to_account_info(), &game, Some(&[seeds]), entry, dec)?;
-        (Pubkey::default(), 0, 0, 0)
-    } else {
-        let (payout, burned, to_treasury) =
-            split_match(entry, a.config.match_rake_bps, a.config.match_rake_burn_bps).ok_or_else(|| error!(StonkError::MathOverflow))?;
-        let (winner, winner_token) = if result == RESULT_PLAYER_A {
-            (a.game.player_a, a.player_a_token.to_account_info())
-        } else {
-            (a.game.player_b, a.player_b_token.to_account_info())
-        };
-        transfer(&tp, &mint, &vault, &winner_token, &game, Some(&[seeds]), payout, dec)?;
-        let wp = if result == RESULT_PLAYER_A { &mut a.player_a_account } else { &mut a.player_b_account };
-        wp.stonk_won = wp.stonk_won.saturating_add(payout);
-        burn(&tp, &mint, &vault, &game, Some(&[seeds]), burned)?;
-        transfer(&tp, &mint, &vault, &a.treasury.to_account_info(), &game, Some(&[seeds]), to_treasury, dec)?;
-        a.config.record_burn(burned, BurnSource::Match)?;
-        a.config.record_treasury(to_treasury)?;
-        (winner, payout, burned, to_treasury)
-    };
-
-    // Anything left over from rounding goes to the treasury so the vault can close.
-    a.vault.reload()?;
-    let dust = a.vault.amount;
-    if dust > 0 {
-        transfer(&tp, &mint, &vault, &a.treasury.to_account_info(), &game, Some(&[seeds]), dust, dec)?;
-        a.config.record_treasury(dust)?;
-    }
-    close_vault(&tp, &vault, &a.player_a.to_account_info(), &game, seeds)?;
-    a.config.matches_settled += 1;
-
-    emit!(MatchSettled {
-        match_id: a.game.match_id,
-        result,
-        winner,
-        payout,
-        burned,
-        to_treasury,
-        total_burned: a.config.total_burned,
-    });
+/// Pay out all of the caller's unclaimed match winnings from the prize pool. Works while paused.
+pub fn claim_winnings(ctx: Context<ClaimWinnings>) -> Result<()> {
+    let a = &ctx.accounts;
+    let info = a.player.to_account_info();
+    let amount = read_unclaimed(&info.try_borrow_data()?);
+    require!(amount > 0, StonkError::NoWinnings);
+    write_unclaimed(&mut info.try_borrow_mut_data()?, 0);
+    let seeds: &[&[u8]] = &[CONFIG_SEED, &[a.config.bump]];
+    transfer(
+        &a.token_program.to_account_info(),
+        &a.stonk_mint.to_account_info(),
+        &a.prizes.to_account_info(),
+        &a.owner_token.to_account_info(),
+        &a.config.to_account_info(),
+        Some(&[seeds]),
+        amount,
+        a.config.stonk_decimals,
+    )?;
+    emit!(WinningsClaimed { owner: a.owner.key(), amount });
     Ok(())
 }
 

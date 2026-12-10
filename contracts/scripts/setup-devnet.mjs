@@ -116,6 +116,15 @@ const o = catalog.wild_odds_bps;
 await program.methods.setWildOdds([o.uncommon, o.rare, o.epic, o.legendary]).accountsPartial(edit).rpc();
 console.log("starter deck and wild odds set");
 
+// 5. prize pool: match winnings wait here until the winner claims them
+if (!(await connection.getAccountInfo(A.prizes))) {
+  await program.methods
+    .initPrizePool()
+    .accountsPartial({ admin, config: A.config, stonkMint: mint, prizes: A.prizes, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId })
+    .rpc();
+  console.log("created prize pool", A.prizes.toBase58());
+}
+
 let cfg = await program.account.config.fetch(A.config);
 
 const out = {
@@ -130,6 +139,7 @@ const out = {
   catalog: A.catalog.toBase58(),
   admin: admin.toBase58(),
   settle_authority: cfg.settleAuthority.toBase58(),
+  prize_pool: A.prizes.toBase58(),
   randomness: "slot-hashes (hash of the purchase block, revealed one block later)",
   updated_at: new Date().toISOString(),
 };

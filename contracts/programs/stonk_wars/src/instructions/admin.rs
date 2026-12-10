@@ -160,3 +160,26 @@ pub fn set_wild_odds(ctx: Context<EditCatalog>, odds: [u16; 4]) -> Result<()> {
     Ok(())
 }
 
+
+#[derive(Accounts)]
+pub struct InitPrizePool<'info> {
+    #[account(mut)]
+    pub admin: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = admin @ StonkError::Unauthorized)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(address = config.stonk_mint)]
+    pub stonk_mint: Box<InterfaceAccount<'info, Mint>>,
+    /// Holds match winnings until players claim them. Owned by the Config PDA.
+    #[account(
+        init, payer = admin, seeds = [PRIZES_SEED], bump,
+        token::mint = stonk_mint, token::authority = config, token::token_program = token_program
+    )]
+    pub prizes: Box<InterfaceAccount<'info, TokenAccount>>,
+    pub token_program: Interface<'info, TokenInterface>,
+    pub system_program: Program<'info, System>,
+}
+
+/// One-time setup: create the prize pool token account that match winnings are paid from.
+pub fn init_prize_pool(_ctx: Context<InitPrizePool>) -> Result<()> {
+    Ok(())
+}

@@ -88,4 +88,6 @@ pub enum StonkError {
     NoPendingPack,
     #[msg("Test randomness is only available in test builds")]
     TestRngDisabled,
+    #[msg("You have no winnings to claim")]
+    NoWinnings,
 }
