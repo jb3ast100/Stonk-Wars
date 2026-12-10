@@ -10,15 +10,16 @@
   "catalog": "2mTb2L9TYTnxiJV7ZToSgepoqB7LbxeJg37HyjBYvLWu",
   "collection": "J24U6zPApRh87WdykFMd1c36okfMr8n6K6Jt2zCdDGPw",
   "admin": "5yVgeTocTifSNr8qhPSPDaXPiWLzpZBQG1a9VzdwnLTD",
-  "settle_authority": "5yVgeTocTifSNr8qhPSPDaXPiWLzpZBQG1a9VzdwnLTD",
+  "settle_authority": "FUsLmCbfQ2Xx5GoGaWDNsCmcUUgoKLiSphDLZMRWgiEQ",
   "core_program": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d",
   "metadata_base_uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/",
-  "updated_at": "2026-12-09T20:16:00Z",
+  "updated_at": "2026-12-10T23:18:57.564Z",
   "treasury_owner": "HQJAjs9vcFhdioJnTBXPmhMxVgVwJ5wEdJQSAvJRPsKo",
   "randomness": "slot-hashes (hash of the purchase block, revealed one block later)",
   "last_upgrade": {
-    "signature": "4oDm5XsCEi6gNvntmkHPRdNHWHxrMkvLUufd87qRktxkVn41BCpt6qdxi8mwieh4o4JH9WvN7nZX5f7udT7XHYgt",
-    "so_sha256": "e5fc5d3d7e1f6f3a97b9ed9cadd3a6105ed2426d3e0ac8f3a5a5bac1b748847b",
-    "cards": 104
-  }
+    "signature": "pWt1zfdgVmMNKLDDzKkV3gVCsJJ1GEmviWVKMpSLUNRYGBkCCottAoxtyVGedMsJc7pqhJiwbqQjhnSuwSupbaC",
+    "so_sha256": "b6acc7907f6ea1e1e6d7dfbf959eef3c6fd62a307ed2b193c1623d6b9164a6bf",
+    "note": "multiplayer: credited winnings, prize pool, claim_winnings; settle authority = game server"
+  },
+  "prize_pool": "kFBgk2bU2Ri8C6EzCesqMUbcv7zQfZXkS4rn2BJrbo8"
 }
