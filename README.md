@@ -8,6 +8,7 @@ A 1v1 market card battler that runs in the browser, plus its website and a previ
 | `play/index.html` | The game itself. Open it in a browser to play. |
 | `site/template.html` | Source for the website. |
 | `tools/build_site.py` | Builds `index.html` from the template, copying the card data out of `play/index.html`. |
+| `server/` | Multiplayer server: matchmaking, server-run matches, and on-chain settlement of the 25 STONK entry fees. See `server/README.md`. |
 
 After changing the game's cards or the site template, rebuild the site:
 

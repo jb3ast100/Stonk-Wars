@@ -36,6 +36,7 @@ const mid = 1733770000999000, game = T.matchPda(mid), vault = T.vaultPda(game);
 cmp("create_match", await take(() => C.createMatch(fakeWallet, null, mid)), await program.methods.createMatch(new BN(mid), PublicKey.default).accountsPartial({ playerA: me, config: cfg, playerAAccount: T.playerPda(me), game, vault, stonkMint: MINT, playerAToken: ata(me), tokenProgram: TOK, systemProgram: SYS }).instruction());
 cmp("join_match", await take(() => C.joinMatch(fakeWallet, mid)), await program.methods.joinMatch().accountsPartial({ playerB: me, playerBAccount: T.playerPda(me), config: cfg, game, vault, stonkMint: MINT, playerBToken: ata(me), tokenProgram: TOK }).instruction());
 cmp("cancel_match", await take(() => C.cancelMatch(fakeWallet, mid)), await program.methods.cancelMatch().accountsPartial({ playerA: me, config: cfg, game, vault, stonkMint: MINT, playerAToken: ata(me), tokenProgram: TOK }).instruction());
+cmp("claim_winnings", T.ixClaimWinnings(me), await program.methods.claimWinnings().accountsPartial({ owner: me, config: cfg, player: T.playerPda(me), prizes: T.prizesPda(), stonkMint: MINT, ownerToken: ata(me), tokenProgram: TOK }).instruction());
 const coder = program.coder.accounts;
 const cards = Array(200).fill(0); cards[3] = 2; cards[99] = 7;
 const pb = await coder.encode("player", { owner: me, createdAt: new BN(11), wins: 5, losses: 3, draws: 1, noContests: 2, stonkStaked: new BN(25e6), stonkWon: new BN(45e6), packsOpened: 4, cardsOwned: 9, cards, bump: 1, username: "Jon_42" });
@@ -45,6 +46,10 @@ const full = Buffer.alloc(529); pb.copy(full); full[513] = 2; full[514] = 24; fu
 const pend = T.decodePlayer(full).pending, none = T.decodePlayer(pb).pending;
 const pendOk = pend && pend.kind === "box" && pend.count === 24 && pend.targetSlot === 987654321 && none === null;
 console.log(pendOk ? "OK  " : "FAIL", "pending decode", JSON.stringify(pend)); if (!pendOk) fails++;
+// unclaimed match winnings: u64 at byte 529 of the 545-byte Player account (0 if the account is shorter)
+const big = Buffer.alloc(545); pb.copy(big); big.writeBigUInt64LE(45000000n, 529);
+const unOk = T.decodePlayer(big).unclaimed === 45 && T.decodePlayer(full).unclaimed === 0 && T.decodePlayer(big).pending === null;
+console.log(unOk ? "OK  " : "FAIL", "unclaimed decode", T.decodePlayer(big).unclaimed); if (!unOk) fails++;
 // events built by hand (the IDL's type coder doesn't cover them): disc | pack | owner | vec<u16>, and disc | player | u64
 const u32 = (n) => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; }, u16s = (a) => Buffer.concat(a.map((x) => { const b = Buffer.alloc(2); b.writeUInt16LE(x); return b; }));
 const tgt = Buffer.alloc(8); tgt.writeBigUInt64LE(4242n);

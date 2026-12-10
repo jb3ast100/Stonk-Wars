@@ -1,0 +1,22 @@
+[Unit]
+Description=Stonk Wars multiplayer server (matchmaking, server-run matches, on-chain settlement)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=stonkmp
+Group=stonkmp
+WorkingDirectory=/var/www/stonk-wars/server
+EnvironmentFile=/etc/stonk-wars/mp.env
+ExecStart=/usr/bin/node /var/www/stonk-wars/server/index.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/stonk-wars-mp
+
+[Install]
+WantedBy=multi-user.target

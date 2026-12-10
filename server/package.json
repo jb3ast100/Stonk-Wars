@@ -1,0 +1,9 @@
+{
+  "name": "stonk-wars-mp-server",
+  "private": true,
+  "type": "module",
+  "description": "Stonk Wars multiplayer server: matchmaking, server-run matches and on-chain settlement",
+  "scripts": { "start": "node index.js", "test": "node test/sim.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@solana/web3.js": "1.98.4", "bs58": "6.0.0", "tweetnacl": "1.0.3", "ws": "8.18.3" }
+}

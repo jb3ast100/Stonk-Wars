@@ -40,6 +40,7 @@ const IX = {
   join_match: [244, 8, 47, 130, 192, 59, 179, 44],
   cancel_match: [142, 136, 247, 45, 92, 112, 180, 83],
   claim_timeout: [130, 234, 45, 53, 120, 90, 86, 178],
+  claim_winnings: [161, 215, 24, 59, 14, 236, 242, 221],
 };
 const ACC = {
   Config: [155, 12, 170, 224, 30, 250, 204, 130],
@@ -49,7 +50,7 @@ const ACC = {
   Player: [205, 222, 112, 7, 165, 155, 206, 218],
 };
 const EV = { Revealed: [180, 7, 199, 88, 154, 19, 181, 154], RevealRetargeted: [54, 82, 74, 85, 8, 82, 45, 53] };
-const ERRORS = {6000:"The dApp is paused",6001:"Math overflow",6008:"Unknown card id",6011:"The catalog has no card of a rarity a pack needs",6015:"This pack has already been revealed",6016:"This pack has not been revealed yet",6017:"The pack's block has not finished yet. Try again in a second",6018:"Wrong randomness account for this pack",6022:"Price must be above zero",6023:"The listing price changed",6025:"You do not own this card",6026:"Account mismatch",6027:"Match is not open",6028:"Match is not in progress",6029:"You cannot join your own match",6030:"This match is invite-only",6032:"The match has not timed out yet",6033:"Only a player in this match can do that",6035:"Usernames are 3 to 20 characters: letters, numbers and underscore",6036:"You don't have enough copies of that card",6037:"Quantity must be at least 1",6038:"Not enough cards left in this listing",6039:"This pack still has a reveal pending",6040:"Open your pending pack before buying another",6041:"No pack is waiting to be opened"};
+const ERRORS = {6000:"The dApp is paused",6001:"Math overflow",6008:"Unknown card id",6011:"The catalog has no card of a rarity a pack needs",6015:"This pack has already been revealed",6016:"This pack has not been revealed yet",6017:"The pack's block has not finished yet. Try again in a second",6018:"Wrong randomness account for this pack",6022:"Price must be above zero",6023:"The listing price changed",6025:"You do not own this card",6026:"Account mismatch",6027:"Match is not open",6028:"Match is not in progress",6029:"You cannot join your own match",6030:"This match is invite-only",6032:"The match has not timed out yet",6033:"Only a player in this match can do that",6035:"Usernames are 3 to 20 characters: letters, numbers and underscore",6036:"You don't have enough copies of that card",6037:"Quantity must be at least 1",6038:"Not enough cards left in this listing",6039:"This pack still has a reveal pending",6040:"Open your pending pack before buying another",6041:"No pack is waiting to be opened",6043:"You have no winnings to claim"};
 
 const u64 = (n) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(n)); return b; };
 const u16 = (n) => { const b = Buffer.alloc(2); b.writeUInt16LE(n); return b; };
@@ -63,6 +64,7 @@ const namePda = (username) => pda(Buffer.from("name"), Buffer.from(username.toLo
 const listingPda = (seller, nonce) => pda(Buffer.from("listing"), pk(seller).toBuffer(), u64(nonce));
 const matchPda = (id) => pda(Buffer.from("match"), u64(id));
 const vaultPda = (game) => pda(Buffer.from("vault"), game.toBuffer());
+const prizesPda = () => pda(Buffer.from("prizes"));
 const ataOf = (owner) => PublicKey.findProgramAddressSync([pk(owner).toBuffer(), keys().token.toBuffer(), keys().mint.toBuffer()], keys().ata)[0];
 const cu = (units) => ComputeBudgetProgram.setComputeUnitLimit({ units });
 
@@ -136,7 +138,8 @@ function decodePlayer(d) {
   const cards = []; for (let i = 0; i < 200; i++) cards.push(d.readUInt16LE(88 + 2 * i));
   const ul = d.readUInt32LE(489);
   return { owner: key(d, 8), createdAt: Number(d.readBigInt64LE(40)), wins: d.readUInt32LE(48), losses: d.readUInt32LE(52), draws: d.readUInt32LE(56), noContests: d.readUInt32LE(60),
-    staked: toUi(u64r(d, 64)), won: toUi(u64r(d, 72)), packsOpened: d.readUInt32LE(80), cardsOwned: d.readUInt32LE(84), cards, username: d.subarray(493, 493 + ul).toString("utf8"), pending: decodePending(d) };
+    staked: toUi(u64r(d, 64)), won: toUi(u64r(d, 72)), packsOpened: d.readUInt32LE(80), cardsOwned: d.readUInt32LE(84), cards, username: d.subarray(493, 493 + ul).toString("utf8"), pending: decodePending(d),
+    unclaimed: d.length >= 537 ? toUi(u64r(d, 529)) : 0 }; // match winnings waiting in the prize pool (u64 at byte 529)
 }
 // The pack waiting to be opened (one per player): kind u8 (0 none, 1 booster, 2 box), count u8, target slot u64, at byte 513.
 function decodePending(d) {
@@ -434,7 +437,22 @@ async function claimTimeout(wallet, matchId) {
     m(me, false, true), m(configPda()), m(g, true), m(A, true), m(playerPda(A), true), m(playerPda(B), true), m(vaultPda(g), true), m(k.mint), m(ataOf(A), true), m(ataOf(B), true), m(k.token)] })]]);
 }
 
+// ---------- multiplayer winnings: the game server credits the winner, the winner claims from the prize pool ----------
+const ixAtaIdempotent = (payer, owner) => { const k = keys(); return new TransactionInstruction({ programId: k.ata, data: Buffer.from([1]), keys: [
+  m(payer, true, true), m(ataOf(owner), true), m(owner), m(k.mint), m(k.system), m(k.token)] }); };
+const ixClaimWinnings = (owner) => { const k = keys(); return new TransactionInstruction({ programId: k.program, data: data("claim_winnings"), keys: [
+  m(owner, false, true), m(configPda()), m(playerPda(owner), true), m(prizesPda(), true), m(k.mint), m(ataOf(owner), true), m(k.token)] }); };
+async function claimWinnings(wallet) { const me = pk(wallet.address); return run(wallet, [[ixAtaIdempotent(me, me), ixClaimWinnings(me)]]); }
+// Sign a plain-text message (used to log in to the multiplayer server). Returns the 64-byte signature as base64.
+async function signMessage(wallet, text) {
+  const msg = new TextEncoder().encode(text);
+  let sig;
+  if (wallet.legacy) { if (!wallet.legacy.signMessage) throw new Error("This wallet can't sign messages"); const r = await wallet.legacy.signMessage(msg, "utf8"); sig = r.signature || r; }
+  else { const f = wallet.wallet.features["solana:signMessage"]; if (!f) throw new Error(wallet.wallet.name + " can't sign messages"); const [r] = await f.signMessage({ account: wallet.account, message: msg }); sig = r.signature; }
+  return Buffer.from(sig).toString("base64");
+}
+
 window.StonkChain = { D, fresh, rpcUrl, config, player, nameTaken, players, stonkBalance, solBalance, listings, createPlayer, buyStarter, buyPacks, open, list, cancel, buyListing,
-  createMatch, joinMatch, cancelMatch, claimTimeout, readMatch, openMatches, friendly, USERNAME,
-  _test: { ixCreatePlayer, ixBuyStarter, ixBuyPacks, ixReveal, ixClosePack, ixList, ixCancel, ixBuyListing, playerPda, namePda, listingPda, matchPda, vaultPda, ataOf, configPda, decodeConfig, decodePlayer, decodePending, parseEvents, decodeListing, decodeMatch, enc58, tx, Keypair } };
+  createMatch, joinMatch, cancelMatch, claimTimeout, readMatch, openMatches, claimWinnings, signMessage, accountIxs, friendly, USERNAME,
+  _test: { ixCreatePlayer, ixBuyStarter, ixBuyPacks, ixReveal, ixClosePack, ixList, ixCancel, ixBuyListing, playerPda, namePda, listingPda, matchPda, vaultPda, ataOf, configPda, decodeConfig, decodePlayer, decodePending, parseEvents, decodeListing, decodeMatch, enc58, tx, Keypair, prizesPda, ixClaimWinnings, ixAtaIdempotent } };
 window.dispatchEvent(new Event("stonkchain-ready"));
