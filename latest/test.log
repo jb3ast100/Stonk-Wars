@@ -312,27 +312,27 @@
    [1m[94m= [0m[1mnote[0m: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
    [1m[94m= [0m[1mnote[0m: this warning originates in the attribute macro `program` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-[1m[33mwarning[0m: `stonk_wars` (lib test) generated 26 warnings
-[1m[33mwarning[0m: `stonk_wars` (lib) generated 26 warnings (26 duplicates)
-[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 2.62s
+[1m[33mwarning[0m: `stonk_wars` (lib) generated 26 warnings
+[1m[33mwarning[0m: `stonk_wars` (lib test) generated 26 warnings (26 duplicates)
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 3.53s
 [1m[92m     Running[0m unittests src/lib.rs (target/debug/deps/stonk_wars-f058016a1613a7b2)
 
 running 13 tests
-test fees::tests::mint_splits_half_and_half ... ok
 test fees::tests::match_pays_45_and_house_takes_5 ... ok
-test fees::tests::trade_fee_is_ten_percent_half_burned ... ok
+test fees::tests::mint_splits_half_and_half ... ok
 test instructions::packs::tests::finds_slot_hashes_newest_first ... ok
 test instructions::players::tests::usernames ... ok
-test rng::tests::different_randomness_different_cards ... ok
+test fees::tests::trade_fee_is_ten_percent_half_burned ... ok
 test instructions::packs::tests::pending_pack_round_trips_after_player_data ... ok
-test rng::tests::box_is_24_packs ... ok
-test rng::tests::wild_boundaries ... ok
 test rng::tests::booster_layout ... ok
-test state::tests::total_burned_offset_is_stable ... ok
+test rng::tests::box_is_24_packs ... ok
+test rng::tests::different_randomness_different_cards ... ok
+test rng::tests::wild_boundaries ... ok
 test state::tests::player_offsets_are_stable ... ok
+test state::tests::total_burned_offset_is_stable ... ok
 test rng::tests::wild_odds_match_spec ... ok
 
-test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 
 [1m[92m     Running[0m tests/integration.rs (target/debug/deps/integration-67e54d47a9d686c3)
 
@@ -347,28 +347,13 @@ test match_cancel_and_timeout_refund ... ok
 test live_match_pays_winner_45_and_records_w_l_d ... ok
 test pause_blocks_buying_but_admin_only ... ok
 test starter_deck_goes_into_inventory_and_burns_half ... ok
-test queue_tickets_are_paid_up_front_and_paired_by_the_server ... FAILED
+test queue_tickets_are_paid_up_front_and_paired_by_the_server ... ok
 
-failures:
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.35s
 
----- queue_tickets_are_paid_up_front_and_paired_by_the_server stdout ----
+[1m[92m   Doc-tests[0m stonk_wars
 
-thread 'queue_tickets_are_paid_up_front_and_paired_by_the_server' (2687) panicked at programs/stonk_wars/tests/integration.rs:95:23:
-expected "CannotJoinOwnMatch" in:
-InstructionError(1, Custom(2040))
-Program ComputeBudget111111111111111111111111111111 invoke [1]
-Program ComputeBudget111111111111111111111111111111 success
-Program FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg invoke [1]
-Program log: Instruction: PairMatch
-Program log: AnchorError caused by account: other. Error Code: ConstraintDuplicateMutableAccount. Error Number: 2040. Error Message: A duplicate mutable account constraint was violated.
-Program FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg consumed 11880 of 1399850 compute units
-Program FZJuCBgfpbnaHJaCL1k6or5R236eWHppPs4vcv2DhRXg failed: custom program error: 0x7f8
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+running 0 tests
 
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-failures:
-    queue_tickets_are_paid_up_front_and_paired_by_the_server
-
-test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
-
-[1m[91merror[0m: test failed, to rerun pass `-p stonk_wars --test integration`
