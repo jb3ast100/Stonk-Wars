@@ -1,0 +1,42 @@
+{
+ "name": "$CRWV CoreWeave",
+ "symbol": "STONKW",
+ "description": "Every Market Roll move on it is 1 bigger, up or down. Stonk Wars card #106. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/106.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "CRWV"
+  },
+  {
+   "trait_type": "Type",
+   "value": "ticker"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Uncommon"
+  },
+  {
+   "trait_type": "Price",
+   "value": 10
+  },
+  {
+   "trait_type": "Beta",
+   "value": 2
+  },
+  {
+   "trait_type": "Keyword",
+   "value": "Levered"
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/106.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

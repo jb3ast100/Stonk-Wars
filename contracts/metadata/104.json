@@ -1,0 +1,42 @@
+{
+ "name": "$USO US Oil Fund",
+ "symbol": "STONKW",
+ "description": "When the phase becomes Euphoria or Capitulation, Pump 2. Stonk Wars card #104. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/104.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "USO"
+  },
+  {
+   "trait_type": "Type",
+   "value": "ticker"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Uncommon"
+  },
+  {
+   "trait_type": "Price",
+   "value": 16
+  },
+  {
+   "trait_type": "Beta",
+   "value": 1
+  },
+  {
+   "trait_type": "Keyword",
+   "value": "Supply Shock"
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/104.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

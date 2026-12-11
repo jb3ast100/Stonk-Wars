@@ -132,6 +132,75 @@ pub fn join_match(mut ctx: Context<JoinMatch>) -> Result<()> {
     Ok(())
 }
 
+// ---------- pair two queue tickets (server) ----------
+
+#[derive(Accounts)]
+pub struct PairMatch<'info> {
+    /// The game server's key. Queue tickets are matches whose `invited` is this key, so no player can
+    /// join one directly: only the server can pair them, and only with another paid ticket.
+    pub settle_authority: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = settle_authority @ StonkError::Unauthorized)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(
+        mut, seeds = [MATCH_SEED, &game.match_id.to_le_bytes()], bump = game.bump,
+        constraint = game.status == MATCH_OPEN @ StonkError::MatchNotOpen,
+        constraint = game.invited == config.settle_authority @ StonkError::NotInvited
+    )]
+    pub game: Box<Account<'info, Match>>,
+    #[account(mut, seeds = [VAULT_SEED, game.key().as_ref()], bump = game.vault_bump)]
+    pub vault: Box<InterfaceAccount<'info, TokenAccount>>,
+    #[account(
+        mut, close = player_b,
+        seeds = [MATCH_SEED, &other.match_id.to_le_bytes()], bump = other.bump,
+        constraint = other.status == MATCH_OPEN @ StonkError::MatchNotOpen,
+        constraint = other.invited == config.settle_authority @ StonkError::NotInvited,
+        constraint = other.entry == game.entry @ StonkError::AccountMismatch,
+        constraint = other.player_a != game.player_a @ StonkError::CannotJoinOwnMatch
+    )]
+    pub other: Box<Account<'info, Match>>,
+    #[account(mut, seeds = [VAULT_SEED, other.key().as_ref()], bump = other.vault_bump)]
+    pub other_vault: Box<InterfaceAccount<'info, TokenAccount>>,
+    /// CHECK: must be other.player_a; becomes player B and gets the second ticket's rent back.
+    #[account(mut, address = other.player_a @ StonkError::AccountMismatch)]
+    pub player_b: UncheckedAccount<'info>,
+    #[account(seeds = [PLAYER_SEED, other.player_a.as_ref()], bump = player_b_account.bump)]
+    pub player_b_account: Box<Account<'info, Player>>,
+    #[account(address = config.stonk_mint)]
+    pub stonk_mint: Box<InterfaceAccount<'info, Mint>>,
+    pub token_program: Interface<'info, TokenInterface>,
+}
+
+/// Pay-to-queue: each player opens a queue ticket (a match with `invited` = the server key) and pays the
+/// entry up front. The server pairs two tickets: the second ticket's stake moves into the first ticket's
+/// escrow, its owner becomes player B, and the match goes active. A player can still `cancel_match` their
+/// own ticket for a full refund at any time before it is paired.
+pub fn pair_match(mut ctx: Context<PairMatch>) -> Result<()> {
+    not_paused(&ctx.accounts.config)?;
+    let a = &mut ctx.accounts;
+    let id = a.other.match_id.to_le_bytes();
+    let seeds: &[&[u8]] = &[MATCH_SEED, &id, &[a.other.bump]];
+    let tp = a.token_program.to_account_info();
+    let other = a.other.to_account_info();
+    transfer(
+        &tp,
+        &a.stonk_mint.to_account_info(),
+        &a.other_vault.to_account_info(),
+        &a.vault.to_account_info(),
+        &other,
+        Some(&[seeds]),
+        a.other_vault.amount,
+        a.config.stonk_decimals,
+    )?;
+    close_vault(&tp, &a.other_vault.to_account_info(), &a.player_b.to_account_info(), &other, seeds)?;
+    let b = a.other.player_a;
+    let g = &mut a.game;
+    g.player_b = b;
+    g.status = MATCH_ACTIVE;
+    g.started_at = Clock::get()?.unix_timestamp;
+    emit!(MatchStarted { match_id: g.match_id, player_a: g.player_a, player_b: b });
+    Ok(())
+}
+
 // ---------- shared payout helpers ----------
 
 fn close_vault<'info>(

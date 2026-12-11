@@ -1,0 +1,42 @@
+{
+ "name": "$SGOV 0-3 Month Treasury ETF",
+ "symbol": "STONKW",
+ "description": "Beta 0: the market never moves it. Short Sells can't target it except in Capitulation. Stonk Wars card #108. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/108.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "SGOV"
+  },
+  {
+   "trait_type": "Type",
+   "value": "ticker"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Legendary"
+  },
+  {
+   "trait_type": "Price",
+   "value": 14
+  },
+  {
+   "trait_type": "Beta",
+   "value": 0
+  },
+  {
+   "trait_type": "Keyword",
+   "value": "Cash Position"
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/108.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

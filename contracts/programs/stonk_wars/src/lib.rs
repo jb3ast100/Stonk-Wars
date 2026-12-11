@@ -93,6 +93,9 @@ pub mod stonk_wars {
     pub fn join_match(ctx: Context<JoinMatch>) -> Result<()> {
         instructions::matches::join_match(ctx)
     }
+    pub fn pair_match(ctx: Context<PairMatch>) -> Result<()> {
+        instructions::matches::pair_match(ctx)
+    }
     pub fn cancel_match(ctx: Context<CancelMatch>) -> Result<()> {
         instructions::matches::cancel_match(ctx)
     }

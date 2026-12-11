@@ -771,6 +771,62 @@
    "type": "whale",
    "name": "Pepe King of Memes",
    "rarity": 3
+  },
+  {
+   "id": 104,
+   "key": "USO",
+   "type": "ticker",
+   "name": "$USO US Oil Fund",
+   "rarity": 1
+  },
+  {
+   "id": 105,
+   "key": "ANT",
+   "type": "ticker",
+   "name": "$ANT Anthropic",
+   "rarity": 3
+  },
+  {
+   "id": 106,
+   "key": "CRWV",
+   "type": "ticker",
+   "name": "$CRWV CoreWeave",
+   "rarity": 1
+  },
+  {
+   "id": 107,
+   "key": "WMT",
+   "type": "ticker",
+   "name": "$WMT Walmart",
+   "rarity": 0
+  },
+  {
+   "id": 108,
+   "key": "SGOV",
+   "type": "ticker",
+   "name": "$SGOV 0-3 Month Treasury ETF",
+   "rarity": 4
+  },
+  {
+   "id": 109,
+   "key": "vc",
+   "type": "whale",
+   "name": "VC Investor",
+   "rarity": 2
+  },
+  {
+   "id": 110,
+   "key": "vamp",
+   "type": "whale",
+   "name": "Liquidity Vampire",
+   "rarity": 3
+  },
+  {
+   "id": 111,
+   "key": "quant",
+   "type": "whale",
+   "name": "Quant Wizard",
+   "rarity": 2
   }
  ]
 }

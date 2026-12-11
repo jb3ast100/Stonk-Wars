@@ -610,6 +610,10 @@ fn exchange_moves_cards_and_takes_10_percent_half_burned() {
 }
 
 fn create_match_ix(env: &Env, a: &Pubkey, a_ata: &Pubkey, id: u64) -> Instruction {
+    ticket_ix(env, a, a_ata, id, Pubkey::default())
+}
+
+fn ticket_ix(env: &Env, a: &Pubkey, a_ata: &Pubkey, id: u64, invited: Pubkey) -> Instruction {
     let game = match_pda(id);
     Instruction {
         program_id: stonk_wars::ID,
@@ -625,7 +629,7 @@ fn create_match_ix(env: &Env, a: &Pubkey, a_ata: &Pubkey, id: u64) -> Instructio
             system_program: SYSTEM,
         }
         .to_account_metas(None),
-        data: stonk_wars::instruction::CreateMatch { match_id: id, invited: Pubkey::default() }.data(),
+        data: stonk_wars::instruction::CreateMatch { match_id: id, invited }.data(),
     }
 }
 
@@ -766,6 +770,92 @@ fn live_match_pays_winner_45_and_records_w_l_d() {
     assert_eq!((pa.wins, pa.losses, pa.draws), (1, 1, 1));
     assert_eq!((pb.wins, pb.losses, pb.draws), (1, 1, 1));
     assert_eq!(env.config().matches_settled, 3);
+}
+
+fn pair_ix(env: &Env, signer: &Pubkey, id: u64, other_id: u64, b: &Pubkey) -> Instruction {
+    let (game, other) = (match_pda(id), match_pda(other_id));
+    Instruction {
+        program_id: stonk_wars::ID,
+        accounts: stonk_wars::accounts::PairMatch {
+            settle_authority: *signer,
+            config: config_pda(),
+            game,
+            vault: vault_pda(&game),
+            other,
+            other_vault: vault_pda(&other),
+            player_b: *b,
+            player_b_account: player_pda(b),
+            stonk_mint: env.mint,
+            token_program: spl_token::ID,
+        }
+        .to_account_metas(None),
+        data: stonk_wars::instruction::PairMatch {}.data(),
+    }
+}
+
+fn cancel_ix(env: &Env, a: &Pubkey, a_ata: &Pubkey, id: u64) -> Instruction {
+    let game = match_pda(id);
+    Instruction {
+        program_id: stonk_wars::ID,
+        accounts: stonk_wars::accounts::CancelMatch {
+            player_a: *a,
+            config: config_pda(),
+            game,
+            vault: vault_pda(&game),
+            stonk_mint: env.mint,
+            player_a_token: *a_ata,
+            token_program: spl_token::ID,
+        }
+        .to_account_metas(None),
+        data: stonk_wars::instruction::CancelMatch {}.data(),
+    }
+}
+
+#[test]
+fn queue_tickets_are_paid_up_front_and_paired_by_the_server() {
+    let Some(mut env) = setup() else { return };
+    let (a, a_ata) = env.user(100);
+    let (b, b_ata) = env.user(100);
+    let (c, c_ata) = env.user(100);
+    let server = env.server.insecure_clone();
+    env.svm.airdrop(&server.pubkey(), 1_000_000_000).unwrap();
+    let sk = server.pubkey();
+
+    // Each player pays the entry when they join the queue.
+    env.ok(&[ticket_ix(&env, &a.pubkey(), &a_ata, 20, sk)], &[&a]);
+    env.ok(&[ticket_ix(&env, &b.pubkey(), &b_ata, 21, sk)], &[&b]);
+    env.ok(&[ticket_ix(&env, &c.pubkey(), &c_ata, 22, sk)], &[&c]);
+    assert_eq!(env.balance(&a_ata), 75 * D);
+    assert_eq!(env.balance(&b_ata), 75 * D);
+
+    // Nobody can join a ticket directly, and only the server can pair.
+    env.fails(&[join_match_ix(&env, &b.pubkey(), &b_ata, 20)], &[&b], "NotInvited");
+    env.fails(&[pair_ix(&env, &a.pubkey(), 20, 21, &b.pubkey())], &[&a], "Unauthorized");
+    env.fails(&[pair_ix(&env, &sk, 20, 20, &a.pubkey())], &[&server], "CannotJoinOwnMatch");
+
+    // A plain open match (not a ticket) can't be pulled into a pairing.
+    env.ok(&[create_match_ix(&env, &c.pubkey(), &c_ata, 23)], &[&c]);
+    env.fails(&[pair_ix(&env, &sk, 20, 23, &c.pubkey())], &[&server], "NotInvited");
+    env.ok(&[cancel_ix(&env, &c.pubkey(), &c_ata, 23)], &[&c]);
+
+    // C leaves the queue before being matched: full refund.
+    env.ok(&[cancel_ix(&env, &c.pubkey(), &c_ata, 22)], &[&c]);
+    assert_eq!(env.balance(&c_ata), 100 * D);
+    env.fails(&[pair_ix(&env, &sk, 20, 22, &c.pubkey())], &[&server], "AccountNotInitialized");
+
+    // The server pairs A and B: B's stake moves into A's escrow and B's ticket closes.
+    env.ok(&[pair_ix(&env, &sk, 20, 21, &b.pubkey())], &[&server]);
+    assert_eq!(env.balance(&vault_pda(&match_pda(20))), 50 * D);
+    assert!(env.svm.get_account(&match_pda(21)).map_or(true, |x| x.lamports == 0));
+    assert!(env.svm.get_account(&vault_pda(&match_pda(21))).map_or(true, |x| x.lamports == 0));
+    // Paired tickets can't be cancelled or paired again.
+    env.fails(&[cancel_ix(&env, &a.pubkey(), &a_ata, 20)], &[&a], "MatchNotOpen");
+
+    env.ok(&[settle_ix(&env, &sk, &a.pubkey(), &b.pubkey(), &a_ata, &b_ata, 20, 1)], &[&server]);
+    env.ok(&[claim_ix(&env, &b.pubkey(), &b_ata)], &[&b]);
+    assert_eq!(env.balance(&b_ata), 120 * D);
+    assert_eq!(env.balance(&a_ata), 75 * D);
+    assert_eq!(env.balance(&env.treasury), 5 * D);
 }
 
 #[test]

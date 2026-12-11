@@ -1,0 +1,42 @@
+{
+ "name": "$ANT Anthropic",
+ "symbol": "STONKW",
+ "description": "Beta changes with the phase: Accumulation ×1, Bull Run ×2, Euphoria ×3, Capitulation ×2, Bear Market ×0.5. Stonk Wars card #105. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/105.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "ANT"
+  },
+  {
+   "trait_type": "Type",
+   "value": "ticker"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Epic"
+  },
+  {
+   "trait_type": "Price",
+   "value": 18
+  },
+  {
+   "trait_type": "Beta",
+   "value": 2
+  },
+  {
+   "trait_type": "Keyword",
+   "value": "Adaptive"
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/105.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}

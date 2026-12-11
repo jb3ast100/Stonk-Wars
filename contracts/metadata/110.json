@@ -1,0 +1,38 @@
+{
+ "name": "Liquidity Vampire",
+ "symbol": "STONKW",
+ "description": "The enemy gets 2 less Capital each turn (never below 1). Stonk Wars card #110. Rarity marks collectibility only and never changes a card's power.",
+ "image": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/110.svg",
+ "external_url": "https://stonkwars.xyz",
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "vamp"
+  },
+  {
+   "trait_type": "Type",
+   "value": "whale"
+  },
+  {
+   "trait_type": "Rarity",
+   "value": "Epic"
+  },
+  {
+   "trait_type": "Cost",
+   "value": 5
+  },
+  {
+   "trait_type": "Bankroll",
+   "value": 5
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://raw.githubusercontent.com/jb3ast100/stonk-wars/contracts/contracts/metadata/img/110.svg",
+    "type": "image/svg+xml"
+   }
+  ]
+ }
+}
