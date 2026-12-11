@@ -831,7 +831,7 @@ fn queue_tickets_are_paid_up_front_and_paired_by_the_server() {
     // Nobody can join a ticket directly, and only the server can pair.
     env.fails(&[join_match_ix(&env, &b.pubkey(), &b_ata, 20)], &[&b], "NotInvited");
     env.fails(&[pair_ix(&env, &a.pubkey(), 20, 21, &b.pubkey())], &[&a], "Unauthorized");
-    env.fails(&[pair_ix(&env, &sk, 20, 20, &a.pubkey())], &[&server], "CannotJoinOwnMatch");
+    env.fails(&[pair_ix(&env, &sk, 20, 20, &a.pubkey())], &[&server], "ConstraintDuplicateMutableAccount");
 
     // A plain open match (not a ticket) can't be pulled into a pairing.
     env.ok(&[create_match_ix(&env, &c.pubkey(), &c_ata, 23)], &[&c]);
