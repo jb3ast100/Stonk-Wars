@@ -174,6 +174,10 @@ const ART={
  dial:'<path d="M4 34a20 20 0 0 1 40 0z" fill="currentColor"/><path d="M8 34a16 16 0 0 1 32 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 4"/><path d="M24 34 35 18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="34" r="4" fill="#fff"/><rect x="6" y="38" width="36" height="6" rx="2" fill="#fff" opacity=".85"/>',
  iceberg:'<path d="M2 24h44" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M14 24l8-16 6 8 4-4 6 12z" fill="#fff"/><path d="M10 24h30l-6 20H16z" fill="currentColor" opacity=".85"/>',
  apple:'<path d="M24 14c-4-4-14-3-16 6-2 10 4 24 10 24 3 0 4-2 6-2s3 2 6 2c6 0 12-14 10-24-2-9-12-10-16-6z" fill="currentColor"/><path d="M24 14c0-5 2-9 5-11" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M26 9c4-4 9-3 10-2-3 4-7 4-10 2z" fill="#fff" opacity=".85"/><ellipse cx="15" cy="22" rx="3" ry="5" fill="#fff" opacity=".3"/>',
+ barrel:'<rect x="9" y="4" width="30" height="40" rx="6" fill="currentColor"/><path d="M9 15h30M9 33h30" stroke="#fff" stroke-opacity=".6" stroke-width="2.4"/><path d="M24 19c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z" fill="#fff"/>',
+ spark:'<g stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M24 4v40M6 14l36 20M6 34l36-20"/></g><circle cx="24" cy="24" r="6" fill="#fff"/>',
+ cart:'<path d="M2 6h8l6 26h24l5-18H13" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M15 16h28l-4 12H18z" fill="currentColor" opacity=".7"/><circle cx="19" cy="40" r="4" fill="#fff"/><circle cx="37" cy="40" r="4" fill="#fff"/>',
+ bill:'<rect x="2" y="10" width="44" height="28" rx="4" fill="currentColor"/><rect x="6" y="14" width="36" height="20" rx="2" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/><circle cx="24" cy="24" r="6" fill="#fff" opacity=".9"/><path d="M24 20v8M22 22h4" stroke="currentColor" stroke-width="1.6"/>',
  bell:'<path d="M24 4a3 3 0 0 1 3 3c8 2 11 9 11 18v8l4 5H6l4-5v-8c0-9 3-16 11-18a3 3 0 0 1 3-3z" fill="currentColor"/><circle cx="24" cy="42" r="4" fill="#fff"/><path d="M2 12q3-6 8-8M46 12q-3-6-8-8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
 };
 function seedLine(str){let h=0;for(const ch of str)h=(h*31+ch.charCodeAt(0))>>>0;const pts=[];let y=40;for(let x=0;x<=120;x+=10){h=(h*1103515245+12345)>>>0;y=Math.max(10,Math.min(58,y+((h>>>16)%17)-8));pts.push(x+','+y)}return pts.join(' ')}
@@ -219,7 +223,12 @@ const TK=[
  {id:'XRP',s:'XRP',nm:'XRP',p:14,b:2,h:195,art:'swirl',r:'R',a:'Ignores the first Dump each round.'},
  {id:'AMZN',s:'AMZN',nm:'Amazon',p:22,b:1,h:30,art:'parachute',r:'R',a:'Your Events that Pump give +1.'},
  {id:'BRKB',s:'BRK.B',nm:'Berkshire Hathaway',p:28,b:.5,h:40,art:'vault',r:'L',kw:'Buyback',a:'The first time it drops below 10, Pump 5.'},
- {id:'STONK',s:'STONK',nm:'StonkFun',p:10,b:3,h:195,art:'rocket',r:'L',a:'Start of your turn in Euphoria: Pump 2.'}];
+ {id:'STONK',s:'STONK',nm:'StonkFun',p:10,b:3,h:195,art:'rocket',r:'L',a:'Start of your turn in Euphoria: Pump 2.'},
+ {id:'USO',s:'USO',nm:'US Oil Fund',p:16,b:1,h:25,art:'barrel',r:'U',kw:'Supply Shock',a:'When the phase becomes Euphoria or Capitulation, Pump 2.'},
+ {id:'ANT',s:'ANT',nm:'Anthropic',p:18,b:2,bp:[1,2,3,2,.5],h:22,art:'spark',r:'E',kw:'Adaptive',a:'Beta changes with the phase: Accumulation ×1, Bull Run ×2, Euphoria ×3, Capitulation ×2, Bear Market ×0.5.'},
+ {id:'CRWV',s:'CRWV',nm:'CoreWeave',p:10,b:2,h:265,art:'chip',r:'U',kw:'Levered',a:'Every Market Roll move on it is 1 bigger, up or down.'},
+ {id:'WMT',s:'WMT',nm:'Walmart',p:22,b:.5,h:210,art:'cart',r:'C',a:'Start of your turn in Capitulation or Bear Market: Pump 1 on your lowest other Ticker.'},
+ {id:'SGOV',s:'SGOV',nm:'0-3 Month Treasury ETF',p:14,b:0,h:150,art:'bill',r:'L',kw:'Cash Position',a:"Beta 0: the market never moves it. Short Sells can't target it except in Capitulation."}];
 
 const CD={
  pump:{n:'Pump It',t:'event',c:1,tg:'own',x:'Pump 3 your Ticker.',fx:(p,t)=>pump(t,3),ai:p=>aiPump(p,3)},
@@ -244,16 +253,19 @@ const CD={
  dipbuy:{n:'Dip Buyer',t:'whale',c:2,bank:3,x:'Start of your turn: Pump 1 on each of your Tickers below 6.'},
  paper:{n:'Paper Hands Fund',t:'whale',c:3,bank:4,x:"Start of your turn: Dump 1 on the enemy's highest Ticker."},
  mm:{n:'Market Maker',t:'whale',c:3,bank:4,x:'Your Short Sell does +1.'},
- earnbeat:{n:'Earnings Beat',t:'event',c:2,tg:'ownLowB',x:'Pump 5 on your Ticker with Beta 1 or less.',fx:(p,t)=>pump(t,5),ai:p=>{const t=dumpable(p).filter(x=>Math.abs(x.d.b)<=1).sort((a,b)=>a.v-b.v)[0];return t?{t,s:4}:{s:0}}},
- earnmiss:{n:'Earnings Miss',t:'event',c:2,tg:'enemyHiB',x:'Dump 5 on an enemy Ticker with Beta 2 or more.',fx:(p,t)=>dump(t,5),ai:p=>{const L=hittable(opp(p)).filter(x=>x.d.b>=2);if(!L.length)return{s:0};const t=L.sort((a,b)=>a.v-b.v)[0];return{t,s:kills(t,5)?12:4}}},
+ vc:{n:'VC Investor',t:'whale',c:4,bank:4,x:'Start of your turn: +2 Capital.'},
+ vamp:{n:'Liquidity Vampire',t:'whale',c:5,bank:5,x:"The enemy gets 2 less Capital each turn (never below 1)."},
+ quant:{n:'Quant Wizard',t:'whale',c:3,bank:4,x:'Once each round, after the Market Roll, you may reroll it. The new roll stands.'},
+ earnbeat:{n:'Earnings Beat',t:'event',c:2,tg:'ownLowB',x:'Pump 5 on your Ticker with Beta 1 or less.',fx:(p,t)=>pump(t,5),ai:p=>{const t=dumpable(p).filter(x=>Math.abs(B(x))<=1).sort((a,b)=>a.v-b.v)[0];return t?{t,s:4}:{s:0}}},
+ earnmiss:{n:'Earnings Miss',t:'event',c:2,tg:'enemyHiB',x:'Dump 5 on an enemy Ticker with Beta 2 or more.',fx:(p,t)=>dump(t,5),ai:p=>{const L=hittable(opp(p)).filter(x=>B(x)>=2);if(!L.length)return{s:0};const t=L.sort((a,b)=>a.v-b.v)[0];return{t,s:kills(t,5)?12:4}}},
  dividend:{n:'Dividend Day',t:'event',c:2,x:'Gain 2 extra Capital on your next turn.',fx:p=>{p.bonus=(p.bonus||0)+2},ai:p=>({s:2.5})},
  buydip:{n:'Buy the Dip',t:'event',c:1,x:'Pump 2 on your lowest Ticker.',fx:p=>pump(low(p),2),ai:p=>({s:low(p)?2.5:0})},
  headline:{n:'Bad Headline',t:'event',c:1,tg:'enemyT',x:'Dump 2 on an enemy Ticker.',fx:(p,t)=>dump(t,2),ai:p=>aiDump(p,2,0)},
  dd:{n:'Due Diligence',t:'event',c:0,x:'Draw 1 card.',fx:p=>draw(p),ai:p=>({s:1.5})},
- coupon:{n:'Coupon Clip',t:'event',c:1,x:'Pump 1 on each of your Tickers with Beta 1 or less.',fx:p=>dumpable(p).filter(t=>Math.abs(t.d.b)<=1).forEach(t=>pump(t,1)),ai:p=>({s:dumpable(p).filter(t=>Math.abs(t.d.b)<=1).length*.9})},
- rumor:{n:'Rumor Mill',t:'event',c:1,flash:1,x:'Dump 1 on each enemy Ticker with Beta 2 or more.',fx:p=>hittable(opp(p)).filter(t=>t.d.b>=2).forEach(t=>dump(t,1)),ai:p=>({s:hittable(opp(p)).filter(t=>t.d.b>=2).length*1.1})},
+ coupon:{n:'Coupon Clip',t:'event',c:1,x:'Pump 1 on each of your Tickers with Beta 1 or less.',fx:p=>dumpable(p).filter(t=>Math.abs(B(t))<=1).forEach(t=>pump(t,1)),ai:p=>({s:dumpable(p).filter(t=>Math.abs(B(t))<=1).length*.9})},
+ rumor:{n:'Rumor Mill',t:'event',c:1,flash:1,x:'Dump 1 on each enemy Ticker with Beta 2 or more.',fx:p=>hittable(opp(p)).filter(t=>B(t)>=2).forEach(t=>dump(t,1)),ai:p=>({s:hittable(opp(p)).filter(t=>B(t)>=2).length*1.1})},
  halt:{n:'Trading Halt',t:'event',c:2,flash:1,tg:'anyT',x:"Choose a Ticker. The next Market Roll doesn't move it.",fx:(p,t)=>{t.halt=1;log(`$${t.d.s} is halted for the next roll.`,who(p))},ai:p=>{if(PH[g.ph].avg<0){const t=dumpable(p).sort((a,b)=>a.v-b.v)[0];return t&&t.v<=6?{t,s:5}:{s:0}}return{s:0}}},
- split:{n:'Stock Split',t:'event',c:1,tg:'anyT',x:"Double a Ticker's Beta until the end of the next round.",fx:(p,t)=>{t.bm=2;t.bmEnd=g.round+1;log(`$${t.d.s} splits: Beta doubled.`,who(p))},ai:p=>{if(PH[g.ph].avg>1){const t=dumpable(p).sort((a,b)=>b.d.b-a.d.b)[0];return t?{t,s:3.5}:{s:0}}if(PH[g.ph].avg<-0.5){const t=hittable(opp(p)).sort((a,b)=>b.d.b-a.d.b)[0];return t&&t.d.b>0?{t,s:3.5}:{s:0}}return{s:0}}},
+ split:{n:'Stock Split',t:'event',c:1,tg:'anyT',x:"Double a Ticker's Beta until the end of the next round.",fx:(p,t)=>{t.bm=2;t.bmEnd=g.round+1;log(`$${t.d.s} splits: Beta doubled.`,who(p))},ai:p=>{if(PH[g.ph].avg>1){const t=dumpable(p).sort((a,b)=>B(b)-B(a))[0];return t?{t,s:3.5}:{s:0}}if(PH[g.ph].avg<-0.5){const t=hittable(opp(p)).sort((a,b)=>B(b)-B(a))[0];return t&&B(t)>0?{t,s:3.5}:{s:0}}return{s:0}}},
  report:{n:'Short Report',t:'event',c:3,tg:'enemyT',x:"Dump 2 on an enemy Ticker. If it's their highest, Dump 4 instead.",fx:(p,t)=>dump(t,top(opp(p),1)[0]===t?4:2),ai:p=>{const t=top(opp(p),1)[0];return t&&t.d.id!=='ZEC'?{t,s:3.5}:aiDump(p,2,0)}},
  buyback:{n:'Buyback',t:'event',c:2,tg:'own',x:'Pump 3 on your Ticker and draw 1.',fx:(p,t)=>{pump(t,3);draw(p)},ai:p=>{const r=aiPump(p,3);return r.t?{t:r.t,s:r.s+1.5}:r}},
  crunch:{n:'Liquidity Crunch',t:'event',c:3,x:'Every enemy Whale loses 3 Bankroll.',fx:p=>[...opp(p).wh].forEach(w=>dump(w,3)),ai:p=>({s:opp(p).wh.length*3.5})},
@@ -262,9 +274,9 @@ const CD={
  spiral:{n:'Margin Spiral',t:'event',c:4,x:'Dump 4 on each enemy Ticker priced 8 or less.',fx:p=>hittable(opp(p)).filter(t=>t.v<=8).forEach(t=>dump(t,4)),ai:p=>({s:hittable(opp(p)).filter(t=>t.v<=8).reduce((s,t)=>s+(kills(t,4)?8:3),0)})},
  takeover:{n:'Takeover Bid',t:'event',c:4,tg:'own',x:'Pump 6 on your Ticker.',fx:(p,t)=>pump(t,6),ai:p=>aiPump(p,6)},
  whalehunt:{n:'Whale Hunt',t:'event',c:3,tg:'enemyW',x:'Dump 6 on an enemy Whale and draw 1.',fx:(p,t)=>{dump(t,6);draw(p)},ai:p=>{const w=opp(p).wh.sort((a,b)=>b.v-a.v)[0];return w?{t:w,s:6}:{s:0}}},
- flashcrash:{n:'Flash Crash',t:'event',c:3,flash:1,x:'Dump 3 on every Ticker with Beta 2 or more, on both sides.',fx:()=>g.P.forEach(q=>dumpable(q).filter(t=>t.d.b>=2).forEach(t=>dump(t,3))),ai:p=>{const h=q=>dumpable(q).filter(t=>t.d.b>=2).reduce((s,t)=>s+Math.min(3,t.v)+(kills(t,3)?6:0),0);return{s:h(opp(p))-h(p)}}},
+ flashcrash:{n:'Flash Crash',t:'event',c:3,flash:1,x:'Dump 3 on every Ticker with Beta 2 or more, on both sides.',fx:()=>g.P.forEach(q=>dumpable(q).filter(t=>B(t)>=2).forEach(t=>dump(t,3))),ai:p=>{const h=q=>dumpable(q).filter(t=>B(t)>=2).reduce((s,t)=>s+Math.min(3,t.v)+(kills(t,3)?6:0),0);return{s:h(opp(p))-h(p)}}},
  hostile:{n:'Hostile Takeover',t:'event',c:6,tg:'enemyLow8',x:'Take an enemy Ticker priced 8 or less. One of your Liquidated Tickers goes to them in its place.',fx:(p,t)=>swapTk(p,t),ai:p=>{const t=hittable(opp(p)).filter(x=>x.v<=8).sort((a,b)=>b.v-a.v)[0];return t&&p.tk.some(x=>x.dl)?{t,s:12}:{s:0}}},
- rally:{n:'Meme Rally',t:'event',c:5,x:'Pump 3 on each of your Tickers with Beta 2 or more.',fx:p=>dumpable(p).filter(t=>t.d.b>=2).forEach(t=>pump(t,3)),ai:p=>({s:dumpable(p).filter(t=>t.d.b>=2).length*2.6})},
+ rally:{n:'Meme Rally',t:'event',c:5,x:'Pump 3 on each of your Tickers with Beta 2 or more.',fx:p=>dumpable(p).filter(t=>B(t)>=2).forEach(t=>pump(t,3)),ai:p=>({s:dumpable(p).filter(t=>B(t)>=2).length*2.6})},
  ape:{n:'Market Ape',t:'whale',c:2,bank:3,x:'Start of your turn: Pump 1 on your highest-Beta Ticker.'},
  algo:{n:'Algo Trader',t:'whale',c:3,bank:3,x:'The first card you play each turn costs 1 less.'},
  activist:{n:'Activist Investor',t:'whale',c:5,bank:6,x:'Start of your turn: Dump 3 on an enemy Whale.'},
@@ -296,15 +308,36 @@ const CD={
  iceberg:{n:'Iceberg Order',t:'order',c:2,trig:'counter',x:'When the enemy plays an Event that targets your Ticker or Whale, cancel it.'},
  circuit:{n:'Circuit Trip',t:'order',c:2,trig:'bigroll',x:'When a Market Roll would move any Ticker by 6 or more, cancel that roll for both players.'},
  margin:{n:'Margin Call',t:'order',c:3,trig:'phase',x:'When the phase becomes Capitulation, Dump 3 every enemy Ticker.'}};
-const RAR={chad:'C',techceo:'U',insider:'R',pepeking:'E',pump:'C',fudc:'C',tip:'C',air:'C',hype:'C',pivot:'C',squeeze:'C',breaker:'U',dcb:'U',panic:'U',bail:'U',rug:'U',contagion:'E',rate:'E',crackdown:'R',implode:'L',bagholder:'C',copyt:'C',indexf:'C',dipbuy:'C',mm:'U',paper:'U',infl:'U',shark:'U',accum:'R',duke:'E',baron:'L',limit:'C',stop:'C',trailing:'C',takeprofit:'C',whalealert:'C',rebalance:'U',beartrap:'U',harpoon:'U',iceberg:'R',circuit:'R',margin:'E',earnbeat:'C',earnmiss:'C',dividend:'C',buydip:'C',headline:'C',dd:'C',coupon:'C',rumor:'C',halt:'U',split:'U',report:'U',buyback:'U',crunch:'U',rotation:'U',fedput:'R',spiral:'R',takeover:'R',whalehunt:'R',flashcrash:'R',hostile:'L',rally:'L',ape:'C',algo:'U',activist:'R',sovereign:'L',rumorbuy:'C',sellnews:'C',hedge:'C',shortcover:'U',countershort:'U',whalenet:'R',stoplimit:'L'};
-const ARTC={chad:['whale',28,'shades'],techceo:['whale',215,'headset'],insider:['whale',250,'tie'],pepeking:['whale',125,'crown'],pump:['rocket',140],fudc:['megaphone',0],rug:['rug',15],squeeze:['vise',140],panic:['siren',355],tip:['eye',190],air:['parachute',170],hype:['burst',45],pivot:['swirl',210],breaker:['power',40],implode:['boom',10],bail:['ring',5],dcb:['cat',30],contagion:['virus',100],crackdown:['gavel',35],rate:['dial',265],earnbeat:['rocket',150],earnmiss:['down',0],dividend:['stack',95],buydip:['target',140],headline:['megaphone',20],dd:['eye',170],coupon:['halfcoin',100],rumor:['megaphone',300],halt:['power',0],split:['halfcoin',45],report:['rug',300],buyback:['ring',150],crunch:['vise',200],rotation:['swirl',35],fedput:['shield',210],spiral:['boom',330],takeover:['vault',150],whalehunt:['spear',210],flashcrash:['bolt',0],hostile:['gavel',300],rally:['burst',120],ape:['whale',100],algo:['whale',185,'tophat'],activist:['whale',340],sovereign:['whale',45,'crown'],rumorbuy:['rocket',130],sellnews:['megaphone',45],hedge:['shield',30],shortcover:['target',350],countershort:['spear',0],whalenet:['trap',210],stoplimit:['shield',50],trailing:['shield',95],takeprofit:['stack',140],whalealert:['bell',200],rebalance:['swirl',160],iceberg:['iceberg',200],circuit:['power',200],bagholder:['whale',330],indexf:['whale',90,'tophat'],copyt:['whale',60],dipbuy:['whale',165],paper:['whale',45],mm:['whale',125,'tophat'],accum:['whale',205,'tophat'],shark:['fin',195],duke:['whale',260,'crown'],infl:['whale',300],baron:['bear',25],stop:['shield',140],limit:['target',150],harpoon:['spear',190],beartrap:['trap',20],margin:['bell',0]};
+const RAR={vc:'R',vamp:'E',quant:'R',chad:'C',techceo:'U',insider:'R',pepeking:'E',pump:'C',fudc:'C',tip:'C',air:'C',hype:'C',pivot:'C',squeeze:'C',breaker:'U',dcb:'U',panic:'U',bail:'U',rug:'U',contagion:'E',rate:'E',crackdown:'R',implode:'L',bagholder:'C',copyt:'C',indexf:'C',dipbuy:'C',mm:'U',paper:'U',infl:'U',shark:'U',accum:'R',duke:'E',baron:'L',limit:'C',stop:'C',trailing:'C',takeprofit:'C',whalealert:'C',rebalance:'U',beartrap:'U',harpoon:'U',iceberg:'R',circuit:'R',margin:'E',earnbeat:'C',earnmiss:'C',dividend:'C',buydip:'C',headline:'C',dd:'C',coupon:'C',rumor:'C',halt:'U',split:'U',report:'U',buyback:'U',crunch:'U',rotation:'U',fedput:'R',spiral:'R',takeover:'R',whalehunt:'R',flashcrash:'R',hostile:'L',rally:'L',ape:'C',algo:'U',activist:'R',sovereign:'L',rumorbuy:'C',sellnews:'C',hedge:'C',shortcover:'U',countershort:'U',whalenet:'R',stoplimit:'L'};
+const ARTC={vc:['whale',150,'tophat'],vamp:['whale',300,'mask'],quant:['whale',175,'headset'],chad:['whale',28,'shades'],techceo:['whale',215,'headset'],insider:['whale',250,'tie'],pepeking:['whale',125,'crown'],pump:['rocket',140],fudc:['megaphone',0],rug:['rug',15],squeeze:['vise',140],panic:['siren',355],tip:['eye',190],air:['parachute',170],hype:['burst',45],pivot:['swirl',210],breaker:['power',40],implode:['boom',10],bail:['ring',5],dcb:['cat',30],contagion:['virus',100],crackdown:['gavel',35],rate:['dial',265],earnbeat:['rocket',150],earnmiss:['down',0],dividend:['stack',95],buydip:['target',140],headline:['megaphone',20],dd:['eye',170],coupon:['halfcoin',100],rumor:['megaphone',300],halt:['power',0],split:['halfcoin',45],report:['rug',300],buyback:['ring',150],crunch:['vise',200],rotation:['swirl',35],fedput:['shield',210],spiral:['boom',330],takeover:['vault',150],whalehunt:['spear',210],flashcrash:['bolt',0],hostile:['gavel',300],rally:['burst',120],ape:['whale',100],algo:['whale',185,'tophat'],activist:['whale',340],sovereign:['whale',45,'crown'],rumorbuy:['rocket',130],sellnews:['megaphone',45],hedge:['shield',30],shortcover:['target',350],countershort:['spear',0],whalenet:['trap',210],stoplimit:['shield',50],trailing:['shield',95],takeprofit:['stack',140],whalealert:['bell',200],rebalance:['swirl',160],iceberg:['iceberg',200],circuit:['power',200],bagholder:['whale',330],indexf:['whale',90,'tophat'],copyt:['whale',60],dipbuy:['whale',165],paper:['whale',45],mm:['whale',125,'tophat'],accum:['whale',205,'tophat'],shark:['fin',195],duke:['whale',260,'crown'],infl:['whale',300],baron:['bear',25],stop:['shield',140],limit:['target',150],harpoon:['spear',190],beartrap:['trap',20],margin:['bell',0]};
 const RN={C:'Common',U:'Uncommon',R:'Rare',E:'Epic',L:'Legendary'};
 for(const k in CD){CD[k].id=k;CD[k].r=RAR[k]||'C'}
 const cardArt=id=>{const a=ARTC[id]||['burst',200];return artSVG(a[0],a[1],id,a[2]?ART[a[2]]:'')};
+const PERS=[
+ {id:'random',n:'Wildcard',tag:'Random Tickers and a random deck. Anything goes.',tk:null},
+ {id:'crypto',n:'The Crypto Guy',tag:'Lives for the Bull Run. Pumps coins, hypes the phase forward and never sells.',tk:['SATS','MOON','WOOF','SOL','DEFI'],
+  st:{atk:.9,pump:1.2,whale:1.2,order:1,phase:1.4,econ:1},pref:[0,1,2,-2,-1],
+  deck:{hype:3,pump:2,squeeze:3,rally:2,air:2,tip:2,fudc:2,rug:1,split:1,ape:1,infl:1,chad:1,vc:1,quant:1,copyt:1,rumorbuy:2,takeprofit:2,trailing:1,stoplimit:1}},
+ {id:'meme',n:'Memelord',tag:'Cheap, wild meme names, Pepe King and pure vibes. Plays fast and loose.',tk:['HODL','APE','PEPE','SHIB','STONK'],
+  st:{atk:1.1,pump:1.2,whale:1.3,order:.8,phase:1.2,econ:.7},pref:[-1,1,2,-1,-1],
+  deck:{hype:3,rally:3,squeeze:3,pump:3,fudc:2,panic:1,dcb:2,bail:1,pepeking:1,ape:1,chad:1,infl:1,bagholder:1,quant:1,trailing:3,takeprofit:2,stoplimit:1}},
+ {id:'oracle',n:'The Oracle',tag:'Conservative value investor. Blue chips and cash, slow Pumps, lots of protection, rarely attacks.',tk:['BRKB','AAPL','WMT','SGOV','PEG'],
+  st:{atk:.6,pump:1.2,whale:1,order:1.3,phase:.7,econ:1.3},pref:[1,1,-.5,-1,0],
+  deck:{earnbeat:3,coupon:3,dividend:2,buydip:2,buyback:2,tip:2,rotation:2,fedput:1,halt:1,indexf:1,accum:1,duke:1,vc:1,sovereign:1,dipbuy:1,stop:2,limit:2,stoplimit:1,rebalance:1}},
+ {id:'bear',n:'The Bear',tag:'Inverse ETFs and cash. Drags the market into Capitulation and shorts everything.',tk:['BAG','FUD','SH','GLD','SGOV'],
+  st:{atk:1.4,pump:.8,whale:1,order:1,phase:1.4,econ:.8},pref:[0,-1.5,-1,2,2],
+  deck:{pivot:3,contagion:2,implode:2,panic:2,fudc:3,rug:1,rate:1,spiral:2,flashcrash:2,baron:1,shark:1,paper:1,mm:1,vamp:1,activist:1,margin:2,hedge:2,beartrap:1,countershort:1}},
+ {id:'tech',n:'The Techie',tag:'AI and big tech. Draws lots of cards, runs Tech CEO and Algo Trader, loves a Bull Run.',tk:['PUMP','MSFT','ANT','CRWV','META'],
+  st:{atk:1,pump:1,whale:1.2,order:1,phase:1.1,econ:1.4},pref:[0,1.5,1,-1.5,-.5],
+  deck:{tip:3,buyback:3,earnmiss:2,pump:2,squeeze:2,report:2,split:2,hype:2,techceo:1,algo:1,copyt:1,vc:1,insider:1,quant:1,iceberg:2,takeprofit:2,circuit:1,rumorbuy:1}},
+ {id:'prepper',n:'Doomsday Prepper',tag:'Oil, gold, bonds and canned goods. Waits for the crash and drains your Capital.',tk:['USO','GLD','SGOV','WMT','BOND'],
+  st:{atk:.9,pump:1.1,whale:1,order:1.3,phase:1.1,econ:.9},pref:[0,-.5,0,1,1],
+  deck:{fedput:2,halt:2,earnbeat:3,coupon:3,contagion:1,implode:2,fudc:2,crunch:1,pivot:2,bagholder:1,duke:1,accum:1,dipbuy:1,vamp:1,baron:1,stop:2,hedge:2,stoplimit:1,circuit:1}}];
+const persona=()=>PERS.find(x=>x.id===S.cpu)||PERS[0];
 const DECK={pump:1,fudc:1,rug:1,squeeze:1,panic:1,tip:1,crackdown:2,rate:1,air:1,hype:1,pivot:1,breaker:1,implode:1,bail:1,dcb:1,contagion:1,dipbuy:1,paper:1,mm:1,accum:1,shark:1,duke:1,infl:1,baron:1,stop:1,limit:1,harpoon:1,beartrap:1,margin:1};
 const buildDeck=()=>Object.entries(DECK).flatMap(([k,n])=>Array(n).fill(k));
 
-let g=null,view='draft',pick=new Set(),S={rounds:12,timer:60,tk:5,wh:6,or:6},D={},tab='all',dtab='tickers';
+let g=null,view='draft',pick=new Set(),S={rounds:12,timer:60,tk:5,wh:6,or:6,cpu:'random'},D={},tab='all',dtab='tickers';
 const F0={q:'',type:'all',rar:'all',cost:'all',beta:'all',own:'all',sort:'rarity'};let F={...F0};
 const RORD={L:0,E:1,R:2,U:3,C:4},escH=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const PVP_MAX_ROUNDS=15; // cap for online PvP matches
@@ -317,7 +350,7 @@ function autoFill(d){for(const t of TYPES){const pool=Object.keys(CD).filter(k=>
 const deckOK=()=>quota('event')>=0&&TYPES.every(t=>dcount(D,t)===quota(t));
 const expand=d=>Object.entries(d).flatMap(([k,n])=>Array(n).fill(k));
 function save(){if(MP.own)return mpSaveDeck();try{localStorage.setItem('stonkwars.v1',JSON.stringify({S,D,pick:[...pick]}))}catch(e){}}
-try{const o=JSON.parse(localStorage.getItem('stonkwars.v1')||'null');if(o){S.rounds=o.S?.rounds??S.rounds;S.timer=o.S?.timer??S.timer;D=Object.fromEntries(Object.entries(o.D||{}).filter(([k])=>CD[k]));pick=new Set((o.pick||[]).filter(i=>TK[i]))}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('stonkwars.v1')||'null');if(o){S.rounds=o.S?.rounds??S.rounds;S.timer=o.S?.timer??S.timer;S.cpu=PERS.some(x=>x.id===o.S?.cpu)?o.S.cpu:'random';D=Object.fromEntries(Object.entries(o.D||{}).filter(([k])=>CD[k]));pick=new Set((o.pick||[]).filter(i=>TK[i]))}}catch(e){}
 if(!Object.keys(D).length||!TYPES.every(t=>dcount(D,t)<=quota(t))){D={};for(const[k,n]of Object.entries(DECK)){const t=CD[k].t;const add=Math.min(n,quota(t)-dcount(D,t));if(add>0)D[k]=add}autoFill(D)}
 const ok=G=>G===g&&!g.over;
 const opp=p=>g.P[1-p.i];
@@ -330,6 +363,7 @@ const value=p=>live(p).reduce((s,t)=>s+t.v,0);
 const label=t=>t.ph!=null?PH[t.ph].n:t.w?t.d.n:'$'+t.d.s;
 const kills=(t,n)=>!t.w&&t.v<=n&&!(t.d.dh&&!t.dhu);
 const who=p=>p.ai?'bot':'you';
+const B=(t,ph=g?g.ph:0)=>t.d.bp?t.d.bp[ph]:t.d.b;
 // ---- audio (Web Audio, all synthesized) ----
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -388,7 +422,7 @@ function delist(t){const p=g.P[t.o];
  if(hi>=0&&!g.over){log(`Black Swan! ${p.name} plays ${CD[p.hand[hi]].n} for free.`,who(p));playCard(p,hi,p.hand[hi]==='dcb'?t:null,1)}
  checkWin()}
 function checkWin(){if(g.over)return;const a=!live(g.P[0]).length,b=!live(g.P[1]).length;if(a||b){g.over={w:a&&b?-1:a?1:0,why:'Liquidation'};log(a&&b?'Both portfolios are liquidated.':`${g.P[a?0:1].name==='You'?'You are':'Rival is'} liquidated!`,'mkt')}}
-function setPhase(n,src){if(n===g.ph||g.over)return;if(g.P.some(p=>p.wh.some(w=>w.d.id==='sovereign'))){log(`Sovereign Fund holds the market in ${PH[g.ph].n}.`,'mkt');return}g.ph=n;sfx('phase');log(`${src} moves the market into ${PH[n].n}.`,'mkt');g.P.forEach(p=>p.wh.filter(w=>w.d.id==='insider').forEach(w=>{if(g.over)return;const a=low(p),b=top(opp(p),1)[0];log(`${w.d.n} saw it coming: Pump 2 on ${a?label(a):'nothing'}, Dump 2 on ${b?label(b):'nothing'}.`,who(p));if(a)pump(a,2);if(b)dump(b,2)}));checkWin();g.P.forEach(p=>fireOrder(p,'phasechg'));g.P.forEach(p=>fireOrder(p,'ph'+n));if(n===3){g.P.forEach(p=>live(p).filter(t=>t.d.id==='GLD').forEach(t=>{log(`$${t.d.s} is a Safe Haven: Pump 3.`,who(p));pump(t,3)}));g.P.forEach(p=>fireOrder(p,'phase'))}}
+function setPhase(n,src){if(n===g.ph||g.over)return;if(g.P.some(p=>p.wh.some(w=>w.d.id==='sovereign'))){log(`Sovereign Fund holds the market in ${PH[g.ph].n}.`,'mkt');return}g.ph=n;sfx('phase');log(`${src} moves the market into ${PH[n].n}.`,'mkt');g.P.forEach(p=>p.wh.filter(w=>w.d.id==='insider').forEach(w=>{if(g.over)return;const a=low(p),b=top(opp(p),1)[0];log(`${w.d.n} saw it coming: Pump 2 on ${a?label(a):'nothing'}, Dump 2 on ${b?label(b):'nothing'}.`,who(p));if(a)pump(a,2);if(b)dump(b,2)}));checkWin();g.P.forEach(p=>fireOrder(p,'phasechg'));g.P.forEach(p=>fireOrder(p,'ph'+n));if(n===2||n===3)g.P.forEach(p=>live(p).filter(t=>t.d.id==='USO').forEach(t=>{log(`$${t.d.s} supply shock: Pump 2.`,who(p));pump(t,2)}));if(n===3){g.P.forEach(p=>live(p).filter(t=>t.d.id==='GLD').forEach(t=>{log(`$${t.d.s} is a Safe Haven: Pump 3.`,who(p));pump(t,3)}));g.P.forEach(p=>fireOrder(p,'phase'))}}
 function fireOrder(p,trig,ctx){const i=p.or.findIndex(o=>CD[o].trig===trig);if(i<0||g.over)return false;const id=p.or.splice(i,1)[0];p.disc.push(id);sfx('order');log(`${p.name==='You'?'Your':"Rival's"} Order triggers: ${CD[id].n}.`,who(p));
  if(id==='limit')pump(low(p),3);if(id==='harpoon')dump(ctx,5);if(id==='beartrap')dump(top(opp(p),1)[0],2);if(id==='margin')dumpable(opp(p)).forEach(t=>dump(t,3));if(id==='trailing')pump(ctx,3);if(id==='takeprofit'||id==='whalealert'){draw(p);draw(p)}if(id==='rebalance')pump(low(p),2);if(id==='rumorbuy')dumpable(p).sort((a,b)=>a.v-b.v).slice(0,2).forEach(t=>pump(t,2));if(id==='sellnews')dump(top(opp(p),1)[0],2);if(id==='hedge')pump(low(p),3);if(id==='shortcover'){draw(p);pump(low(p),2)}if(id==='countershort')dump(low(opp(p)),3);checkWin();return true}
 
@@ -401,12 +435,13 @@ function playCard(p,hi,t,free){if(g.net)return g.net('play',{hi,k:t?t.k:null});c
 function ssDmg(p){return(g.ph===3?4:2)+(has(p,'FUD')?1:0)+p.wh.filter(w=>w.d.id==='mm').length}
 function shortSell(p,t){if(g.net)return g.net('short',{k:t.k});p.ss=1;sfx('short');const n=ssDmg(p);log(`${p.name==='You'?'You Short Sell':'Rival Short Sells'} ${label(t)} (Dump ${n}).`,who(p));if(fireOrder(opp(p),'short')){log('The Short Sell is cancelled.','mkt');return}dump(t,n);if(!t.w&&!t.dl&&!g.over&&opp(p).wh.some(w=>w.d.id==='chad')){log(`CHAD never sells: Pump 2 on ${label(t)}.`,who(opp(p)));pump(t,2)}fireOrder(opp(p),'short2');checkWin()}
 const hittable=e=>dumpable(e).filter(t=>t.d.id!=='ZEC');
+const shortable=e=>hittable(e).filter(t=>t.d.id!=='SGOV'||g.ph===3);
 const taunt=e=>e.wh.some(w=>w.d.id==='bagholder');
-function targets(p,sel){const e=opp(p);if(sel.short)return taunt(e)?[...e.wh]:[...hittable(e),...e.wh];const c=CD[p.hand[sel.hi]];
- return c.tg==='ownLowB'?dumpable(p).filter(t=>Math.abs(t.d.b)<=1):c.tg==='enemyHiB'?hittable(e).filter(t=>t.d.b>=2):c.tg==='enemyT'?hittable(e):c.tg==='anyT'?[...live(p),...live(e).filter(t=>t.d.id!=='ZEC')]:c.tg==='enemyW'?[...e.wh]:c.tg==='enemyLow8'?(p.tk.some(t=>t.dl)?hittable(e).filter(t=>t.v<=8):[]):c.tg==='phase'?PHT.filter(x=>x.ph!==g.ph):c.tg==='own'?dumpable(p):c.tg==='enemy'?[...hittable(e),...e.wh]:c.tg==='dead'?p.tk.filter(t=>t.dl):[]}
+function targets(p,sel){const e=opp(p);if(sel.short)return taunt(e)?[...e.wh]:[...shortable(e),...e.wh];const c=CD[p.hand[sel.hi]];
+ return c.tg==='ownLowB'?dumpable(p).filter(t=>Math.abs(B(t))<=1):c.tg==='enemyHiB'?hittable(e).filter(t=>B(t)>=2):c.tg==='enemyT'?hittable(e):c.tg==='anyT'?[...live(p),...live(e).filter(t=>t.d.id!=='ZEC')]:c.tg==='enemyW'?[...e.wh]:c.tg==='enemyLow8'?(p.tk.some(t=>t.dl)?hittable(e).filter(t=>t.v<=8):[]):c.tg==='phase'?PHT.filter(x=>x.ph!==g.ph):c.tg==='own'?dumpable(p):c.tg==='enemy'?[...hittable(e),...e.wh]:c.tg==='dead'?p.tk.filter(t=>t.dl):[]}
 
-function rollCh(p,f){const duke=p.wh.some(w=>w.d.id==='duke');return live(p).map(t=>{if(t.halt)return 0;let c=Math.trunc(f*t.d.b*(t.bm||1));if(p.fedput&&c<0)c=0;if(g.ph===1&&t.d.halv&&c>0)c*=2;if(duke&&c<-2)c=-2;if(t.d.id==='SPY'&&c<-3)c=-3;if(t.d.id==='SPCX'&&g.ph===2&&c>0)c*=2;return c})}
-function applyRoll(f){
+function rollCh(p,f){const duke=p.wh.some(w=>w.d.id==='duke');return live(p).map(t=>{if(t.halt)return 0;let c=Math.trunc(f*B(t)*(t.bm||1));if(p.fedput&&c<0)c=0;if(g.ph===1&&t.d.halv&&c>0)c*=2;if(t.d.id==='CRWV'&&c)c+=Math.sign(c);if(duke&&c<-2)c=-2;if(t.d.id==='SPY'&&c<-3)c=-3;if(t.d.id==='SPCX'&&g.ph===2&&c>0)c*=2;return c})}
+function applyRoll(f){g._f=f;
  const clr=()=>g.P.forEach(p=>{p.fedput=0;p.tk.forEach(t=>t.halt=0)});
  if(g.P.some(p=>rollCh(p,f).some(c=>Math.abs(c)>=6))&&g.P.some(p=>fireOrder(p,'bigroll'))){log('Circuit Trip cancels the Market Roll.','mkt');clr();return}
  for(const p of g.P){if(g.over)return;const L=live(p);
@@ -416,21 +451,23 @@ function applyRoll(f){
   if(ch.some(c=>c>=4))fireOrder(p,'profit');
   if(f>=3)L.forEach(t=>{if(!t.dl&&t.d.id==='WOOF'){pump(t,2);log(`$${t.d.s} catches the hype: Pump 2.`,who(p))}if(!t.dl&&t.d.id==='SHIB'){pump(t,1);log(`$${t.d.s} follows the pack: Pump 1.`,who(p))}})}
  clr();if(f<0)g.P.forEach(p=>fireOrder(p,'after'))}
-function beginTurn(p){p.turns++;p.cap=Math.min(8,p.turns)+(has(p,'DEFI')&&(g.ph===1||g.ph===2)?1:0)+(p.bonus||0);p.bonus=0;p.played=0;draw(p);p.ss=0;if(has(p,'MSFT')&&p.hand.length<=3){draw(p);log(`$MSFT ships an update: draw 1.`,who(p))}
+function beginTurn(p){p.turns++;p.cap=Math.min(8,p.turns)+(has(p,'DEFI')&&(g.ph===1||g.ph===2)?1:0)+(p.bonus||0);p.bonus=0;if(opp(p).wh.some(w=>w.d.id==='vamp')){p.cap=Math.max(1,p.cap-2);log(`Liquidity Vampire drains ${p.name==='You'?'your':"the Rival's"} Capital: −2.`,who(opp(p)))}p.played=0;draw(p);p.ss=0;if(has(p,'MSFT')&&p.hand.length<=3){draw(p);log(`$MSFT ships an update: draw 1.`,who(p))}
  for(const w of[...p.wh]){if(g.over)break;const id=w.d.id,n=w.d.n,W=who(p);
   if(id==='accum'){const t=low(p);if(t){log(`${n} buys the dip: Pump 2 on ${label(t)}.`,W);pump(t,2)}}
   if(id==='shark'){const t=low(opp(p));if(t){log(`${n} bites: Dump 2 on ${label(t)}.`,W);dump(t,2)}}
-  if(id==='infl'){const L=dumpable(p).filter(t=>t.d.b>=2);if(L.length){log(`${n} shills: Pump 1 on ${L.map(label).join(', ')}.`,W);L.forEach(t=>pump(t,1))}}
+  if(id==='infl'){const L=dumpable(p).filter(t=>B(t)>=2);if(L.length){log(`${n} shills: Pump 1 on ${L.map(label).join(', ')}.`,W);L.forEach(t=>pump(t,1))}}
+  if(id==='vc'){p.cap+=2;log(`${n} wires a new round: +2 Capital.`,W)}
   if(id==='indexf'){p.cap++;log(`${n} pays a dividend: +1 Capital.`,W)}
   if(id==='copyt'){draw(p);log(`${n} copies a trade: draw 1.`,W)}
   if(id==='dipbuy'){const L=dumpable(p).filter(t=>t.v<6);if(L.length){log(`${n} scoops ${L.map(label).join(', ')}: Pump 1.`,W);L.forEach(t=>pump(t,1))}}
   if(id==='paper'){const t=top(opp(p),1)[0];if(t){log(`${n} panic-sells ${label(t)}: Dump 1.`,W);dump(t,1)}}
-  if(id==='ape'){const t=dumpable(p).sort((a,b)=>b.d.b-a.d.b)[0];if(t){log(`${n} apes in: Pump 1 on ${label(t)}.`,W);pump(t,1)}}
+  if(id==='ape'){const t=dumpable(p).sort((a,b)=>B(b)-B(a))[0];if(t){log(`${n} apes in: Pump 1 on ${label(t)}.`,W);pump(t,1)}}
   if(id==='activist'){const t=opp(p).wh.slice().sort((a,b)=>a.v-b.v)[0];if(t){log(`${n} goes after ${t.d.n}: Dump 3.`,W);dump(t,3)}}
   if(id==='techceo'){const t=top(p,1)[0],k=g.ph===1?2:1;if(t){log(`${n} rings the opening bell: Pump ${k} on ${label(t)}.`,W);pump(t,k)}}
   if(id==='pepeking'){const L=dumpable(p).filter(t=>t.v<=8);if(L.length){log(`${n} blesses the memes: Pump 2 on ${L.map(label).join(', ')}.`,W);L.forEach(t=>pump(t,2))}}
   if(id==='baron'){const d=g.ph===3?2:1;log(`${n} slams the bid: Dump ${d} on every enemy Ticker.`,W);dumpable(opp(p)).forEach(t=>dump(t,d))}}
  if(g.ph===2)live(p).filter(t=>t.d.id==='STONK').forEach(t=>{log(`$${t.d.s} rides the Euphoria: Pump 2.`,who(p));pump(t,2)});
+ if(g.ph===3||g.ph===4){const wm=live(p).find(t=>t.d.id==='WMT');if(wm){const t=dumpable(p).filter(x=>x!==wm).sort((a,b)=>a.v-b.v)[0];if(t){log(`$WMT rolls back prices: Pump 1 on ${label(t)}.`,who(p));pump(t,1)}}}
  const pt=live(p).find(t=>t.d.id==='PUMP');if(pt)pump(dumpable(p).filter(t=>t!==pt).sort((a,b)=>a.v-b.v)[0],1);checkWin()}
 function swapTk(p,t){const e=opp(p),mine=p.tk.find(x=>x.dl);if(!mine||!t)return;const i=e.tk.indexOf(t),j=p.tk.indexOf(mine);[t.k,mine.k]=[mine.k,t.k];t.o=p.i;mine.o=e.i;e.tk[i]=mine;p.tk[j]=t;log(`${p.name==='You'?'You take':'Rival takes'} $${t.d.s} in a Hostile Takeover.`,who(p))}
 function endTurn(p){if(has(p,'RUG'))dump(top(opp(p),1)[0],1);checkWin()}
@@ -440,35 +477,44 @@ function endRound(){
  if(g.round%2===0&&!g.over){if(g.frozen){g.frozen=0;log('Circuit Breaker holds the phase.','mkt')}else setPhase((g.ph+1)%PH.length,'The phase check')}}
 
 // ---- bot brain ----
-function adv(p,ph){const e=q=>live(q).reduce((s,t)=>s+t.d.b*(t.d.halv&&ph===1?2:1),0);let v=PH[ph].avg*(e(p)-e(opp(p)));
- if(ph===3){const fr=q=>live(q).filter(t=>t.v<=3*t.d.b).length;v+=(fr(opp(p))-fr(p))*3}return v}
+function adv(p,ph){const e=q=>live(q).reduce((s,t)=>s+B(t,ph)*(t.d.halv&&ph===1?2:1),0);let v=PH[ph].avg*(e(p)-e(opp(p)))+(p.ps?.pref?.[ph]||0)*2;
+ if(ph===3){const fr=q=>live(q).filter(t=>t.v<=3*B(t,ph)).length;v+=(fr(opp(p))-fr(p))*3}return v}
 const aiPhase=(p,n)=>({s:(adv(p,n)-adv(p,g.ph))*1.5});
 function hurt(p,n){return dumpable(p).reduce((s,t)=>s+Math.min(n,t.v)+(kills(t,n)?6:0),0)}
 const PHT=PH.map((_,ph)=>({ph,k:'ph'+ph}));
-function aiDump(p,n,w){const e=opp(p);let b={s:0};const add=(t,s)=>{if(s>b.s)b={t,s}};
- hittable(e).forEach(t=>add(t,kills(t,n)?10+t.d.p/4:n*.8+(t.v<=n+3?2:0)+t.d.b*.3));if(w)e.wh.forEach(x=>add(x,x.v<=n?9:n*.6));return b}
+function aiDump(p,n,w,sh){const e=opp(p);let b={s:0};const add=(t,s)=>{if(s>b.s)b={t,s}};
+ (sh?shortable:hittable)(e).forEach(t=>add(t,kills(t,n)?10+t.d.p/4:n*.8+(t.v<=n+3?2:0)+B(t)*.3));if(w)e.wh.forEach(x=>add(x,x.v<=n?9:n*.6));return b}
 function aiPump(p,n){const t=low(p);return t?{t,s:t.v<=4?n*1.5:n*.7}:{s:0}}
 function aiDead(p){const t=p.tk.find(x=>x.dl);return t?{t,s:8}:{s:0}}
 function aiEval(p,id){const c=CD[id];if(c.ai)return c.ai(p);
  if(c.t==='whale')return{s:p.wh.length>=2?0:id==='infl'?3+aiPhase(p,(g.ph+1)%PH.length).s:5+c.c*.5};
  if(p.or.length>=3)return{s:0};
- return{s:{rumorbuy:g.ph===0?3:1.5,sellnews:g.ph===1?3:1.5,hedge:g.ph===3?3:1.5,shortcover:2.5,countershort:2.5,whalenet:opp(p).hand.length>=3?3.5:2,stoplimit:4,trailing:2.5,takeprofit:live(p).some(t=>Math.abs(t.d.b)>=2)?2.5:1,whalealert:1.5,rebalance:2.5,iceberg:3,circuit:g.ph>=2?3:1.5,stop:g.ph>=2?4:2,limit:2.5,harpoon:opp(p).hand.length>=3?3:1.5,beartrap:3,margin:g.ph===1||g.ph===2?4+hurt(opp(p),3)/4:1}[id]}}
+ return{s:{rumorbuy:g.ph===0?3:1.5,sellnews:g.ph===1?3:1.5,hedge:g.ph===3?3:1.5,shortcover:2.5,countershort:2.5,whalenet:opp(p).hand.length>=3?3.5:2,stoplimit:4,trailing:2.5,takeprofit:live(p).some(t=>Math.abs(B(t))>=2)?2.5:1,whalealert:1.5,rebalance:2.5,iceberg:3,circuit:g.ph>=2?3:1.5,stop:g.ph>=2?4:2,limit:2.5,harpoon:opp(p).hand.length>=3?3:1.5,beartrap:3,margin:g.ph===1||g.ph===2?4+hurt(opp(p),3)/4:1}[id]}}
+const PHASEC=new Set(['hype','pivot','breaker','rate']),ECON=new Set(['tip','dd','dividend','buyback']),ATK=new Set(['panic','contagion','implode','rumor','spiral','crunch','crackdown','flashcrash','report','rotation']);
+function cat(id){const c=CD[id];return c.t==='whale'?'whale':c.t==='order'?'order':PHASEC.has(id)?'phase':ECON.has(id)?'econ':ATK.has(id)||/^enemy/.test(c.tg||'')?'atk':'pump'}
 function aiBest(p,flashOnly){let b=null;p.hand.forEach((id,hi)=>{const c=CD[id];if(flashOnly&&!c.flash)return;if(cost(p,id)>p.cap)return;
- const r=aiEval(p,id);if(!r||r.s<=.5||(c.tg&&!r.t))return;const s=r.s-cost(p,id)*.3;if(!b||s>b.s)b={hi,t:r.t,s}});return b}
+ const r=aiEval(p,id);if(!r||r.s<=.5||(c.tg&&!r.t))return;const s=r.s*(p.ps?.st?.[cat(id)]??1)-cost(p,id)*.3;if(!b||s>b.s)b={hi,t:r.t,s}});return b}
 async function aiTurn(G,p){for(let k=0;k<12;k++){const b=aiBest(p);if(!b)break;playCard(p,b.hi,b.t);render();await sleep(850);if(!ok(G))return}
- const r=taunt(opp(p))?{t:opp(p).wh.slice().sort((a,b)=>a.v-b.v)[0]}:aiDump(p,ssDmg(p),1);if(r.t){shortSell(p,r.t);render();await sleep(700)}}
+ const r=taunt(opp(p))?{t:opp(p).wh.slice().sort((a,b)=>a.v-b.v)[0]}:aiDump(p,ssDmg(p),1,1);if(r.t){shortSell(p,r.t);render();await sleep(700)}}
 
 // ---- flow ----
-async function rollMarket(G){g.stage='roll';render();const die=$('#die');die.classList.add('roll');
- for(let i=0;i<9;i++){die.textContent=rnd(PH[g.ph].d);sfx('roll');await sleep(70)}if(!ok(G))return;
+async function rollFace(G){g.stage='roll';render();const die=$('#die');die&&die.classList.add('roll');
+ for(let i=0;i<9;i++){if(die)die.textContent=rnd(PH[g.ph].d);sfx('roll');await sleep(70)}if(!ok(G))return null;
  let f=rnd(PH[g.ph].d);
- if(f==='POP'){sfx('pop');g.face='POP';log('POP! The Euphoria bubble bursts.','mkt');render();await sleep(900);if(!ok(G))return;setPhase(3,'The pop');f=rnd(PH[g.ph].d.filter(x=>x!=='POP'))}
+ if(f==='POP'){sfx('pop');g.face='POP';log('POP! The Euphoria bubble bursts.','mkt');render();await sleep(900);if(!ok(G))return null;setPhase(3,'The pop');f=rnd(PH[g.ph].d.filter(x=>x!=='POP'))}
+ g.face=f;return f}
+const rollNet=(p,f)=>{const s=q=>rollCh(q,f).reduce((a,c,i)=>a+c+(live(q)[i].v+c<=0?-6:0),0);return s(p)-s(opp(p))};
+async function rollMarket(G){let f=await rollFace(G);if(f==null)return;
+ for(const i of[g.first,1-g.first]){const p=g.P[i];if(!ok(G)||!p.wh.some(w=>w.d.id==='quant'))continue;let re=0;
+  if(p.ai)re=rollNet(p,f)<adv(p,g.ph)-1;
+  else{g.stage='quant';g.qn=rollNet(p,f);arm(15);render();re=await new Promise(r=>g.qR=r);g.qR=null;g.deadline=0;if(!ok(G))return}
+  if(re){log(`${p.name==='You'?'Your':"Rival's"} Quant Wizard rejects ${sg(f)} and rerolls.`,who(p));f=await rollFace(G);if(f==null)return}}
  g.face=f;log(`Market Roll: ${sg(f)} in ${PH[g.ph].n}.`,'mkt');applyRoll(f);render()}
 function arm(sec){g.deadline=S.timer?Date.now()+sec*1000:0;g.dlen=sec}
 setInterval(()=>{if(!g||g.over||!g.deadline||view!=='game')return;const left=Math.max(0,Math.ceil((g.deadline-Date.now())/1000)),el=$('#tmr');
  if(el){el.querySelector('b').textContent=fmtT(left);el.querySelector('i').style.width=(100*left/g.dlen)+'%';el.classList.toggle('low',left<=10)}
  if(left<=5&&left>0&&left!==AU.lastTick&&g.stage==='turn'){AU.lastTick=left;sfx('tick')}
- if(left<=0){g.deadline=0;g.sel=null;if(g.stage==='pre'){log('Time is up: the market rolls.','mkt');g.stage='roll';g.rollR()}else if(g.stage==='turn'){log('Time is up: your turn ends.','you');g.stage='wait';render();g.endR()}}},250);
+ if(left<=0){g.deadline=0;g.sel=null;if(g.stage==='pre'){log('Time is up: the market rolls.','mkt');g.stage='roll';g.rollR()}else if(g.stage==='quant'&&g.qR){g.qR(0)}else if(g.stage==='turn'){log('Time is up: your turn ends.','you');g.stage='wait';render();g.endR()}}},250);
 const fmtT=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
 async function run(G){
  while(ok(G)&&g.round<g.maxR){g.round++;g.face=null;g.sel=null;g.stage='pre';log(`Round ${g.round} opens.`,'mkt');
@@ -482,25 +528,25 @@ async function run(G){
   if(!ok(G))break;endRound();g.sc.push({r:g.round,a:value(g.P[0]),b:value(g.P[1])});render()}
  if(G===g&&!g.over){const a=value(g.P[0]),b=value(g.P[1]);g.over={w:a===b?-1:a>b?0:1,why:'Market Close',a,b};log(`Market Close: you ${a}, Rival ${b}.`,'mkt')}
  if(G===g)render()}
-function newGame(){save();const picks=[...pick].map(i=>TK[i]),cap=capOf();let bp,tries=0;do{bp=shuffle([...TK]).slice(0,S.tk);tries++}while((bp.reduce((s,d)=>s+d.p,0)>cap||bp.reduce((s,d)=>s+d.p,0)<cap*.8)&&tries<2000);
- const mk=(i,name,defs,ai)=>({i,name,ai,tk:defs.map((d,j)=>({d,v:d.p,o:i,k:`t${i}${j}`,h:[d.p]})),hand:[],deck:shuffle(ai?expand(autoFill({})):expand(D)),disc:[],wh:[],or:[],cap:0,turns:0,ss:0});
- g={maxR:S.rounds,round:0,ph:Math.floor(Math.random()*PH.length),frozen:0,uid:0,fx:[],log:[],first:Math.random()<.5?0:1,stage:'pre',sel:null,face:null};
+function newGame(){save();const picks=[...pick].map(i=>TK[i]),cap=capOf(),P0=persona();let bp,tries=0;if(P0.tk)bp=P0.tk.map(s=>TK.find(d=>d.id===s));else do{bp=shuffle([...TK]).slice(0,S.tk);tries++}while((bp.reduce((s,d)=>s+d.p,0)>cap||bp.reduce((s,d)=>s+d.p,0)<cap*.8)&&tries<2000);
+ const mk=(i,name,defs,ai)=>({i,name,ai,tk:defs.map((d,j)=>({d,v:d.p,o:i,k:`t${i}${j}`,h:[d.p]})),hand:[],deck:shuffle(ai?expand(P0.deck?{...P0.deck}:autoFill({})):expand(D)),ps:ai?P0:null,disc:[],wh:[],or:[],cap:0,turns:0,ss:0});
+ g={maxR:S.rounds||Infinity,round:0,ph:Math.floor(Math.random()*PH.length),frozen:0,uid:0,fx:[],log:[],first:Math.random()<.5?0:1,stage:'pre',sel:null,face:null};
  g.P=[mk(0,'You',picks,0),mk(1,'Rival',bp,1)];
  g.sc=[{r:0,a:value(g.P[0]),b:value(g.P[1])}];
  g.P.forEach(p=>{const tot=p.tk.reduce((s,t)=>s+t.d.p,0),n=5+Math.max(0,Math.floor((cap-tot)/10))+(p.i!==g.first?1:0);for(let k=0;k<n;k++)draw(p)});
- log(`The market opens in ${PH[g.ph].n}.`,'mkt');
+ log(`The market opens in ${PH[g.ph].n}.`,'mkt');if(P0.tk)log(`Your Rival today: ${P0.n}.`,'mkt');
  log(g.first===0?'You won the coin flip and go first. Rival draws 1 extra card.':'Rival goes first. You draw 1 extra card.','mkt');
  view='game';run(g)}
 
 // ---- render ----
 function scoreHTML(){const pts=g.sc.slice(),L=pts[pts.length-1],a=value(g.P[0]),b=value(g.P[1]);if(g.over&&L.r<g.round)pts.push({r:g.round,a,b});
- const W=262,H=150,pl=28,pr=8,pt=10,pb=20,X=r=>pl+(W-pl-pr)*r/g.maxR,all=pts.flatMap(p=>[p.a,p.b]);
+ const mR=isFinite(g.maxR)?g.maxR:Math.max(12,g.round),W=262,H=150,pl=28,pr=8,pt=10,pb=20,X=r=>pl+(W-pl-pr)*r/mR,all=pts.flatMap(p=>[p.a,p.b]);
  let lo=Math.min(...all),hi=Math.max(...all);const step=[5,10,20,25,50,100,200].find(s=>Math.max(1,hi-lo)/s<=4)||200;lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;if(hi===lo)hi=lo+step;
  const Y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo)),ln=k=>pts.map(p=>`${X(p.r).toFixed(1)},${Y(p[k]).toFixed(1)}`).join(' ');
  let grid='';for(let v=lo;v<=hi;v+=step)grid+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#243336" stroke-width="1"/><text x="${pl-6}" y="${Y(v)+3}" text-anchor="end">${v}</text>`;
- const xl=[[0,'Open'],[Math.round(g.maxR/2),'R'+Math.round(g.maxR/2)],[g.maxR,'R'+g.maxR]].map(([r,t],i)=>`<text x="${X(r)}" y="${H-4}" text-anchor="${i===0?'start':i===2?'end':'middle'}">${t}</text>`).join('');
+ const xl=[[0,'Open'],[Math.round(mR/2),'R'+Math.round(mR/2)],[mR,'R'+mR]].map(([r,t],i)=>`<text x="${X(r)}" y="${H-4}" text-anchor="${i===0?'start':i===2?'end':'middle'}">${t}</text>`).join('');
  const E=pts[pts.length-1],dot=(k,c)=>`<circle cx="${X(E.r)}" cy="${Y(E[k])}" r="4" fill="${c}" stroke="#121b1d" stroke-width="2"/>`;
- const cw=(W-pl-pr)/g.maxR,hits=pts.map(p=>`<rect class="hit" data-r="${p.r}" data-a="${p.a}" data-b="${p.b}" data-x="${X(p.r)}" data-y="${Math.min(Y(p.a),Y(p.b))}" x="${X(p.r)-cw/2}" y="${pt}" width="${cw}" height="${H-pt-pb}" fill="transparent"/>`).join('');
+ const cw=(W-pl-pr)/mR,hits=pts.map(p=>`<rect class="hit" data-r="${p.r}" data-a="${p.a}" data-b="${p.b}" data-x="${X(p.r)}" data-y="${Math.min(Y(p.a),Y(p.b))}" x="${X(p.r)-cw/2}" y="${pt}" width="${cw}" height="${H-pt-pb}" fill="transparent"/>`).join('');
  const d=a-b,lead=d===0?'Dead even':`<b>${d>0?'You':'Rival'}</b> ${d>0?'lead':'leads'} by <b>${Math.abs(d)}</b>`;
  return`<div class="score"><div class="schd"><h3>Scoreboard</h3><span class="lg"><i style="--c:#3dd68c"></i>You <b class="mono">${a}</b></span><span class="lg"><i class="d" style="--c:#f2555a"></i>Rival <b class="mono">${b}</b></span></div><div class="lead">${lead}</div>
  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Portfolio value by round. You ${a}, Rival ${b}.">${grid}${xl}<line class="xh" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="#8da2a4" stroke-width="1" visibility="hidden"/>
@@ -515,7 +561,7 @@ function tkHTML(t,tg,cls=''){const d=t.d,v=t.v??d.p;
  return`<div class="tk r${d.r} ${t.dl?'dl':''} ${tg?'tgt':''} ${cls}" data-k="${t.k||''}" ${t.i!=null?`data-pick="${t.i}" tabindex="0"`:''} title="$${d.s} ${d.nm}: ${d.kw?d.kw+'. ':''}${d.a}">
  ${artSVG(d.art,d.h,d.s)}<span class="gem" title="${RN[d.r]}"></span>
  <div class="nm"><b>$${d.s}</b><span>${d.nm}</span></div>
- <div class="st"><span class="price">${v}</span><span class="beta"><small>Beta</small> ×${fmtB(d.b)}</span></div>
+ <div class="st"><span class="price">${v}</span><span class="beta"><small>Beta</small> ×${d.bp?(t.o!=null&&g?fmtB(B(t)):fmtB(Math.min(...d.bp))+'–'+Math.max(...d.bp)):fmtB(d.b)}</span></div>
  ${t.h?spark([...t.h,Math.max(0,v)]):''}<div class="ab">${d.kw?`<i>${d.kw}.</i> `:''}${d.a}</div><div class="rar">${RN[d.r]}</div><div class="stamp">Liquidated</div></div>`}
 function whHTML(w,tg){return`<div class="wh r${w.d.r} ${tg?'tgt':''}" data-k="${w.k}">${cardArt(w.d.id)}<div><div class="whh"><b>${w.d.n}</b><span class="bk">${w.v}</span></div><small>Bankroll left · Decay 1</small><p>${w.d.x}</p></div></div>`}
 function cardInner(id,c){const d=CD[id];return`<span class="cost">${c}</span>${cardArt(id)}<span class="gem" title="${RN[d.r]}"></span><b>${d.n}</b><span class="ty">${d.t}${d.flash?' · Flash':''}${d.swan?' · Black Swan':''}</span><p>${d.x}</p>${d.bank?`<p class="bkl">Bankroll ${d.bank} · Decay 1</p>`:''}<span class="rar">${RN[d.r]}</span>`}
@@ -528,13 +574,14 @@ function render(){const a=$('#app');if(view!=='game')return drawDraft(a);
  let msg='',btns='';
  if(g.over)msg='Game over.';
  else if(pre){msg=`Round ${g.round}: play Flash cards with leftover Capital, then roll.`;btns=`<button class="btn" data-act="roll">Roll the market</button>`}
+ else if(g.stage==='quant'){msg=`Your Quant Wizard can reroll this ${sg(g.face)}. If kept, you net ${sg(g.qn)} against the Rival.`;btns=`<button class="btn alt" data-act="qkeep">Keep roll</button><button class="btn" data-act="qre">Reroll</button>`}
  else if(g.stage==='roll')msg='Rolling…';
  else if(g.stage==='ai')msg='Rival is trading…';
  else if(myTurn){msg=g.sel?(g.sel.short?'Pick an enemy Ticker or Whale to Short Sell.':CD[me.hand[g.sel.hi]].tg==='phase'?'Pick the phase to move the market into.':'Pick a target.')+' ':'Your turn. Play cards, Short Sell, then end your turn.';
   btns=(g.sel?`<button class="btn alt" data-act="cancel">Cancel</button>`:'')+`<button class="btn red" data-act="short" ${me.ss?'disabled':''}>Short Sell · Dump ${ssDmg(me)}</button><button class="btn" data-act="end">End turn</button>`}
- const bar=(p)=>`<div class="bar"><b class="who">${p.ai?'Rival':'You'}</b><span>Value <b class="mono">${value(p)}</b></span><span>Capital <b class="mono">${p.cap}</b></span><span class="pips">${Array.from({length:8},(_,i)=>`<i class="pip ${i<p.cap?'on':''}"></i>`).join('')}</span><span>Hand <b>${p.hand.length}</b></span><span>Deck <b>${p.deck.length}</b></span>${g.cur===p.i&&!g.over&&(g.stage==='turn'||g.stage==='ai')?'<b style="color:var(--acc)">● Trading</b>':''}</div>`;
+ const bar=(p)=>`<div class="bar"><b class="who">${p.ai?'Rival'+(p.ps&&p.ps.tk?' · '+p.ps.n:''):'You'}</b><span>Value <b class="mono">${value(p)}</b></span><span>Capital <b class="mono">${p.cap}</b></span><span class="pips">${Array.from({length:8},(_,i)=>`<i class="pip ${i<p.cap?'on':''}"></i>`).join('')}</span><span>Hand <b>${p.hand.length}</b></span><span>Deck <b>${p.deck.length}</b></span>${g.cur===p.i&&!g.over&&(g.stage==='turn'||g.stage==='ai')?'<b style="color:var(--acc)">● Trading</b>':''}</div>`;
  a.innerHTML=`<div class="wrap"><div>
- <div class="topbar">${LOGO}<span class="mono">Round ${Math.max(g.round,1)}/${g.maxR}</span><span class="sp"></span><button class="btn alt" data-act="help">How to play</button>${audioBtns()}<button class="btn alt" data-act="quit">${g.mp?(g.over?'Leave':'Forfeit'):'New game'}</button></div>
+ <div class="topbar">${LOGO}<span class="mono">Round ${Math.max(g.round,1)}${isFinite(g.maxR)?'/'+g.maxR:' · Endless'}</span><span class="sp"></span><button class="btn alt" data-act="help">How to play</button>${audioBtns()}${!g.mp&&!isFinite(g.maxR)&&!g.over?'<button class="btn alt" data-act="qend">Quit game</button>':''}<button class="btn alt" data-act="quit">${g.mp?(g.over?'Leave':'Forfeit'):'New game'}</button></div>
  <section class="side">${bar(ai)}<div class="row" style="grid-template-columns:repeat(${ai.tk.length},minmax(0,1fr))">${ai.tk.map(t=>tkHTML(t,T.has(t))).join('')}</div>
   <div class="mini">${ai.wh.map(w=>whHTML(w,T.has(w))).join('')}${ai.or.map(o=>has(me,'PLTR')?`<div class="or"><b>${CD[o].n}</b><br><small>Revealed by Intel</small></div>`:`<div class="or fd">Order<br><small>face down</small></div>`).join('')}</div></section>
  <section class="market"><div class="track">${PH.map((p,i)=>`<span class="chip ${i===g.ph?'on':''} ${T.has(PHT[i])?'tgt':''}" data-k="ph${i}" style="--c:${p.c}">${p.n}</span>`).join('')}<span class="rule">${ph.rule}<br>${g.frozen?'Phase frozen by Circuit Breaker.':`Phase advances after round ${next}.`}</span></div>
@@ -549,13 +596,14 @@ function render(){const a=$('#app');if(view!=='game')return drawDraft(a);
  if(g.over&&!g.overSnd){g.overSnd=1;sfx(g.over.w===0?'win':'lose')}
  for(const k in sum){const el=a.querySelector(`[data-k="${k}"]`);if(el&&sum[k]){const s=document.createElement('span');s.className='fl '+(sum[k]>0?'up':'dn');s.textContent=sg(sum[k]);el.appendChild(s)}}}
 function overHTML(){if(g.mp)return mpOverHTML();const o=g.over,a=value(g.P[0]),b=value(g.P[1]);const t=o.w===0?'You win!':o.w===1?'Rival wins':'Draw';
- return`<div class="ov"><div class="box"><h2>${t}</h2><p>${o.why==='Liquidation'?(o.w===0?'You liquidated every Rival Ticker.':o.w===1?'All of your Tickers were Liquidated.':'Both portfolios went to zero together.'):`Market Close after round ${g.maxR}. Your portfolio <b>${a}</b> vs Rival <b>${b}</b>.`}</p><p class="rule">Reached round ${g.round}, ended in ${PH[g.ph].n}.</p><button class="btn" data-act="quit">Play again</button> <button class="btn alt" data-act="look">Look at the board</button></div></div>`}
-const RULES=`<p><b>Goal.</b> Liquidate the Rival: send all of their Tickers to Price 0. If nobody is liquidated by the final round, the higher total portfolio value wins. Matches against the CPU last 12 rounds unless you change it in settings. Multiplayer matches last up to 15 rounds. Each player pays a 25 STONK entry fee and the winner takes 45 STONK (the house keeps 5 STONK, 10% of the pot).</p>
+ return`<div class="ov"><div class="box"><h2>${t}</h2><p>${o.why==='Liquidation'?(o.w===0?'You liquidated every Rival Ticker.':o.w===1?'All of your Tickers were Liquidated.':'Both portfolios went to zero together.'):o.why==='Quit'?`You ended the match after ${g.round} rounds. Your portfolio <b>${a}</b> vs Rival <b>${b}</b>.`:`Market Close after round ${g.maxR}. Your portfolio <b>${a}</b> vs Rival <b>${b}</b>.`}</p><p class="rule">Reached round ${g.round}, ended in ${PH[g.ph].n}.</p><button class="btn" data-act="quit">Play again</button> <button class="btn alt" data-act="look">Look at the board</button></div></div>`}
+const RULES=`<p><b>Goal.</b> Liquidate the Rival: send all of their Tickers to Price 0. If nobody is liquidated by the final round, the higher total portfolio value wins. Matches against the CPU last 12 rounds unless you change it in settings. Pick <i>Endless</i> to play until someone is fully Liquidated: there is no Market Close. Use <i>Quit game</i> to stop early: the higher portfolio value at that moment wins. Multiplayer matches last up to 15 rounds. Each player pays a 25 STONK entry fee and the winner takes 45 STONK (the house keeps 5 STONK, 10% of the pot).</p>
 <p><b>Each round.</b> One Market Roll on the current phase die hits every Ticker on both sides: change = roll × Beta, rounded toward zero. Then each player takes a turn: refill Capital (1 on your first turn, +1 each turn, max 8), draw 1, play cards, and Short Sell once for free (Dump 2 on an enemy Ticker or Whale, Dump 4 in Capitulation).</p>
 <p><b>Phases.</b> Each match opens in a random phase. Every 2 rounds the phase advances: Accumulation → Bull Run → Euphoria → Capitulation → Bear Market → back to Accumulation. Cards can push, reverse or freeze it. A POP in Euphoria crashes straight into Capitulation and rerolls. Capitulation is the kill window, and the Bear Market grinds on after it.</p>
 <table class="phtab"><tr><th>Phase</th><th>Die</th><th>Rule</th></tr>${PH.map(p=>`<tr><td style="color:${p.c}">${p.n}</td><td class="mono">${p.d.map(sg).join(' ')}</td><td>${p.rule}</td></tr>`).join('')}</table>
 <p><b>Cards.</b> <i>Events</i> resolve once. <i>Whales</i> are temporary bosses with a Bankroll that Decays 1 each round and can be Dumped (max 2 in play). <i>Orders</i> are set face-down and fire on their trigger (max 3). <i>Flash</i> cards can also be played before the Market Roll, using Capital you left unspent last turn. <i>Black Swan</i> cards play themselves for free when one of your Tickers is Liquidated.</p>
-<p><b>Keywords.</b> Pump X raises Price, Dump X lowers it. Liquidated at 0 or below: knocked out, ability off. Pegged ignores Pump and Dump. Diamond Hands survives its first Liquidation at 1. Halving doubles gains in Bull Run. Decay X dumps X each round. Shielded can't be targeted by enemy cards or Short Sells. A negative Beta moves against the market: those Tickers rise when the roll is negative.</p>
+<p><b>Keywords.</b> Pump X raises Price, Dump X lowers it. Liquidated at 0 or below: knocked out, ability off. Pegged ignores Pump and Dump. Diamond Hands survives its first Liquidation at 1. Halving doubles gains in Bull Run. Decay X dumps X each round. Shielded can't be targeted by enemy cards or Short Sells. Adaptive Tickers change Beta with the phase. Levered Tickers move 1 extra on every Market Roll. Cash Position ($SGOV) has Beta 0, so the market never moves it, and Short Sells can only hit it in Capitulation. A negative Beta moves against the market: those Tickers rise when the roll is negative.</p>
+<p><b>CPU Rivals.</b> Pick a persona before the match: the Crypto Guy, Memelord, the Oracle, the Bear, the Techie or the Doomsday Prepper each bring their own Tickers, deck and play style. Wildcard is fully random.</p>
 <p><b>Setup.</b> Pick 5 Tickers under the Portfolio Cap of 20 per Ticker. Every full 10 under the cap gives you an extra opening card. Then build a 30-card deck from the full card pool, with exactly 18 Events, 6 Whales and 6 Orders. Max 3 copies of a card and 1 of each Whale. A move timer ends your turn when it runs out.</p>`;
 function helpHTML(){return`<div class="ov" data-act="help"><div class="box"><h2>How to play</h2>${RULES}<button class="btn" data-act="help">Got it</button></div></div>`}
 function fbar(tk){const o=(k,label,opts)=>`<label>${label}<select data-f="${k}">${opts.map(([v,l])=>`<option value="${v}" ${F[k]===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
@@ -582,7 +630,7 @@ function drawDraft(a){const cap=capOf(),tot=[...pick].reduce((s,i)=>s+TK[i].p,0)
  if(view==='mp'){mpLobby(a);return}
  if(view==='draft'){a.innerHTML=`<div class="draft menu"><div class="hero"><div>${LOGO_BIG}<p>A one-on-one market card battler. One shared die swings both portfolios every round. Pump your names, dump theirs, and push the market into the phase that hurts them most.</p></div>
  <div class="modes">
-  <button class="mode primary" data-act="go" data-v="cpu"><b>Play vs CPU</b><span>Take on the Rival bot with your deck.</span></button>
+  <button class="mode primary" data-act="go" data-v="cpu"><b>Play vs CPU</b><span>Pick a Rival persona, each with its own deck and play style.</span></button>
   <button class="mode" data-act="go" data-v="mp"><b>Multiplayer</b><span>Play another trader with the cards you own, up to 15 rounds. 25 STONK entry, the winner gets 45 STONK.</span></button>
   <button class="mode" data-act="go" data-v="deck"><b>Deck builder</b><span>${ready?'Your deck is ready. Tweak your Tickers and cards.':'Your deck needs work. Pick Tickers and cards.'}</span></button>
   <button class="mode" data-act="go" data-v="rules"><b>How to play</b><span>Rules, phases and keywords.</span></button>
@@ -590,7 +638,8 @@ function drawDraft(a){const cap=capOf(),tot=[...pick].reduce((s,i)=>s+TK[i].p,0)
  </div></div><p class="rule">Prototype build, test mode. Ticker symbols are used for play only; all artwork is original.</p></div>`;return}
  if(view==='rules'){a.innerHTML=`<div class="draft"><div class="topbar">${back}${LOGO}</div><div class="box" style="max-width:none">${RULES}</div></div>`;return}
  if(view==='cpu'){a.innerHTML=`<div class="draft"><div class="topbar">${back}${LOGO}</div><div class="sec"><h2>Play vs CPU</h2></div>
- <div class="setp">${sel('rounds','Rounds',[6,8,10,12,14,16,20])}${sel('timer','Move timer',[0,30,45,60,90,120],v=>v?v+' seconds':'Off')}<label>Rival<output>CPU bot</output></label><label>Audio<span class="audrow">${audioBtns()}</span></label></div>
+ <div class="setp">${sel('rounds','Rounds',[6,8,10,12,14,16,20,0],v=>v?v:'Endless')}${sel('timer','Move timer',[0,30,45,60,90,120],v=>v?v+' seconds':'Off')}<label>Rival<select data-set="cpu">${PERS.map(x=>`<option value="${x.id}" ${S.cpu===x.id?'selected':''}>${x.n}</option>`).join('')}</select></label><label>Audio<span class="audrow">${audioBtns()}</span></label></div>
+ ${(P=>`<div class="sec"><h2>Rival: ${P.n}</h2><span class="rule">${P.tag}</span></div>${P.tk?`<div class="dgrid">${P.tk.map(s=>tkHTML({d:TK.find(d=>d.id===s),i:null},0)).join('')}</div>`:''}`)(persona())}
  <div class="sec"><h2>Your deck</h2>${status}<button class="btn alt" data-act="go" data-v="deck">Edit deck</button></div>
  <div class="dgrid">${[...pick].map(i=>tkHTML({d:TK[i],i:null},0)).join('')||'<p class="rule">No Tickers picked yet.</p>'}</div>
  <p class="rule">${!tkOK?(over?'Your Tickers are over the cap.':`Pick ${S.tk-pick.size} more Ticker${S.tk-pick.size===1?'':'s'} in the deck builder.`):!dOK?'Finish your deck in the deck builder: 18 Events, 6 Whales and 6 Orders.':`Ready. You start with +${bonus} opening card${bonus===1?'':'s'} for staying under the cap.`}</p>
@@ -641,8 +690,10 @@ document.addEventListener('click',e=>{if(AU.music||AU.sfx)audioInit();const el=e
  if(!g||view!=='game')return;
  if(act==='help'){if(el.classList.contains('ov')&&e.target.closest('.box')&&e.target.tagName!=='BUTTON')return;g.help=!g.help;return render()}
  if(act==='quit'&&g.mp)return mpQuit();
+ if(act==='qend'&&!g.mp&&!g.over){const a=value(g.P[0]),b=value(g.P[1]),st=g.stage;g.over={w:a===b?-1:a>b?0:1,why:'Quit',a,b};g.deadline=0;log(`You end the match in round ${g.round}: you ${a}, Rival ${b}.`,'mkt');if(st==='pre'&&g.rollR)g.rollR();else if(st==='turn'&&g.endR)g.endR();else if(st==='quant'&&g.qR)g.qR(0);return render()}
  if(act==='quit'){g=null;view='draft';return render()}
  if(act==='look'){g.over.hide=1;return render()}
+ if((act==='qkeep'||act==='qre')&&g.stage==='quant'&&g.qR)return g.qR(act==='qre');
  if(act==='roll'&&g.stage==='pre'){g.stage='roll';return g.rollR()}
  if(act==='end'&&g.stage==='turn'){g.sel=null;g.stage='wait';render();return g.endR()}
  if(act==='cancel'){g.sel=null;return render()}
@@ -651,7 +702,7 @@ document.addEventListener('click',e=>{if(AU.music||AU.sfx)audioInit();const el=e
  if(el.dataset.k)return clickTarget(el.dataset.k)});
 document.addEventListener('change',e=>{const f=e.target.dataset?.f;if(f&&f!=='q'){F[f]=e.target.value;return render()}});
 document.addEventListener('input',e=>{if(e.target.dataset?.f!=='q')return;F.q=e.target.value;const s=e.target.selectionStart;render();const i=document.querySelector('[data-f=q]');if(i){i.focus();try{i.setSelectionRange(s,s)}catch(_){}}});
-document.addEventListener('change',e=>{const k=e.target.dataset.set;if(!k||view==='game')return;S[k]=+e.target.value;if(k==='tk')while(pick.size>S.tk)pick.delete([...pick].pop());save();render()});
+document.addEventListener('change',e=>{const k=e.target.dataset.set;if(!k||view==='game')return;S[k]=k==='cpu'?e.target.value:+e.target.value;if(k==='tk')while(pick.size>S.tk)pick.delete([...pick].pop());save();render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&g){g.sel=null;g.help=0;render()}if(e.key==='Enter'&&e.target.dataset?.pick!=null)e.target.click()});
 document.addEventListener('pointermove',e=>{const sc=e.target.closest?.('.score');document.querySelectorAll('.score').forEach(s=>{if(s!==sc){const t=s.querySelector('.sctip');if(t)t.style.display='none';s.querySelector('.xh')?.setAttribute('visibility','hidden')}});if(!sc)return;
  const r=e.target.closest('.hit'),tip=sc.querySelector('.sctip'),xh=sc.querySelector('.xh');if(!r){tip.style.display='none';xh.setAttribute('visibility','hidden');return}
