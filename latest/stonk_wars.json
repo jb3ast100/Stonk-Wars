@@ -706,96 +706,6 @@
       "args": []
     },
     {
-      "name": "claim_winnings",
-      "discriminator": [
-        161,
-        215,
-        24,
-        59,
-        14,
-        236,
-        242,
-        221
-      ],
-      "accounts": [
-        {
-          "name": "owner",
-          "signer": true
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "player",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  108,
-                  97,
-                  121,
-                  101,
-                  114
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "owner"
-              }
-            ]
-          }
-        },
-        {
-          "name": "prizes",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  114,
-                  105,
-                  122,
-                  101,
-                  115
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "stonk_mint"
-        },
-        {
-          "name": "owner_token",
-          "writable": true
-        },
-        {
-          "name": "token_program"
-        }
-      ],
-      "args": []
-    },
-    {
       "name": "close_pack",
       "discriminator": [
         228,
@@ -1030,80 +940,6 @@
           "type": "string"
         }
       ]
-    },
-    {
-      "name": "init_prize_pool",
-      "discriminator": [
-        203,
-        194,
-        17,
-        19,
-        226,
-        165,
-        152,
-        210
-      ],
-      "accounts": [
-        {
-          "name": "admin",
-          "writable": true,
-          "signer": true,
-          "relations": [
-            "config"
-          ]
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "stonk_mint"
-        },
-        {
-          "name": "prizes",
-          "docs": [
-            "Holds match winnings until players claim them. Owned by the Config PDA."
-          ],
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  114,
-                  105,
-                  122,
-                  101,
-                  115
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "token_program"
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": []
     },
     {
       "name": "initialize",
@@ -1959,9 +1795,8 @@
         {
           "name": "settle_authority",
           "docs": [
-            "The game server's key. Pays the small rent top-up if the winner's account needs to grow."
+            "The game server's key."
           ],
-          "writable": true,
           "signer": true,
           "relations": [
             "config"
@@ -2100,30 +1935,7 @@
           "writable": true
         },
         {
-          "name": "prizes",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  114,
-                  105,
-                  122,
-                  101,
-                  115
-                ]
-              }
-            ]
-          }
-        },
-        {
           "name": "token_program"
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
         }
       ],
       "args": [
@@ -2395,19 +2207,6 @@
         192,
         10
       ]
-    },
-    {
-      "name": "WinningsClaimed",
-      "discriminator": [
-        187,
-        184,
-        29,
-        196,
-        54,
-        117,
-        70,
-        150
-      ]
     }
   ],
   "errors": [
@@ -2625,11 +2424,6 @@
       "code": 6042,
       "name": "TestRngDisabled",
       "msg": "Test randomness is only available in test builds"
-    },
-    {
-      "code": 6043,
-      "name": "NoWinnings",
-      "msg": "You have no winnings to claim"
     }
   ],
   "types": [
@@ -3422,22 +3216,6 @@
           },
           {
             "name": "total_burned",
-            "type": "u64"
-          }
-        ]
-      }
-    },
-    {
-      "name": "WinningsClaimed",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "owner",
-            "type": "pubkey"
-          },
-          {
-            "name": "amount",
             "type": "u64"
           }
         ]

@@ -712,96 +712,6 @@ export type StonkWars = {
       "args": []
     },
     {
-      "name": "claimWinnings",
-      "discriminator": [
-        161,
-        215,
-        24,
-        59,
-        14,
-        236,
-        242,
-        221
-      ],
-      "accounts": [
-        {
-          "name": "owner",
-          "signer": true
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "player",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  108,
-                  97,
-                  121,
-                  101,
-                  114
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "owner"
-              }
-            ]
-          }
-        },
-        {
-          "name": "prizes",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  114,
-                  105,
-                  122,
-                  101,
-                  115
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "stonkMint"
-        },
-        {
-          "name": "ownerToken",
-          "writable": true
-        },
-        {
-          "name": "tokenProgram"
-        }
-      ],
-      "args": []
-    },
-    {
       "name": "closePack",
       "discriminator": [
         228,
@@ -1036,80 +946,6 @@ export type StonkWars = {
           "type": "string"
         }
       ]
-    },
-    {
-      "name": "initPrizePool",
-      "discriminator": [
-        203,
-        194,
-        17,
-        19,
-        226,
-        165,
-        152,
-        210
-      ],
-      "accounts": [
-        {
-          "name": "admin",
-          "writable": true,
-          "signer": true,
-          "relations": [
-            "config"
-          ]
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "stonkMint"
-        },
-        {
-          "name": "prizes",
-          "docs": [
-            "Holds match winnings until players claim them. Owned by the Config PDA."
-          ],
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  114,
-                  105,
-                  122,
-                  101,
-                  115
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "tokenProgram"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": []
     },
     {
       "name": "initialize",
@@ -1965,9 +1801,8 @@ export type StonkWars = {
         {
           "name": "settleAuthority",
           "docs": [
-            "The game server's key. Pays the small rent top-up if the winner's account needs to grow."
+            "The game server's key."
           ],
-          "writable": true,
           "signer": true,
           "relations": [
             "config"
@@ -2106,30 +1941,7 @@ export type StonkWars = {
           "writable": true
         },
         {
-          "name": "prizes",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  114,
-                  105,
-                  122,
-                  101,
-                  115
-                ]
-              }
-            ]
-          }
-        },
-        {
           "name": "tokenProgram"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
         }
       ],
       "args": [
@@ -2401,19 +2213,6 @@ export type StonkWars = {
         192,
         10
       ]
-    },
-    {
-      "name": "winningsClaimed",
-      "discriminator": [
-        187,
-        184,
-        29,
-        196,
-        54,
-        117,
-        70,
-        150
-      ]
     }
   ],
   "errors": [
@@ -2631,11 +2430,6 @@ export type StonkWars = {
       "code": 6042,
       "name": "testRngDisabled",
       "msg": "Test randomness is only available in test builds"
-    },
-    {
-      "code": 6043,
-      "name": "noWinnings",
-      "msg": "You have no winnings to claim"
     }
   ],
   "types": [
@@ -3428,22 +3222,6 @@ export type StonkWars = {
           },
           {
             "name": "totalBurned",
-            "type": "u64"
-          }
-        ]
-      }
-    },
-    {
-      "name": "winningsClaimed",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "owner",
-            "type": "pubkey"
-          },
-          {
-            "name": "amount",
             "type": "u64"
           }
         ]
